@@ -1,4 +1,4 @@
 package backend.academy.bot.repository;
 
-public class LinkRepository {
+public class LinkUpdateRepository {
 }
