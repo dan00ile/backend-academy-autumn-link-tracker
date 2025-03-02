@@ -4,7 +4,7 @@
 
     <parent>
         <groupId>backend.academy</groupId>
-        <artifactId>root</artifactId>
+        <artifactId>AB_TelegramBot</artifactId>
         <version>${revision}</version>
     </parent>
 
