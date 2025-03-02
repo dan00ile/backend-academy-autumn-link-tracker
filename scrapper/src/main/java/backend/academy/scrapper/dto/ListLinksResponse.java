@@ -1,13 +1,12 @@
 package backend.academy.scrapper.dto;
 
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import java.util.List;
-
 
 @Getter
 @Setter
@@ -16,6 +15,7 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 public class ListLinksResponse {
+    @Getter
     private List<LinkResponse> links;
     private int size;
 }

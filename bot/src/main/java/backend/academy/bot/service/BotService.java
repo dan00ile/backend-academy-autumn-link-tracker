@@ -1,16 +1,124 @@
 package backend.academy.bot.service;
 
 import backend.academy.bot.BotConfig;
+import backend.academy.bot.client.ScrapperClient;
+import backend.academy.bot.dto.LinkResponse;
 import com.pengrad.telegrambot.TelegramBot;
-import org.springframework.context.annotation.Bean;
+import com.pengrad.telegrambot.model.Update;
+import com.pengrad.telegrambot.request.SendMessage;
+import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Service
 public class BotService {
-    BotConfig botConfig;
+    private final TelegramBot bot;
+    private final ScrapperClient scrapperClient;
+    private final Map<Long, DialogData> dialogs = new HashMap<>();
 
-    @Bean
-    public TelegramBot telegramBot() {
-        return new TelegramBot(botConfig.telegramToken());
+    public BotService(BotConfig botConfig, ScrapperClient scrapperClient) {
+        this.scrapperClient = scrapperClient;
+        this.bot = new TelegramBot(botConfig.telegramToken());
+    }
+
+    @PostConstruct
+    public void init() {
+        bot.setUpdatesListener(new BotUpdateListener(this));
+    }
+
+    public void handleUpdate(Update update) {
+        if (update.message() == null || update.message().text() == null) return;
+
+        long chatId = update.message().chat().id();
+        String message = update.message().text().trim();
+        DialogData dialog = dialogs.getOrDefault(chatId, new DialogData());
+
+        if (dialog.state != null && dialog.state != DialogState.NONE) {
+            handleDialog(chatId, message, dialog);
+        } else {
+            handleCommand(chatId, message);
+        }
+    }
+
+    private void handleCommand(long chatId, String message) {
+        switch (message) {
+            case "/start":
+                scrapperClient.registerChat(chatId);
+                sendMessage(chatId, "Вы зарегистрированы!");
+                break;
+            case "/help":
+                sendMessage(chatId, "Команды: /start, /help, /track, /untrack, /list");
+                break;
+            case "/track":
+                dialogs.put(chatId, new DialogData() {{
+                    state = DialogState.WAITING_FOR_TRACK_LINK;
+                }});
+                sendMessage(chatId, "Введите ссылку для отслеживания");
+                break;
+            case "/untrack":
+                dialogs.put(chatId, new DialogData() {{
+                    state = DialogState.WAITING_FOR_UNTRACK_LINK;
+                }});
+                sendMessage(chatId, "Введите ссылку для удаления");
+                break;
+            case "/list":
+                List<String> links = scrapperClient.getLinks(chatId);
+                if (links.isEmpty()) {
+                    sendMessage(chatId, "Список пуст");
+                } else {
+                    StringBuilder response = new StringBuilder("Ваши ссылки:\n");
+                    for (String link : links) {
+                        response.append(link).append("\n");
+                    }
+                    sendMessage(chatId, response.toString());
+                }
+                break;
+            default:
+                sendMessage(chatId, "Неизвестная команда. Введите /help для списка команд.");
+        }
+    }
+
+    private void handleDialog(long chatId, String message, DialogData dialog) {
+        if (dialog.state == null) {
+            sendMessage(chatId, "Ошибка: состояние диалога не установлено.");
+            dialogs.remove(chatId);
+            return;
+        }
+
+        switch (dialog.state) {
+            case WAITING_FOR_TRACK_LINK:
+                dialog.link = message;
+                dialog.state = DialogState.WAITING_FOR_TAGS;
+                sendMessage(chatId, "Введите теги (опционально, через пробел) или пропустите (/skip)");
+                break;
+            case WAITING_FOR_TAGS:
+                if (!message.equals("/skip")) dialog.tags = Arrays.asList(message.split("\\s+"));
+                dialog.state = DialogState.WAITING_FOR_FILTERS;
+                sendMessage(chatId, "Настройте фильтры (опционально, через пробел) или пропустите (/skip)");
+                break;
+            case WAITING_FOR_FILTERS:
+                if (!message.equals("/skip")) dialog.filters = Arrays.asList(message.split("\\s+"));
+                scrapperClient.addLink(chatId, dialog.link, dialog.tags, dialog.filters);
+                sendMessage(chatId, "Ссылка добавлена!");
+                dialogs.remove(chatId);
+                break;
+            case WAITING_FOR_UNTRACK_LINK:
+                scrapperClient.removeLink(chatId, message);
+                sendMessage(chatId, "Ссылка удалена!");
+                dialogs.remove(chatId);
+                break;
+            default:
+                sendMessage(chatId, "Неизвестное состояние диалога.");
+                dialogs.remove(chatId);
+                break;
+        }
+    }
+
+    public void sendMessage(long chatId, String text) {
+        SendMessage request = new SendMessage(chatId, text);
+        bot.execute(request);
     }
 }
