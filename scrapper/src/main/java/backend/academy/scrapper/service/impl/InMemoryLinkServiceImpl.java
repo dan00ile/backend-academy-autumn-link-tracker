@@ -3,12 +3,17 @@ package backend.academy.scrapper.service.impl;
 import backend.academy.scrapper.entity.Link;
 import backend.academy.scrapper.repository.InMemoryLinkRepository;
 import backend.academy.scrapper.service.LinkService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Service
+@RequiredArgsConstructor
 public class InMemoryLinkServiceImpl implements LinkService {
-    InMemoryLinkRepository repository;
+    private final InMemoryLinkRepository repository;
+
     @Override
     public void addChat(long chatId) {
         repository.addChat(chatId);
@@ -37,5 +42,10 @@ public class InMemoryLinkServiceImpl implements LinkService {
     @Override
     public List<Long> getChatIdsByLink(String url) {
         return repository.getChatIdsByLink(url);
+    }
+
+    @Override
+    public Map<Long, Set<Link>> getLinksByChat() {
+        return repository.linksByChat();
     }
 }

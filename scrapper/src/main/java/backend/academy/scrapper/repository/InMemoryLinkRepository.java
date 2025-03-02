@@ -1,6 +1,7 @@
 package backend.academy.scrapper.repository;
 
 import backend.academy.scrapper.entity.Link;
+import lombok.Getter;
 import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -10,6 +11,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+
+@Getter
 @Repository
 public class InMemoryLinkRepository {
     private final Map<Long, Set<Link>> linksByChat = new HashMap<>();
