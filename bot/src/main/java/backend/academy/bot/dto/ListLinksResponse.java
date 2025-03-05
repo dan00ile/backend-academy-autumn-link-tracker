@@ -8,13 +8,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Getter
-@Setter
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-public class ListLinksResponse {
-    private List<LinkResponse> links;
-    private int size;
+
+public record ListLinksResponse( List<LinkResponse> links, int size) {
 }

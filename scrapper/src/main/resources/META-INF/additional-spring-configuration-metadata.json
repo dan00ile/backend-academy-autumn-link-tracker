@@ -1,8 +1,33 @@
 {
-  "properties": [
-    {
-      "name": "bot.base-url",
-      "type": "java.lang.String",
-      "description": "Description for bot.base-url."
-  }
-] }
+    "properties": [
+        {
+            "name": "bot.base-url",
+            "type": "java.lang.String",
+            "description": "Description for bot.base-url."
+        },
+        {
+            "name": "app.github.token",
+            "type": "java.lang.String",
+            "description": "Description for app.github.token."
+        },
+        {
+            "name": "app.github.base-url",
+            "type": "java.lang.String",
+            "description": "Description for app.github.base-url."
+        },
+        {
+            "name": "app.stackoverflow.base-url",
+            "type": "java.lang.String",
+            "description": "Description for app.stackoverflow.base-url."
+        },
+        {
+            "name": "app.stackoverflow.access-token",
+            "type": "java.lang.String",
+            "description": "Description for app.stackoverflow.access-token."
+        },
+        {
+            "name": "app.stackoverflow.key",
+            "type": "java.lang.String",
+            "description": "Description for app.stackoverflow.key."
+        }
+    ] }

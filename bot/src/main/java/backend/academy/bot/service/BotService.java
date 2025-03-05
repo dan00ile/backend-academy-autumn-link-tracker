@@ -3,9 +3,13 @@ package backend.academy.bot.service;
 import backend.academy.bot.BotConfig;
 import backend.academy.bot.client.ScrapperClient;
 import backend.academy.bot.dto.LinkResponse;
+import backend.academy.bot.dto.ListLinksResponse;
+import backend.academy.bot.exception.InvalidLinkException;
 import com.pengrad.telegrambot.TelegramBot;
+import com.pengrad.telegrambot.model.BotCommand;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
+import com.pengrad.telegrambot.request.SetMyCommands;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;
 import java.util.Arrays;
@@ -27,6 +31,20 @@ public class BotService {
     @PostConstruct
     public void init() {
         bot.setUpdatesListener(new BotUpdateListener(this));
+        setMyCommands();
+    }
+
+    private void setMyCommands() {
+        BotCommand[] commands = {
+            new BotCommand("/start", "Начать работу в боте"),
+            new BotCommand("/help", "Показать список команд"),
+            new BotCommand("/track", "Добавить ссылку для отслеживания"),
+            new BotCommand("/untrack", "Удалить ссылку из отслеживания"),
+            new BotCommand("/list", "Показать список отслеживаемых ссылок")
+        };
+
+        SetMyCommands setMyCommands = new SetMyCommands(commands);
+        bot.execute(setMyCommands);
     }
 
     public void handleUpdate(Update update) {
@@ -47,7 +65,7 @@ public class BotService {
         switch (message) {
             case "/start":
                 scrapperClient.registerChat(chatId);
-                sendMessage(chatId, "Вы зарегистрированы!");
+                sendMessage(chatId, "Добро пожаловать!");
                 break;
             case "/help":
                 sendMessage(chatId, "Команды: /start, /help, /track, /untrack, /list");
@@ -65,13 +83,14 @@ public class BotService {
                 sendMessage(chatId, "Введите ссылку для удаления");
                 break;
             case "/list":
-                List<String> links = scrapperClient.getLinks(chatId);
+                ListLinksResponse linksResponse = scrapperClient.getLinks(chatId);
+                List<LinkResponse> links = linksResponse.links();
                 if (links.isEmpty()) {
                     sendMessage(chatId, "Список пуст");
                 } else {
                     StringBuilder response = new StringBuilder("Ваши ссылки:\n");
-                    for (String link : links) {
-                        response.append(link).append("\n");
+                    for (LinkResponse link : links) {
+                        response.append(link.url()).append("\n");
                     }
                     sendMessage(chatId, response.toString());
                 }
@@ -101,8 +120,12 @@ public class BotService {
                 break;
             case WAITING_FOR_FILTERS:
                 if (!message.equals("/skip")) dialog.filters = Arrays.asList(message.split("\\s+"));
-                scrapperClient.addLink(chatId, dialog.link, dialog.tags, dialog.filters);
-                sendMessage(chatId, "Ссылка добавлена!");
+                try {
+                    scrapperClient.addLink(chatId, dialog.link, dialog.tags, dialog.filters);
+                    sendMessage(chatId, "Ссылка успешно добавлена!");
+                } catch (InvalidLinkException e) {
+                    sendMessage(chatId, "Ошибка: " + e.getMessage());
+                }
                 dialogs.remove(chatId);
                 break;
             case WAITING_FOR_UNTRACK_LINK:

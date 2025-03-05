@@ -1,6 +1,6 @@
 package backend.academy.scrapper.repository;
 
-import backend.academy.scrapper.entity.Link;
+import backend.academy.scrapper.model.Link;
 import lombok.Getter;
 import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
@@ -33,11 +33,20 @@ public class InMemoryLinkRepository {
         linksByChat.get(chatId).add(link);
     }
 
-    public void removeLink(long chatId, String url) {
+    public Link removeLink(long chatId, String url) {
         Set<Link> links = linksByChat.get(chatId);
-        if (links != null) {
-            links.removeIf(link -> link.url().equals(url));
+
+        if (links == null) {
+            return null;
         }
+
+        for (Link link : links) {
+            if (link.url().equals(url)) {
+                links.remove(link);
+                return link;
+            }
+        }
+        return null;
     }
 
     public List<Link> getLinks(long chatId) {

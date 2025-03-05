@@ -1,28 +1,29 @@
 package backend.academy.bot.controller;
 
+import backend.academy.bot.model.LinkUpdate;
 import backend.academy.bot.service.BotService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import java.util.Arrays;
-import java.util.List;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-@Controller
+@RestController
+@RequestMapping("/updates")
 @RequiredArgsConstructor
 public class BotController {
     private final BotService botService;
 
-    @PostMapping(value = "/updates/{url}/{chatIds}", produces = MediaType.TEXT_PLAIN_VALUE)
-    public ResponseEntity<String> receiveUpdate(@PathVariable String url, @PathVariable String chatIds) {
-        List<Long> chatIdList = Arrays.stream(chatIds.split(","))
-            .map(Long::parseLong)
-            .toList();
-        for (long chatId : chatIdList) {
-            botService.sendMessage(chatId, "Обновление по ссылке: " + url);
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> receiveUpdate(@RequestBody LinkUpdate update) {
+        if (update == null || update.url() == null || update.tgChatIds() == null) {
+            return ResponseEntity.badRequest().build();
         }
-        return ResponseEntity.ok("Update processed");
+        for (long chatId : update.tgChatIds()) {
+            botService.sendMessage(chatId, "Обновление по ссылке: " + update.url());
+        }
+        return ResponseEntity.ok().build();
     }
 }

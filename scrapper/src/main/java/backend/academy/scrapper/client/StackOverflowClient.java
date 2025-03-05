@@ -1,5 +1,7 @@
 package backend.academy.scrapper.client;
 
+import backend.academy.scrapper.ScrapperConfig;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import java.util.List;
@@ -9,9 +11,17 @@ import java.util.Map;
 public class StackOverflowClient implements ExternalApiClient {
     private final WebClient webClient;
 
-    public StackOverflowClient(WebClient.Builder webClientBuilder) {
-        this.webClient = webClientBuilder.baseUrl("https://api.stackexchange.com/2.3").build();
+    public StackOverflowClient(ScrapperConfig scrapperConfig) {
+        String accessToken = scrapperConfig.stackOverflow().accessToken();
+        String key = scrapperConfig.stackOverflow().key();
+        this.webClient = WebClient.builder()
+            .baseUrl(scrapperConfig.stackOverflow().baseUrl())
+            .defaultUriVariables(Map.of(
+                "key", key,
+                "access_token", accessToken))
+            .build();
     }
+
     @Override
     public String getLastUpdated(String url) {
         String id = url.split("/questions/")[1].split("/")[0];

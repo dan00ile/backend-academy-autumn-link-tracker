@@ -1,21 +1,23 @@
-package backend.academy.bot.entity;
+package backend.academy.scrapper.model;
 
 import java.util.List;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
 
 @Getter
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @NoArgsConstructor
 @AllArgsConstructor
-public class LinkUpdate {
-    private Long id;
+@Builder
+public class Link {
+    private long id;
     private String url;
-    private String description;
-    private List<Long> tgChatIds;
+    private List<String> tags;
+    private List<String> filters;
+    private String lastUpdated;
 }

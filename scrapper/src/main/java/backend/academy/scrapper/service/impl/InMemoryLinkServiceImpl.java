@@ -1,6 +1,6 @@
 package backend.academy.scrapper.service.impl;
 
-import backend.academy.scrapper.entity.Link;
+import backend.academy.scrapper.model.Link;
 import backend.academy.scrapper.repository.InMemoryLinkRepository;
 import backend.academy.scrapper.service.LinkService;
 import lombok.RequiredArgsConstructor;
@@ -35,8 +35,8 @@ public class InMemoryLinkServiceImpl implements LinkService {
     }
 
     @Override
-    public void removeLink(long chatId, String url) {
-        repository.removeLink(chatId, url);
+    public Link removeLink(long chatId, String url) {
+        return repository.removeLink(chatId, url);
     }
 
     @Override

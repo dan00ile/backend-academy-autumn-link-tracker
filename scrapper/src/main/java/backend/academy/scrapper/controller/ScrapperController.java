@@ -1,14 +1,17 @@
 package backend.academy.scrapper.controller;
 
-import backend.academy.scrapper.entity.Link;
+import backend.academy.scrapper.dto.AddLinkRequest;
+import backend.academy.scrapper.dto.LinkResponse;
+import backend.academy.scrapper.dto.ListLinksResponse;
+import backend.academy.scrapper.dto.RemoveLinkRequest;
+import backend.academy.scrapper.model.Link;
 import backend.academy.scrapper.service.LinkService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 @RestController
@@ -29,40 +32,39 @@ public class ScrapperController {
         return ResponseEntity.ok().build();
     }
 
-    @GetMapping(value = "/links", produces = MediaType.TEXT_PLAIN_VALUE)
-    public ResponseEntity<String> getLinks(@RequestHeader(value = "Tg-Chat-Id") long chatId) {
+    @GetMapping(value = "/links", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ListLinksResponse> getLinks(@RequestHeader("Tg-Chat-Id") long chatId) {
         List<Link> links = linkService.getLinks(chatId);
-        StringBuilder response = new StringBuilder();
-        for (Link link : links) {
-            response.append(link.url()).append("\n");
-        }
-        return ResponseEntity.ok(response.toString());
+        List<LinkResponse> linkResponses = links.stream()
+            .map(link -> new LinkResponse(link.id(), link.url(), link.tags(), link.filters()))
+            .toList();
+        return ResponseEntity.ok(new ListLinksResponse(linkResponses, linkResponses.size()));
     }
 
-    @PostMapping(value = "/links", consumes = MediaType.TEXT_PLAIN_VALUE, produces = MediaType.TEXT_PLAIN_VALUE)
-    public ResponseEntity<String> addLink(
-        @RequestHeader(value = "Tg-Chat-Id") long chatId,
-        @RequestBody String linkData) {
-
-        String[] parts = linkData.split(";", -1);
-        if (parts.length != 3) {
-            return ResponseEntity.badRequest().body("Invalid link data format");
+    @PostMapping(value = "/links", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<LinkResponse> addLink(
+        @RequestHeader("Tg-Chat-Id") long chatId,
+        @Valid @RequestBody AddLinkRequest request) {
+        if (request == null) {
+            return ResponseEntity.badRequest().build();
         }
-
-        String url = parts[0];
-        List<String> tags = parts[1].isEmpty() ? Collections.emptyList() : Arrays.asList(parts[1].split(","));
-        List<String> filters = parts[2].isEmpty() ? Collections.emptyList() : Arrays.asList(parts[2].split(","));
-
-        Link link = new Link(System.currentTimeMillis(), url, tags, filters, "");
+        Link link = new Link(System.currentTimeMillis(), request.link(), request.tags(), request.filters(), "");
         linkService.addLink(chatId, link);
-        return ResponseEntity.ok(link.url());
+        return ResponseEntity.ok(new LinkResponse(link.id(), link.url(), link.tags(), link.filters()));
     }
 
-    @DeleteMapping(value = "/links", consumes = MediaType.TEXT_PLAIN_VALUE, produces = MediaType.TEXT_PLAIN_VALUE)
-    public ResponseEntity<String> removeLink(
-        @RequestHeader(value = "Tg-Chat-Id") long chatId,
-        @RequestBody String url) {
-        linkService.removeLink(chatId, url);
-        return ResponseEntity.ok("Link removed: " + url);
+    @DeleteMapping(value = "/links", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<LinkResponse> removeLink(
+        @RequestHeader("Tg-Chat-Id") long chatId,
+        @Valid @RequestBody RemoveLinkRequest request) {
+        if (request == null) {
+            return ResponseEntity.badRequest().build();
+        }
+        Link removedLink = linkService.removeLink(chatId, request.link());
+        if (removedLink != null) {
+            return ResponseEntity.ok(new LinkResponse(removedLink.id(), removedLink.url(), removedLink.tags(), removedLink.filters()));
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
 }

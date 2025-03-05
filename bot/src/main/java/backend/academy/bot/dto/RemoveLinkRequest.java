@@ -7,12 +7,5 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Getter
-@Setter
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-public class RemoveLinkRequest {
-    private String link;
+public record RemoveLinkRequest (String link) {
 }
