@@ -9,7 +9,7 @@ public interface LinkService {
     void addChat(long chatId);
     void removeChat(long chatId);
     List<Link> getLinks(long chatId);
-    void addLink(long chatId, Link link);
+    boolean addLink(long chatId, Link link);
 
     Link removeLink(long chatId, String url);
 

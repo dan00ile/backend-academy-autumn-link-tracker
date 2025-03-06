@@ -30,8 +30,8 @@ public class InMemoryLinkServiceImpl implements LinkService {
     }
 
     @Override
-    public void addLink(long chatId, Link link) {
-        repository.addLink(chatId, link);
+    public boolean addLink(long chatId, Link link) {
+        return repository.addLink(chatId, link);
     }
 
     @Override

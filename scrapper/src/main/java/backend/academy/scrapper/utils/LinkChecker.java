@@ -2,9 +2,12 @@ package backend.academy.scrapper.utils;
 
 import backend.academy.scrapper.client.ExternalApiClient;
 import backend.academy.scrapper.client.ExternalApiClientFactory;
+import backend.academy.scrapper.exception.InvalidLinkException;
+import backend.academy.scrapper.exception.NoResponceException;
 import backend.academy.scrapper.model.Link;
 import backend.academy.scrapper.model.LinkUpdate;
 import backend.academy.scrapper.service.LinkService;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,6 +19,7 @@ import org.springframework.web.client.RestTemplate;
 
 @Component
 @EnableScheduling
+@Slf4j
 public class LinkChecker {
     private static final Logger logger = LoggerFactory.getLogger(LinkChecker.class);
     private final LinkService service;
@@ -36,23 +40,59 @@ public class LinkChecker {
 
     @Scheduled(fixedRate = 60000)
     public void checkLinks() {
-        logger.info("Checking links");
+        logger.atInfo().setMessage("Проверка всех ссылок").log();
+
         for (long chatId : service.getLinksByChat().keySet()) {
             for (Link link : service.getLinks(chatId)) {
                 String url = link.url();
                 try {
                     ExternalApiClient client = clientFactory.getClient(url);
                     String newLastUpdated = client.getLastUpdated(url);
+
                     if (newLastUpdated != null && !newLastUpdated.equals(link.lastUpdated()) && !link.lastUpdated().isEmpty()) {
-                        LinkUpdate update = new LinkUpdate(link.id(), url, "Обновление найдено",
-                            service.getChatIdsByLink(url));
+                        logger.info("Найдено обновление для ссылки: {}", url);
+
+                        LinkUpdate update = new LinkUpdate(link.id(), url, "Обновление найдено", service.getChatIdsByLink(url));
                         restTemplate.postForEntity(botBaseUrl + "/updates", update, Void.class);
                     }
+
                     link.lastUpdated(newLastUpdated);
-                } catch (IllegalArgumentException e) {
-                    logger.warn("Unsupported URL: {}", url);
+                } catch (InvalidLinkException e) {
+                    log.atError().setMessage("Неподдерживаемая ссылка при проверке всех ссылок: ")
+                        .addKeyValue("url", url)
+                        .addKeyValue("chatID", chatId)
+                        .log();
+                } catch (NoResponceException e) {
+                    log.atError().setMessage(e.getMessage())
+                        .addKeyValue("url", url)
+                        .addKeyValue("chatID", chatId).
+                        log();
                 }
             }
+        }
+    }
+
+    public String checkAndGetLastUpdated(String url) {
+        try {
+            ExternalApiClient client = clientFactory.getClient(url);
+            String lastUpdated = client.getLastUpdated(url);
+
+            log.atInfo().setMessage("Получена первоначальная дата обновления: ")
+                .addKeyValue("url", url)
+                .addKeyValue("lastUpdated", lastUpdated)
+                .log();
+
+            return lastUpdated;
+        } catch (InvalidLinkException e) {
+            log.atError().setMessage("Неподдерживаемая ссылка при первичном получении даты обновления: ")
+                .addKeyValue("url", url)
+                .log();
+            throw e;
+        } catch (NoResponceException e) {
+            log.atError().setMessage(e.getMessage())
+                .addKeyValue("url", url)
+                .log();
+            throw e;
         }
     }
 }

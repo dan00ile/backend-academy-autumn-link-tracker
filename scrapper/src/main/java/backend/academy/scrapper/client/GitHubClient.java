@@ -1,37 +1,67 @@
 package backend.academy.scrapper.client;
 
 import backend.academy.scrapper.ScrapperConfig;
+import backend.academy.scrapper.exception.InvalidLinkException;
+import backend.academy.scrapper.exception.NoResponceException;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import java.util.Map;
 
+@Slf4j
 @Service
 public class GitHubClient implements ExternalApiClient {
-    private static final Logger logger = LoggerFactory.getLogger(GitHubClient.class);
     private final WebClient webClient;
 
     public GitHubClient(ScrapperConfig scrapperConfig) {
         String token = scrapperConfig.github().token();
+        String baseUrl = scrapperConfig.github().baseUrl();
         this.webClient = WebClient.builder()
-            .baseUrl(scrapperConfig.github().baseUrl())
+            .baseUrl(baseUrl)
             .defaultHeader(HttpHeaders.AUTHORIZATION, token.isEmpty() ? "" : "Bearer " + token)
             .build();
-        logger.info("GitHubClient initialized with baseUrl: {} and token provided: {}",
-            scrapperConfig.github().baseUrl(), !token.isEmpty());
+        log.atDebug().setMessage("GitHubClient initialized with baseUrl and token provided")
+            .addKeyValue("token", token).addKeyValue("baseURL", baseUrl).log();
     }
 
     @Override
     public String getLastUpdated(String url) {
+        log.atDebug().setMessage("Fetching last updated date for URL:")
+            .addKeyValue("url", url).log();
+
         String[] parts = url.split("github.com/")[1].split("/");
         String repoPath = "/repos/" + parts[0] + "/" + parts[1];
         return webClient.get()
             .uri(repoPath)
             .retrieve()
+            .onStatus(HttpStatusCode::is4xxClientError, _ -> {
+                String errorMessage = "Некорректная или неподдерживаемая ссылка";
+                throw new InvalidLinkException(errorMessage);
+            })
+            .onStatus(HttpStatusCode::is5xxServerError, _ -> {
+                String errorMessage = "Сервер GitHub недоступен";
+                throw new NoResponceException(errorMessage);
+            })
             .bodyToMono(Map.class)
             .map(response -> (String) response.get("updated_at"))
             .block();
     }
+/*
+    public static void main(String[] args) {
+        ScrapperConfig.GithubCredentials githubCredentials = new ScrapperConfig.GithubCredentials("https://api.github.com", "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");
+        ScrapperConfig.StackOverflowCredentials stackOverflowCredentials = new ScrapperConfig.StackOverflowCredentials("https://api.stackexchange.com/2.3", "rl_3vMNShpoiJXdV4r69jfeEYQKC", "sW58CeUjqC58Gu1v8hZ2kA");
+        ScrapperConfig scrapperConfig = new ScrapperConfig(githubCredentials , stackOverflowCredentials);
+        GitHubClient gitHubClient = new GitHubClient(scrapperConfig);
+
+        String url = "https://github.com/dan00ile1/MISPIS/blob/master/.gitignore";
+
+        String lastUpdated = gitHubClient.getLastUpdated(url);
+        System.out.println("Last updated: " + lastUpdated);
+    }
+
+ */
 }

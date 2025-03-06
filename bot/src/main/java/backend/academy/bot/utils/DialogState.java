@@ -1,6 +1,6 @@
-package backend.academy.bot.service;
+package backend.academy.bot.utils;
 
-enum DialogState {
+public enum DialogState {
     NONE,
     WAITING_FOR_TRACK_LINK,
     WAITING_FOR_TAGS,

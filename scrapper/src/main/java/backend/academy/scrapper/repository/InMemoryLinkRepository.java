@@ -9,13 +9,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 
 @Getter
 @Repository
 public class InMemoryLinkRepository {
-    private final Map<Long, Set<Link>> linksByChat = new HashMap<>();
+    private final Map<Long, Set<Link>> linksByChat = new ConcurrentHashMap<>();
 
     public void addChat(long chatId) {
         linksByChat.putIfAbsent(chatId, new HashSet<>());
@@ -25,12 +26,17 @@ public class InMemoryLinkRepository {
         linksByChat.remove(chatId);
     }
 
-    public void addLink(long chatId, Link link) {
+    public boolean addLink(long chatId, Link link) {
         if (!linksByChat.containsKey(chatId)) {
             linksByChat.put(chatId, new HashSet<>());
         }
 
+        if (linksByChat.get(chatId).contains(link)) {
+            return false;
+        }
+
         linksByChat.get(chatId).add(link);
+        return true;
     }
 
     public Link removeLink(long chatId, String url) {

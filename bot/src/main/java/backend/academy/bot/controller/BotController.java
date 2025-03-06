@@ -1,6 +1,6 @@
 package backend.academy.bot.controller;
 
-import backend.academy.bot.model.LinkUpdate;
+import backend.academy.bot.dto.LinkUpdate;
 import backend.academy.bot.service.BotService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;

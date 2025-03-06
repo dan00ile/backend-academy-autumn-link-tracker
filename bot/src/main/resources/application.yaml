@@ -23,7 +23,7 @@ springdoc:
     path: /swagger-ui
 
 
-logging:
-  structured:
-    format:
-      console: ecs
+#logging:
+#  structured:
+#    format:
+#      console: ecs

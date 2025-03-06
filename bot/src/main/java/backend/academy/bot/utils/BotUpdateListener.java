@@ -1,5 +1,6 @@
-package backend.academy.bot.service;
+package backend.academy.bot.utils;
 
+import backend.academy.bot.service.BotService;
 import com.pengrad.telegrambot.UpdatesListener;
 import com.pengrad.telegrambot.model.Update;
 import java.util.List;
