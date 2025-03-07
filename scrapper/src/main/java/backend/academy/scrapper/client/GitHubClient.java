@@ -1,11 +1,9 @@
 package backend.academy.scrapper.client;
 
 import backend.academy.scrapper.ScrapperConfig;
-import backend.academy.scrapper.exception.InvalidLinkException;
-import backend.academy.scrapper.exception.NoResponceException;
+import main.java.backend.academy.exception.InvalidLinkException;
+import main.java.backend.academy.exception.NoResponceException;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;

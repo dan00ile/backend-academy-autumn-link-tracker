@@ -1,8 +1,8 @@
 package backend.academy.bot.controller;
 
-import backend.academy.bot.dto.LinkUpdate;
 import backend.academy.bot.service.BotService;
 import lombok.RequiredArgsConstructor;
+import main.java.backend.academy.dto.LinkUpdate;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;

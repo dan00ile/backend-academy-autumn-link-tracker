@@ -1,8 +1,8 @@
 package backend.academy.scrapper.client;
 
 import backend.academy.scrapper.ScrapperConfig;
-import backend.academy.scrapper.exception.InvalidLinkException;
-import backend.academy.scrapper.exception.NoResponceException;
+import main.java.backend.academy.exception.InvalidLinkException;
+import main.java.backend.academy.exception.NoResponceException;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;

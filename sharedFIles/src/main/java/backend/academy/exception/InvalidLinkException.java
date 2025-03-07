@@ -1,4 +1,4 @@
-package backend.academy.bot.exception;
+package main.java.backend.academy.exception;
 
 public class InvalidLinkException extends RuntimeException {
     public InvalidLinkException(String message) {

@@ -2,10 +2,10 @@ package backend.academy.scrapper.utils;
 
 import backend.academy.scrapper.client.ExternalApiClient;
 import backend.academy.scrapper.client.ExternalApiClientFactory;
-import backend.academy.scrapper.exception.InvalidLinkException;
-import backend.academy.scrapper.exception.NoResponceException;
+import main.java.backend.academy.dto.LinkUpdate;
+import main.java.backend.academy.exception.InvalidLinkException;
+import main.java.backend.academy.exception.NoResponceException;
 import backend.academy.scrapper.model.Link;
-import backend.academy.scrapper.model.LinkUpdate;
 import backend.academy.scrapper.service.LinkService;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
