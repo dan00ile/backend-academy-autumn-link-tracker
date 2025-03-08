@@ -13,6 +13,7 @@ import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
 import com.pengrad.telegrambot.request.SetMyCommands;
 import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -25,6 +26,7 @@ public class BotService {
     private final ScrapperClient scrapperClient;
     private final Map<Long, DialogData> dialogs = new HashMap<>();
 
+    @Autowired
     public BotService(BotConfig botConfig, ScrapperClient scrapperClient) {
         this.scrapperClient = scrapperClient;
         this.bot = new TelegramBot(botConfig.telegramToken());

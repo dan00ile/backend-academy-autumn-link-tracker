@@ -1,4 +1,4 @@
-package main.java.backend.academy.dto;
+package backend.academy.scrapper.dto;
 
 import java.util.List;
 

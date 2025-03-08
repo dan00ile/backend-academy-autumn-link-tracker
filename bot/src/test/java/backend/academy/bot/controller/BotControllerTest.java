@@ -1,14 +1,15 @@
 package backend.academy.bot.controller;
 
+import static org.junit.jupiter.api.Assertions.*;
+
+import backend.academy.bot.dto.LinkUpdate;
 import backend.academy.bot.service.BotService;
-import main.java.backend.academy.dto.LinkUpdate;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.ResponseEntity;
-import java.util.List;
-import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
 class BotControllerTest {
@@ -21,8 +22,7 @@ class BotControllerTest {
 
         ResponseEntity<?> response = controller.receiveUpdate(update);
 
-        Mockito.verify(botService, Mockito.times(1))
-            .sendMessage(123L, "Обновление по ссылке: http://example.com");
+        Mockito.verify(botService, Mockito.times(1)).sendMessage(123L, "Обновление по ссылке: http://example.com");
         assertEquals(200, response.getStatusCode().value());
     }
 

@@ -1,8 +1,9 @@
 package backend.academy.scrapper.client;
 
 import backend.academy.scrapper.ScrapperConfig;
-import main.java.backend.academy.exception.InvalidLinkException;
-import main.java.backend.academy.exception.NoResponceException;
+import backend.academy.scrapper.exception.InvalidLinkException;
+import backend.academy.scrapper.exception.NoResponceException;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -27,15 +28,27 @@ public class StackOverflowClient implements ExternalApiClient {
             .build();
     }
 
+    @SuppressWarnings("surprisingBehavior")
     public String extractQuestionId(String url) {
         try {
-            return url.split("/questions/")[1].split("/")[0];
+            String[] parts = url.split("/questions/");
+            if (parts.length < 2) {
+                throw new InvalidLinkException("Некорректный формат ссылки: " + url);
+            }
+
+            String[] subParts = parts[1].split("/");
+            if (subParts.length < 1) {
+                throw new InvalidLinkException("Некорректный формат ссылки: " + url);
+            }
+
+            return subParts[0];
         } catch (Exception e) {
             throw new InvalidLinkException("Некорректный формат ссылки: " + url);
         }
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public String getLastUpdated(String url) {
         String id = extractQuestionId(url);
         return webClient.get()
@@ -52,10 +65,10 @@ public class StackOverflowClient implements ExternalApiClient {
                 String errorMessage = "Сервер StackOverflow недоступен";
                 throw new NoResponceException(errorMessage);
             })
-            .bodyToMono(Map.class)
+            .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
             .map(response -> {
                 List<Map<String, Object>> items = (List<Map<String, Object>>) response.get("items");
-                Map<String, Object> item = items.getFirst();
+                Map<String, Object> item = items.get(0);
                 int lastActivityDate = (int) item.get("last_activity_date");
                 Instant instant = Instant.ofEpochSecond(lastActivityDate);
                 return DateTimeFormatter
@@ -65,6 +78,7 @@ public class StackOverflowClient implements ExternalApiClient {
             })
             .block();
     }
+
 /*
     public static void main(String[] args) {
         ScrapperConfig.GithubCredentials githubCredentials = new ScrapperConfig.GithubCredentials("https://api.github.com", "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");

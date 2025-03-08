@@ -1,7 +1,7 @@
 package backend.academy.scrapper.client;
 
 import backend.academy.scrapper.ScrapperConfig;
-import main.java.backend.academy.exception.InvalidLinkException;
+import backend.academy.scrapper.exception.InvalidLinkException;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;

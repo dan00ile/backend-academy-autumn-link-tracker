@@ -15,7 +15,6 @@
     <version>${revision}</version>
     <packaging>pom</packaging>
 
-
     <modules>
         <module>bot</module>
         <module>report</module>

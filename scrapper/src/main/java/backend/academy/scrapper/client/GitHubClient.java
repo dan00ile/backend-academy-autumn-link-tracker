@@ -1,13 +1,15 @@
 package backend.academy.scrapper.client;
 
 import backend.academy.scrapper.ScrapperConfig;
-import main.java.backend.academy.exception.InvalidLinkException;
-import main.java.backend.academy.exception.NoResponceException;
+import backend.academy.scrapper.exception.InvalidLinkException;
+import backend.academy.scrapper.exception.NoResponceException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.Map;
 
 @Slf4j
@@ -51,9 +53,14 @@ public class GitHubClient implements ExternalApiClient {
 
     public String extractRepoPath(String url) {
         try {
-            String[] parts = url.split("github.com/")[1].split("/");
-            return "/repos/" + parts[0] + "/" + parts[1];
-        } catch (Exception e) {
+            URI uri = new URI(url);
+            String path = uri.getPath();
+            String[] parts = path.split("/");
+            if (parts.length < 3) {
+                throw new InvalidLinkException("Некорректная или неподдерживаемая ссылка");
+            }
+            return "/repos/" + parts[1] + "/" + parts[2];
+        } catch (URISyntaxException | ArrayIndexOutOfBoundsException e) {
             log.atError().setMessage("Invalid GitHub URL format")
                 .addKeyValue("url", url).log();
             throw new InvalidLinkException("Некорректная или неподдерживаемая ссылка");
