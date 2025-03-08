@@ -20,12 +20,11 @@ public class Link {
     private List<String> filters;
     private String lastUpdated;
 
+    @Override
     public boolean equals(@org.jspecify.annotations.Nullable final Object o) {
         if (o == this) return true;
-        if (!(o instanceof Link)) return false;
-        final Link other = (Link) o;
-        if (!other.canEqual((Object) this)) return false;
-        return true;
+        if (!(o instanceof Link other)) return false;
+        return other.canEqual(this);
     }
 
     protected boolean canEqual(@org.jspecify.annotations.Nullable final Object other) {
