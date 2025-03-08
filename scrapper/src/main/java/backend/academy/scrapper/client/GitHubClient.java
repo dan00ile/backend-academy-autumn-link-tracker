@@ -38,11 +38,11 @@ public class GitHubClient implements ExternalApiClient {
         return webClient.get()
             .uri(repoPath)
             .retrieve()
-            .onStatus(HttpStatusCode::is4xxClientError, _ -> {
+            .onStatus(HttpStatusCode::is4xxClientError, response -> {
                 String errorMessage = "Некорректная или неподдерживаемая ссылка";
                 throw new InvalidLinkException(errorMessage);
             })
-            .onStatus(HttpStatusCode::is5xxServerError, _ -> {
+            .onStatus(HttpStatusCode::is5xxServerError, response -> {
                 String errorMessage = "Сервер GitHub недоступен";
                 throw new NoResponceException(errorMessage);
             })
@@ -54,6 +54,10 @@ public class GitHubClient implements ExternalApiClient {
     public String extractRepoPath(String url) {
         try {
             URI uri = new URI(url);
+            String host = uri.getHost();
+            if (!host.equals("github.com")) {
+                throw new InvalidLinkException("Некорректная или неподдерживаемая ссылка");
+            }
             String path = uri.getPath();
             String[] parts = path.split("/");
             if (parts.length < 3) {

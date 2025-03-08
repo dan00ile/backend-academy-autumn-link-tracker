@@ -57,11 +57,11 @@ public class StackOverflowClient implements ExternalApiClient {
                 .queryParam("site", "stackoverflow")
                 .build(id))
             .retrieve()
-            .onStatus(HttpStatusCode::is4xxClientError, _ -> {
+            .onStatus(HttpStatusCode::is4xxClientError, response -> {
                 String errorMessage = "Некорректная или неподдерживаемая ссылка";
                 throw new InvalidLinkException(errorMessage);
             })
-            .onStatus(HttpStatusCode::is5xxServerError, _ -> {
+            .onStatus(HttpStatusCode::is5xxServerError, response -> {
                 String errorMessage = "Сервер StackOverflow недоступен";
                 throw new NoResponceException(errorMessage);
             })

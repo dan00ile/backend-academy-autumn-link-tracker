@@ -150,6 +150,7 @@ public class BotService {
                 } catch (Exception e) {
                     sendMessage(chatId, "Ошибка при удалении ссылки: " + e.getMessage());
                 }
+                break;
             default:
                 sendMessage(chatId, "Неизвестное состояние диалога.");
                 dialogs.remove(chatId);
