@@ -31,8 +31,8 @@ public class GitHubClient implements ExternalApiClient {
         log.atDebug().setMessage("Fetching last updated date for URL:")
             .addKeyValue("url", url).log();
 
-        String[] parts = url.split("github.com/")[1].split("/");
-        String repoPath = "/repos/" + parts[0] + "/" + parts[1];
+        String repoPath = extractRepoPath(url);
+
         return webClient.get()
             .uri(repoPath)
             .retrieve()
@@ -48,6 +48,18 @@ public class GitHubClient implements ExternalApiClient {
             .map(response -> (String) response.get("updated_at"))
             .block();
     }
+
+    public String extractRepoPath(String url) {
+        try {
+            String[] parts = url.split("github.com/")[1].split("/");
+            return "/repos/" + parts[0] + "/" + parts[1];
+        } catch (Exception e) {
+            log.atError().setMessage("Invalid GitHub URL format")
+                .addKeyValue("url", url).log();
+            throw new InvalidLinkException("Некорректная или неподдерживаемая ссылка");
+        }
+    }
+
 /*
     public static void main(String[] args) {
         ScrapperConfig.GithubCredentials githubCredentials = new ScrapperConfig.GithubCredentials("https://api.github.com", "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");
@@ -62,4 +74,5 @@ public class GitHubClient implements ExternalApiClient {
     }
 
  */
+
 }

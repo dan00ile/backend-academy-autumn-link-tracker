@@ -27,9 +27,17 @@ public class StackOverflowClient implements ExternalApiClient {
             .build();
     }
 
+    public String extractQuestionId(String url) {
+        try {
+            return url.split("/questions/")[1].split("/")[0];
+        } catch (Exception e) {
+            throw new InvalidLinkException("Некорректный формат ссылки: " + url);
+        }
+    }
+
     @Override
     public String getLastUpdated(String url) {
-        String id = url.split("/questions/")[1].split("/")[0];
+        String id = extractQuestionId(url);
         return webClient.get()
             .uri(uriBuilder -> uriBuilder
                 .path("/questions/{id}")
@@ -57,7 +65,7 @@ public class StackOverflowClient implements ExternalApiClient {
             })
             .block();
     }
-
+/*
     public static void main(String[] args) {
         ScrapperConfig.GithubCredentials githubCredentials = new ScrapperConfig.GithubCredentials("https://api.github.com", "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");
         ScrapperConfig.StackOverflowCredentials stackOverflowCredentials = new ScrapperConfig.StackOverflowCredentials("https://api.stackexchange.com/2.3", "rl_3vMNShpoiJXdV4r69jfeEYQKC", "sW58CeUjqC58Gu1v8hZ2kA");
@@ -70,5 +78,5 @@ public class StackOverflowClient implements ExternalApiClient {
         System.out.println("Last updated: " + lastUpdated);
     }
 
-
+ */
 }

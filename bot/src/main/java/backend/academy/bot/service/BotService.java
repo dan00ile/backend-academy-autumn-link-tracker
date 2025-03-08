@@ -30,6 +30,11 @@ public class BotService {
         this.bot = new TelegramBot(botConfig.telegramToken());
     }
 
+    public BotService(ScrapperClient scrapperClient, TelegramBot bot) {
+        this.scrapperClient = scrapperClient;
+        this.bot = bot;
+    }
+
     @PostConstruct
     public void init() {
         bot.setUpdatesListener(new BotUpdateListener(this));
@@ -63,7 +68,7 @@ public class BotService {
         }
     }
 
-    private void handleCommand(long chatId, String message) {
+    protected void handleCommand(long chatId, String message) {
         switch (message) {
             case "/start":
                 scrapperClient.registerChat(chatId);
@@ -93,6 +98,8 @@ public class BotService {
                     StringBuilder response = new StringBuilder("Ваши ссылки:\n");
                     for (LinkResponse link : links) {
                         response.append(link.url()).append("\n");
+                        response.append("Теги: ").append(String.join(", ", link.tags())).append("\n");
+                        response.append("Фильтры: ").append(String.join(", ", link.filters())).append("\n\n");
                     }
                     sendMessage(chatId, response.toString());
                 }
