@@ -2,6 +2,7 @@ package backend.academy.bot.controller;
 
 import backend.academy.bot.dto.LinkUpdate;
 import backend.academy.bot.service.BotService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -17,10 +18,7 @@ public class BotController {
     private final BotService botService;
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> receiveUpdate(@RequestBody LinkUpdate update) {
-        if (update == null || update.url() == null || update.tgChatIds() == null) {
-            return ResponseEntity.badRequest().build();
-        }
+    public ResponseEntity<?> receiveUpdate(@Valid @RequestBody LinkUpdate update) {
         for (long chatId : update.tgChatIds()) {
             botService.sendMessage(chatId, "Обновление по ссылке: " + update.url());
         }
