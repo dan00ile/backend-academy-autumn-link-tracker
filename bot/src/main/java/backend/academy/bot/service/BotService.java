@@ -3,7 +3,8 @@ package backend.academy.bot.service;
 import backend.academy.bot.BotConfig;
 import backend.academy.bot.client.ScrapperClient;
 import backend.academy.bot.dto.LinkResponse;
-import backend.academy.bot.dto.ListLinksResponse;
+import backend.academy.bot.dto.LinksResponse;
+import backend.academy.bot.repository.InMemoryDialogRepository;
 import backend.academy.bot.utils.BotUpdateListener;
 import backend.academy.bot.utils.DialogData;
 import backend.academy.bot.utils.DialogState;
@@ -16,25 +17,19 @@ import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @Service
 public class BotService {
     private final TelegramBot bot;
     private final ScrapperClient scrapperClient;
-    private final Map<Long, DialogData> dialogs = new HashMap<>();
+    private final InMemoryDialogRepository dialogRepository;
 
     @Autowired
-    public BotService(BotConfig botConfig, ScrapperClient scrapperClient) {
+    public BotService(BotConfig botConfig, ScrapperClient scrapperClient, InMemoryDialogRepository dialogRepository) {
         this.scrapperClient = scrapperClient;
+        this.dialogRepository = dialogRepository;
         this.bot = new TelegramBot(botConfig.telegramToken());
-    }
-
-    public BotService(ScrapperClient scrapperClient, TelegramBot bot) {
-        this.scrapperClient = scrapperClient;
-        this.bot = bot;
     }
 
     @PostConstruct
@@ -61,7 +56,9 @@ public class BotService {
 
         long chatId = update.message().chat().id();
         String message = update.message().text().trim();
-        DialogData dialog = dialogs.getOrDefault(chatId, new DialogData());
+
+        DialogData dialog = dialogRepository.findByChatId(chatId)
+            .orElse(new DialogData());
 
         if (dialog.state() != null && dialog.state() != DialogState.NONE) {
             handleDialog(chatId, message, dialog);
@@ -70,7 +67,7 @@ public class BotService {
         }
     }
 
-    protected void handleCommand(long chatId, String message) {
+    private void handleCommand(long chatId, String message) {
         switch (message) {
             case "/start":
                 scrapperClient.registerChat(chatId);
@@ -82,17 +79,17 @@ public class BotService {
             case "/track":
                 DialogData dialogData = new DialogData();
                 dialogData.state(DialogState.WAITING_FOR_TRACK_LINK);
-                dialogs.put(chatId, dialogData);
+                dialogRepository.addDialog(chatId, dialogData);
                 sendMessage(chatId, "Введите ссылку для отслеживания");
                 break;
             case "/untrack":
                 DialogData untrackDialogData = new DialogData();
                 untrackDialogData.state(DialogState.WAITING_FOR_UNTRACK_LINK);
-                dialogs.put(chatId, untrackDialogData);
+                dialogRepository.addDialog(chatId, untrackDialogData);
                 sendMessage(chatId, "Введите ссылку для удаления");
                 break;
             case "/list":
-                ListLinksResponse linksResponse = scrapperClient.getLinks(chatId);
+                LinksResponse linksResponse = scrapperClient.getLinks(chatId);
                 List<LinkResponse> links = linksResponse.links();
                 if (links.isEmpty()) {
                     sendMessage(chatId, "Список пуст");
@@ -114,7 +111,7 @@ public class BotService {
     private void handleDialog(long chatId, String message, DialogData dialog) {
         if (dialog.state() == null) {
             sendMessage(chatId, "Ошибка: состояние диалога не установлено.");
-            dialogs.remove(chatId);
+            dialogRepository.removeDialog(chatId);
             return;
         }
 
@@ -141,7 +138,7 @@ public class BotService {
                 } catch (Exception e) {
                     sendMessage(chatId, "Ошибка: " + e.getMessage());
                 }
-                dialogs.remove(chatId);
+                dialogRepository.removeDialog(chatId);
                 break;
             case WAITING_FOR_UNTRACK_LINK:
                 try {
@@ -153,7 +150,7 @@ public class BotService {
                 break;
             default:
                 sendMessage(chatId, "Неизвестное состояние диалога.");
-                dialogs.remove(chatId);
+                dialogRepository.removeDialog(chatId);
                 break;
         }
     }
@@ -161,5 +158,11 @@ public class BotService {
     public void sendMessage(long chatId, String text) {
         SendMessage request = new SendMessage(chatId, text);
         bot.execute(request);
+    }
+
+    public void sendMessages(List<Long> chatIds, String text) {
+        for (long chatId : chatIds) {
+            sendMessage(chatId, text);
+        }
     }
 }
