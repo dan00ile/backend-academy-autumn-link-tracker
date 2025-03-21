@@ -1,10 +1,8 @@
 package backend.academy.scrapper.client;
 
-import backend.academy.scrapper.ScrapperConfig;
 import backend.academy.scrapper.exception.InvalidLinkException;
 import backend.academy.scrapper.exception.NoResponceException;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -17,15 +15,8 @@ import java.util.Map;
 public class GitHubClient implements ExternalApiClient {
     private final WebClient webClient;
 
-    public GitHubClient(ScrapperConfig scrapperConfig) {
-        String token = scrapperConfig.github().token();
-        String baseUrl = scrapperConfig.github().baseUrl();
-        this.webClient = WebClient.builder()
-            .baseUrl(baseUrl)
-            .defaultHeader(HttpHeaders.AUTHORIZATION, token.isEmpty() ? "" : "Bearer " + token)
-            .build();
-        log.atDebug().setMessage("GitHubClient initialized with baseUrl and token provided")
-            .addKeyValue("token", token).addKeyValue("baseURL", baseUrl).log();
+    public GitHubClient(WebClient gitHubWebClient) {
+        this.webClient = gitHubWebClient;
     }
 
     @Override

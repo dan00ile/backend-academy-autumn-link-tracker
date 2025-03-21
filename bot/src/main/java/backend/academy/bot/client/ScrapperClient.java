@@ -2,13 +2,12 @@ package backend.academy.bot.client;
 
 import backend.academy.bot.dto.AddLinkRequest;
 import backend.academy.bot.dto.LinkResponse;
-import backend.academy.bot.dto.ListLinksResponse;
+import backend.academy.bot.dto.LinksResponse;
 import backend.academy.bot.dto.RemoveLinkRequest;
 import java.util.List;
 import backend.academy.bot.exception.InvalidLinkException;
 import backend.academy.bot.exception.NoResponceException;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
@@ -21,8 +20,8 @@ import reactor.core.publisher.Mono;
 public class ScrapperClient {
     private final WebClient webClient;
 
-    public ScrapperClient(WebClient.Builder webClientBuilder, @Value("${scrapper.base-url}") String baseUrl) {
-        this.webClient = webClientBuilder.baseUrl(baseUrl).build();
+    public ScrapperClient(WebClient scrapperWebClient) {
+        this.webClient = scrapperWebClient;
     }
 
     public void registerChat(long chatId) {
@@ -143,7 +142,7 @@ public class ScrapperClient {
             .block();
     }
 
-    public ListLinksResponse getLinks(long chatId) {
+    public LinksResponse getLinks(long chatId) {
         return webClient
             .get()
             .uri("/links")
@@ -170,7 +169,7 @@ public class ScrapperClient {
                     .log();
                 return Mono.error(new NoResponceException(errorMessage));
             })
-            .bodyToMono(ListLinksResponse.class)
+            .bodyToMono(LinksResponse.class)
             .doOnError(e -> log.atError()
                 .setMessage("Ошибка при получении ссылок")
                 .addKeyValue("chatID", chatId)

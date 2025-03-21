@@ -17,15 +17,8 @@ import java.util.Map;
 public class StackOverflowClient implements ExternalApiClient {
     private final WebClient webClient;
 
-    public StackOverflowClient(ScrapperConfig scrapperConfig) {
-        String accessToken = scrapperConfig.stackOverflow().accessToken();
-        String key = scrapperConfig.stackOverflow().key();
-        this.webClient = WebClient.builder()
-            .baseUrl(scrapperConfig.stackOverflow().baseUrl())
-            .defaultUriVariables(Map.of(
-                "key", key,
-                "access_token", accessToken))
-            .build();
+    public StackOverflowClient(WebClient stackOverflowWebClient) {
+        this.webClient = stackOverflowWebClient;
     }
 
     @SuppressWarnings("surprisingBehavior")
@@ -48,7 +41,6 @@ public class StackOverflowClient implements ExternalApiClient {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public String getLastUpdated(String url) {
         String id = extractQuestionId(url);
         return webClient.get()
