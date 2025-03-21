@@ -1,18 +1,20 @@
 package backend.academy.scrapper.client;
 
-import backend.academy.scrapper.ScrapperConfig;
+import backend.academy.scrapper.dto.StackOverflowQuestion;
+import backend.academy.scrapper.dto.StackOverflowResponse;
 import backend.academy.scrapper.exception.InvalidLinkException;
 import backend.academy.scrapper.exception.NoResponceException;
-import org.springframework.core.ParameterizedTypeReference;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+@Slf4j
 @Service
 public class StackOverflowClient implements ExternalApiClient {
     private final WebClient webClient;
@@ -21,23 +23,16 @@ public class StackOverflowClient implements ExternalApiClient {
         this.webClient = stackOverflowWebClient;
     }
 
-    @SuppressWarnings("surprisingBehavior")
     public String extractQuestionId(String url) {
-        try {
-            String[] parts = url.split("/questions/");
-            if (parts.length < 2) {
-                throw new InvalidLinkException("Некорректный формат ссылки: " + url);
-            }
+        String regex = ".*/questions/(\\d+).*";
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(url);
 
-            String[] subParts = parts[1].split("/");
-            if (subParts.length < 1) {
-                throw new InvalidLinkException("Некорректный формат ссылки: " + url);
-            }
-
-            return subParts[0];
-        } catch (Exception e) {
+        if (!matcher.matches()) {
             throw new InvalidLinkException("Некорректный формат ссылки: " + url);
         }
+
+        return matcher.group(1);
     }
 
     @Override
@@ -57,11 +52,10 @@ public class StackOverflowClient implements ExternalApiClient {
                 String errorMessage = "Сервер StackOverflow недоступен";
                 throw new NoResponceException(errorMessage);
             })
-            .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
+            .bodyToMono(StackOverflowResponse.class)
             .map(response -> {
-                List<Map<String, Object>> items = (List<Map<String, Object>>) response.get("items");
-                Map<String, Object> item = items.get(0);
-                int lastActivityDate = (int) item.get("last_activity_date");
+                StackOverflowQuestion question = response.items().getFirst();
+                int lastActivityDate = question.lastActivityDate();
                 Instant instant = Instant.ofEpochSecond(lastActivityDate);
                 return DateTimeFormatter
                     .ofPattern("yyyy-MM-dd HH:mm:ss")
