@@ -1,13 +1,12 @@
 package backend.academy.scrapper.repository;
 
 import backend.academy.scrapper.model.Link;
+import backend.academy.scrapper.repository.impl.InMemoryLinkRepository;
 import backend.academy.scrapper.service.LinkService;
-import backend.academy.scrapper.service.impl.InMemoryLinkServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
@@ -19,11 +18,11 @@ class InMemoryLinkRepositoryTest {
     @Mock
     private InMemoryLinkRepository mockRepo;
 
-    private LinkService service;
+    private backend.academy.scrapper.service.LinkService service;
 
     @BeforeEach
     public void setUp() {
-        service = new InMemoryLinkServiceImpl(mockRepo);
+        service = new LinkService(mockRepo);
     }
 
     @Test

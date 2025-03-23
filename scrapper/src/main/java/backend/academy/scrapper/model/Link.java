@@ -1,9 +1,9 @@
 package backend.academy.scrapper.model;
 
 import java.util.List;
-import java.util.Objects;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -13,26 +13,12 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Link {
     private long id;
+    @EqualsAndHashCode.Include
     private String url;
     private List<String> tags;
     private List<String> filters;
     private String lastUpdated;
-
-    @Override
-    public boolean equals(@org.jspecify.annotations.Nullable final Object o) {
-        if (o == this) return true;
-        if (!(o instanceof Link other)) return false;
-        return other.canEqual(this);
-    }
-
-    protected boolean canEqual(@org.jspecify.annotations.Nullable final Object other) {
-        return other instanceof Link;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hashCode(url);
-    }
 }

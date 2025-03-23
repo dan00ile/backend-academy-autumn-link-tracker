@@ -1,7 +1,9 @@
-package backend.academy.bot.utils;
+package backend.academy.bot.dto;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import backend.academy.bot.utils.DialogState;
 import lombok.Getter;
 import lombok.Setter;
 

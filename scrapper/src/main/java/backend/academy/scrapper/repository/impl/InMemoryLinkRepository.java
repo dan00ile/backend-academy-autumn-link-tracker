@@ -1,6 +1,7 @@
-package backend.academy.scrapper.repository;
+package backend.academy.scrapper.repository.impl;
 
 import backend.academy.scrapper.model.Link;
+import backend.academy.scrapper.repository.LinkRepository;
 import lombok.Getter;
 import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
@@ -9,12 +10,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 
 
 @Getter
 @Repository
-public class InMemoryLinkRepository {
+public class InMemoryLinkRepository implements LinkRepository {
     private final Map<Long, Set<Link>> linksByChat = new ConcurrentHashMap<>();
 
     public void addChat(long chatId) {
@@ -41,10 +41,6 @@ public class InMemoryLinkRepository {
     public Link removeLink(long chatId, String url) {
         Set<Link> links = linksByChat.get(chatId);
 
-        if (links == null) {
-            return null;
-        }
-
         for (Link link : links) {
             if (link.url().equals(url)) {
                 links.remove(link);
@@ -61,6 +57,6 @@ public class InMemoryLinkRepository {
     public List<Long> getChatIdsByLink(String url) {
         return linksByChat.entrySet().stream()
             .filter(entry -> entry.getValue().stream().anyMatch(link -> link.url().equals(url)))
-            .map(Map.Entry::getKey).collect(Collectors.toList());
+            .map(Map.Entry::getKey).toList();
     }
 }
