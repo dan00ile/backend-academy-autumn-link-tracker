@@ -5,12 +5,11 @@ import backend.academy.scrapper.dto.ListLinksResponse;
 import backend.academy.scrapper.exception.LinkAlreadyExistsException;
 import backend.academy.scrapper.model.Link;
 import backend.academy.scrapper.repository.LinkRepository;
-import backend.academy.scrapper.repository.impl.InMemoryLinkRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
@@ -32,8 +31,8 @@ public class LinkService {
     public ListLinksResponse getListLinksResponse(long chatId) {
         List<Link> links = getLinks(chatId);
         List<LinkResponse> linkResponses = links.stream()
-            .map(link -> new LinkResponse(link.id(), link.url(), link.tags(), link.filters()))
-            .toList();
+                .map(link -> new LinkResponse(link.id(), link.url(), link.tags(), link.filters()))
+                .toList();
         return new ListLinksResponse(linkResponses, linkResponses.size());
     }
 
@@ -61,9 +60,5 @@ public class LinkService {
 
     public Map<Long, Set<Link>> getLinksByChats() {
         return repository.getLinksByChats();
-    }
-
-    private boolean linkExists(long chatId, String url) {
-        return repository.getLinks(chatId).stream().anyMatch(link -> link.url().equals(url));
     }
 }

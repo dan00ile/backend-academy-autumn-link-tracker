@@ -16,8 +16,10 @@ import lombok.Setter;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Link {
     private long id;
+
     @EqualsAndHashCode.Include
     private String url;
+
     private List<String> tags;
     private List<String> filters;
     private String lastUpdated;

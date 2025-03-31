@@ -1,13 +1,12 @@
 package backend.academy.scrapper.repository;
 
-import backend.academy.scrapper.model.Link;
-import backend.academy.scrapper.repository.impl.InMemoryLinkRepository;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.*;
 
+import backend.academy.scrapper.model.Link;
+import backend.academy.scrapper.repository.impl.InMemoryLinkRepository;
 import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class InMemoryLinkRepositoryTest {
     private InMemoryLinkRepository linkRepository;

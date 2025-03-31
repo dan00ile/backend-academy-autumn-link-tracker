@@ -1,22 +1,22 @@
 package backend.academy.bot.service;
 
 import backend.academy.bot.client.ScrapperClient;
+import backend.academy.bot.dto.DialogData;
 import backend.academy.bot.dto.LinkResponse;
 import backend.academy.bot.dto.LinksResponse;
-import backend.academy.bot.repository.impl.InMemoryDialogRepository;
+import backend.academy.bot.repository.DialogRepository;
 import backend.academy.bot.utils.BotCommand;
-import backend.academy.bot.dto.DialogData;
 import backend.academy.bot.utils.DialogState;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import java.util.List;
 
 @Component
 @RequiredArgsConstructor
 public class CommandHandler {
-    private final ScrapperClient scrapperClient;
-    private final InMemoryDialogRepository dialogRepository;
     private final MessageSender messageSender;
+    private final ScrapperClient scrapperClient;
+    private final DialogRepository dialogRepository;
 
     void handleCommand(long chatId, String message) {
         BotCommand command = BotCommand.fromString(message);
@@ -43,9 +43,9 @@ public class CommandHandler {
         StringBuilder helpText = new StringBuilder("Доступные команды:\n");
         for (BotCommand cmd : BotCommand.values()) {
             helpText.append(cmd.command())
-                .append(" - ")
-                .append(cmd.description())
-                .append("\n");
+                    .append(" - ")
+                    .append(cmd.description())
+                    .append("\n");
         }
         messageSender.sendMessage(chatId, helpText.toString());
     }
@@ -74,7 +74,9 @@ public class CommandHandler {
             for (LinkResponse link : links) {
                 response.append(link.url()).append("\n");
                 response.append("Теги: ").append(String.join(", ", link.tags())).append("\n");
-                response.append("Фильтры: ").append(String.join(", ", link.filters())).append("\n\n");
+                response.append("Фильтры: ")
+                        .append(String.join(", ", link.filters()))
+                        .append("\n\n");
             }
             messageSender.sendMessage(chatId, response.toString());
         }

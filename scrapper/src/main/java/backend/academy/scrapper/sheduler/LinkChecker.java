@@ -23,10 +23,10 @@ public class LinkChecker {
     private final ScrapperConfig scrapperConfig;
 
     public LinkChecker(
-        LinkService service,
-        ExternalApiClientFactory clientFactory,
-        RestTemplateBuilder builder,
-        ScrapperConfig scrapperConfig) {
+            LinkService service,
+            ExternalApiClientFactory clientFactory,
+            RestTemplateBuilder builder,
+            ScrapperConfig scrapperConfig) {
         this.service = service;
         this.clientFactory = clientFactory;
         this.restTemplate = builder.build();
@@ -44,24 +44,29 @@ public class LinkChecker {
                     ExternalApiClient client = clientFactory.getClient(url);
                     String newLastUpdated = client.getLastUpdated(url);
 
-                    if (newLastUpdated != null && !newLastUpdated.equals(link.lastUpdated()) && !link.lastUpdated().isEmpty()) {
+                    if (newLastUpdated != null
+                            && !newLastUpdated.equals(link.lastUpdated())
+                            && !link.lastUpdated().isEmpty()) {
                         log.info("Найдено обновление для ссылки: {}", url);
 
-                        LinkUpdate update = new LinkUpdate(link.id(), url, "Обновление найдено", service.getChatIdsByLink(url));
+                        LinkUpdate update =
+                                new LinkUpdate(link.id(), url, "Обновление найдено", service.getChatIdsByLink(url));
                         restTemplate.postForEntity(scrapperConfig.bot().baseUrl() + "/updates", update, Void.class);
                     }
 
                     link.lastUpdated(newLastUpdated);
                 } catch (InvalidLinkException e) {
-                    log.atError().setMessage("Неподдерживаемая ссылка при проверке всех ссылок: ")
-                        .addKeyValue("url", url)
-                        .addKeyValue("chatID", chatId)
-                        .log();
+                    log.atError()
+                            .setMessage("Неподдерживаемая ссылка при проверке всех ссылок: ")
+                            .addKeyValue("url", url)
+                            .addKeyValue("chatID", chatId)
+                            .log();
                 } catch (NoResponceException e) {
-                    log.atError().setMessage(e.getMessage())
-                        .addKeyValue("url", url)
-                        .addKeyValue("chatID", chatId).
-                        log();
+                    log.atError()
+                            .setMessage(e.getMessage())
+                            .addKeyValue("url", url)
+                            .addKeyValue("chatID", chatId)
+                            .log();
                 }
             }
         }
@@ -72,21 +77,21 @@ public class LinkChecker {
             ExternalApiClient client = clientFactory.getClient(url);
             String lastUpdated = client.getLastUpdated(url);
 
-            log.atInfo().setMessage("Получена первоначальная дата обновления: ")
-                .addKeyValue("url", url)
-                .addKeyValue("lastUpdated", lastUpdated)
-                .log();
+            log.atInfo()
+                    .setMessage("Получена первоначальная дата обновления: ")
+                    .addKeyValue("url", url)
+                    .addKeyValue("lastUpdated", lastUpdated)
+                    .log();
 
             return lastUpdated;
         } catch (InvalidLinkException e) {
-            log.atError().setMessage("Неподдерживаемая ссылка при первичном получении даты обновления: ")
-                .addKeyValue("url", url)
-                .log();
+            log.atError()
+                    .setMessage("Неподдерживаемая ссылка при первичном получении даты обновления: ")
+                    .addKeyValue("url", url)
+                    .log();
             throw e;
         } catch (NoResponceException e) {
-            log.atError().setMessage(e.getMessage())
-                .addKeyValue("url", url)
-                .log();
+            log.atError().setMessage(e.getMessage()).addKeyValue("url", url).log();
             throw e;
         }
     }

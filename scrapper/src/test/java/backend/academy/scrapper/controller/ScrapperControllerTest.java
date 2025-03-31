@@ -1,25 +1,28 @@
 package backend.academy.scrapper.controller;
 
-import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import backend.academy.scrapper.dto.AddLinkRequest;
 import backend.academy.scrapper.dto.LinkResponse;
 import backend.academy.scrapper.service.LinkService;
 import backend.academy.scrapper.sheduler.LinkChecker;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
-import java.util.List;
+import org.springframework.http.ResponseEntity;
 
 @ExtendWith(MockitoExtension.class)
 class ScrapperControllerTest {
     @Mock
     private LinkService linkService;
+
     @Mock
     private LinkChecker linkChecker;
+
     @InjectMocks
     private ScrapperController scrapperController;
 

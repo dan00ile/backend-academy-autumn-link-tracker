@@ -19,7 +19,7 @@ public enum BotCommand {
     }
 
     public static BotCommand fromString(String text) {
-        for (BotCommand cmd : BotCommand.values()) {
+        for (BotCommand cmd : values()) {
             if (cmd.command.equalsIgnoreCase(text.trim())) {
                 return cmd;
             }

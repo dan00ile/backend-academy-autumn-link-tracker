@@ -10,8 +10,6 @@ public class WebClientConfig {
 
     @Bean
     public WebClient scrapperWebClient(@Value("${scrapper.base-url}") String baseUrl) {
-        return WebClient.builder()
-            .baseUrl(baseUrl)
-            .build();
+        return WebClient.builder().baseUrl(baseUrl).build();
     }
 }

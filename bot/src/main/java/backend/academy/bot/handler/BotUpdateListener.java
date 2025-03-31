@@ -3,8 +3,8 @@ package backend.academy.bot.handler;
 import backend.academy.bot.service.BotService;
 import com.pengrad.telegrambot.UpdatesListener;
 import com.pengrad.telegrambot.model.Update;
-import lombok.extern.slf4j.Slf4j;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class BotUpdateListener implements UpdatesListener {
@@ -20,6 +20,6 @@ public class BotUpdateListener implements UpdatesListener {
         for (Update update : updates) {
             botService.handleUpdate(update);
         }
-        return UpdatesListener.CONFIRMED_UPDATES_ALL;
+        return CONFIRMED_UPDATES_ALL;
     }
 }

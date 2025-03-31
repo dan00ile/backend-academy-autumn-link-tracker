@@ -1,19 +1,19 @@
 package backend.academy.bot.service;
 
 import backend.academy.bot.client.ScrapperClient;
-import backend.academy.bot.repository.impl.InMemoryDialogRepository;
 import backend.academy.bot.dto.DialogData;
+import backend.academy.bot.repository.DialogRepository;
 import backend.academy.bot.utils.DialogState;
+import java.util.Arrays;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import java.util.Arrays;
 
 @Component
 @RequiredArgsConstructor
 public class DialogHandler {
-    private final MessageSender messageSender;
     private final ScrapperClient scrapperClient;
-    private final InMemoryDialogRepository dialogRepository;
+    private final DialogRepository dialogRepository;
+    private final MessageSender messageSender;
 
     void handleDialog(long chatId, String message, DialogData dialog) {
         if (dialog.state() == null) {
@@ -35,8 +35,8 @@ public class DialogHandler {
             case WAITING_FOR_TAGS:
                 if (!message.equals("/skip")) dialog.tags(Arrays.asList(message.split("\\s+")));
                 dialog.state(DialogState.WAITING_FOR_FILTERS);
-                messageSender.sendMessage(chatId, "Настройте фильтры (опционально, через пробел) " +
-                    "или пропустите (/skip)");
+                messageSender.sendMessage(
+                        chatId, "Настройте фильтры (опционально, через пробел) " + "или пропустите (/skip)");
                 break;
             case WAITING_FOR_FILTERS:
                 if (!message.equals("/skip")) dialog.filters(Arrays.asList(message.split("\\s+")));

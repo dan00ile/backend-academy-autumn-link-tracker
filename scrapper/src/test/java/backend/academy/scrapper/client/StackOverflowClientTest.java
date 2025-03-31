@@ -1,11 +1,12 @@
 package backend.academy.scrapper.client;
 
 import static org.junit.jupiter.api.Assertions.*;
+
+import backend.academy.scrapper.exception.InvalidLinkException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
-import backend.academy.scrapper.exception.InvalidLinkException;
 
 @ExtendWith(MockitoExtension.class)
 class StackOverflowClientTest {

@@ -1,21 +1,21 @@
 package backend.academy.scrapper.client;
 
+import backend.academy.scrapper.config.SystemConstants;
 import backend.academy.scrapper.exception.InvalidLinkException;
 import backend.academy.scrapper.exception.NoResponceException;
-import backend.academy.scrapper.config.SystemConstants;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.util.Map;
 
 @Slf4j
 @Service
 public class GitHubClient implements ExternalApiClient {
-    private final String INVALID_LINK_MESSAGE = "Некорректная или неподдерживаемая ссылка";
+    private static final String INVALID_LINK_MESSAGE = "Некорректная или неподдерживаемая ссылка";
     private final WebClient webClient;
 
     public GitHubClient(WebClient gitHubWebClient) {
@@ -24,23 +24,27 @@ public class GitHubClient implements ExternalApiClient {
 
     @Override
     public String getLastUpdated(String url) {
-        log.atDebug().setMessage("Fetching last updated date for URL:")
-            .addKeyValue("url", url).log();
+        log.atDebug()
+                .setMessage("Fetching last updated date for URL:")
+                .addKeyValue("url", url)
+                .log();
 
         String repoPath = extractRepoPath(url);
 
-        return webClient.get()
-            .uri(repoPath)
-            .retrieve()
-            .onStatus(HttpStatusCode::is4xxClientError, response ->
-                Mono.error(new InvalidLinkException(INVALID_LINK_MESSAGE)))
-            .onStatus(HttpStatusCode::is5xxServerError, response -> {
-                String errorMessage = "Сервер GitHub недоступен";
-                throw new NoResponceException(errorMessage);
-            })
-            .bodyToMono(Map.class)
-            .map(response -> (String) response.get("updated_at"))
-            .block();
+        return webClient
+                .get()
+                .uri(repoPath)
+                .retrieve()
+                .onStatus(
+                        HttpStatusCode::is4xxClientError,
+                        response -> Mono.error(new InvalidLinkException(INVALID_LINK_MESSAGE)))
+                .onStatus(HttpStatusCode::is5xxServerError, response -> {
+                    String errorMessage = "Сервер GitHub недоступен";
+                    throw new NoResponceException(errorMessage);
+                })
+                .bodyToMono(Map.class)
+                .map(response -> (String) response.get("updated_at"))
+                .block();
     }
 
     public String extractRepoPath(String url) {
@@ -57,8 +61,10 @@ public class GitHubClient implements ExternalApiClient {
             }
             return "/repos/" + parts[1] + "/" + parts[2];
         } catch (URISyntaxException | ArrayIndexOutOfBoundsException e) {
-            log.atError().setMessage("Invalid GitHub URL format")
-                .addKeyValue("url", url).log();
+            log.atError()
+                    .setMessage("Invalid GitHub URL format")
+                    .addKeyValue("url", url)
+                    .log();
             throw new InvalidLinkException(INVALID_LINK_MESSAGE);
         }
     }

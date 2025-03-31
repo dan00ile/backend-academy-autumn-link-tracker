@@ -24,8 +24,10 @@ public class ScrapperController {
 
     @PostMapping("/tg-chat/{id}")
     public ResponseEntity<?> registerChat(@PathVariable long id) {
-        log.atDebug().setMessage("Зарегистрирован чат.")
-            .addKeyValue("chatID", id).log();
+        log.atDebug()
+                .setMessage("Зарегистрирован чат.")
+                .addKeyValue("chatID", id)
+                .log();
 
         linkService.addChat(id);
         return ResponseEntity.ok().build();
@@ -33,8 +35,7 @@ public class ScrapperController {
 
     @DeleteMapping("/tg-chat/{id}")
     public ResponseEntity<?> deleteChat(@PathVariable long id) {
-        log.atDebug().setMessage("Удалён чат.")
-            .addKeyValue("chatID", id).log();
+        log.atDebug().setMessage("Удалён чат.").addKeyValue("chatID", id).log();
 
         linkService.removeChat(id);
         return ResponseEntity.ok().build();
@@ -42,20 +43,26 @@ public class ScrapperController {
 
     @GetMapping(value = "/links", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> getLinks(@RequestHeader("Tg-Chat-Id") long chatId) {
-        log.atDebug().setMessage("Запрос всех ссылок чата:")
-            .addKeyValue("chatID", chatId).log();
+        log.atDebug()
+                .setMessage("Запрос всех ссылок чата:")
+                .addKeyValue("chatID", chatId)
+                .log();
 
         ListLinksResponse response = linkService.getListLinksResponse(chatId);
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping(value = "/links", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> addLink(@RequestHeader("Tg-Chat-Id") long chatId,
-                                     @Valid @RequestBody AddLinkRequest request) {
-        log.atDebug().setMessage("Запрос на добавление ссылки:")
-            .addKeyValue("chatID", chatId)
-            .addKeyValue("url", request)
-            .log();
+    @PostMapping(
+            value = "/links",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> addLink(
+            @RequestHeader("Tg-Chat-Id") long chatId, @Valid @RequestBody AddLinkRequest request) {
+        log.atDebug()
+                .setMessage("Запрос на добавление ссылки:")
+                .addKeyValue("chatID", chatId)
+                .addKeyValue("url", request)
+                .log();
 
         String url = request.link();
         String initialLastUpdated = linkChecker.checkAndGetLastUpdated(url);
@@ -65,14 +72,17 @@ public class ScrapperController {
         return ResponseEntity.ok(response);
     }
 
-    @DeleteMapping(value = "/links", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @DeleteMapping(
+            value = "/links",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> removeLink(
-        @RequestHeader("Tg-Chat-Id") long chatId,
-        @Valid @RequestBody RemoveLinkRequest request) {
-        log.atDebug().setMessage("Запрос на удаление ссылки:")
-            .addKeyValue("chatID", chatId)
-            .addKeyValue("url", request.link())
-            .log();
+            @RequestHeader("Tg-Chat-Id") long chatId, @Valid @RequestBody RemoveLinkRequest request) {
+        log.atDebug()
+                .setMessage("Запрос на удаление ссылки:")
+                .addKeyValue("chatID", chatId)
+                .addKeyValue("url", request.link())
+                .log();
 
         LinkResponse response = linkService.removeLink(chatId, request.link());
         return ResponseEntity.ok(response);

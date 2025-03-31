@@ -10,9 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import backend.academy.bot.dto.DialogData;
-import backend.academy.bot.handler.BotUpdateListener;
 import backend.academy.bot.repository.DialogRepository;
-import backend.academy.bot.utils.BotCommand;
 import backend.academy.bot.utils.DialogState;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.model.Chat;
@@ -21,7 +19,6 @@ import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
 import java.util.List;
 import java.util.Optional;
-import com.pengrad.telegrambot.request.SetMyCommands;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -35,14 +32,19 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class BotServiceTest {
     @Mock
     private TelegramBot bot;
+
     @Mock
     private DialogRepository dialogRepository;
+
     @Mock
     private CommandHandler commandHandler;
+
     @Mock
     private DialogHandler dialogHandler;
+
     @InjectMocks
     private BotService botService;
+
     @Captor
     private ArgumentCaptor<SendMessage> sendMessageCaptor;
 
@@ -56,7 +58,6 @@ class BotServiceTest {
         verify(commandHandler, never()).handleCommand(anyLong(), anyString());
         verify(dialogHandler, never()).handleDialog(anyLong(), anyString(), any());
     }
-
 
     @Test
     void testHandleUpdate_withStartCommand() {
@@ -91,8 +92,7 @@ class BotServiceTest {
 
         botService.handleUpdate(update);
 
-        verify(dialogHandler, times(1))
-            .handleDialog(123L, "/track", dialogData);
+        verify(dialogHandler, times(1)).handleDialog(123L, "/track", dialogData);
     }
 
     @Test

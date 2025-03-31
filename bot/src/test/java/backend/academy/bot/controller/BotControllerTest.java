@@ -17,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 class BotControllerTest {
     @Mock
     private BotService botService;
+
     @InjectMocks
     private BotController controller;
 
@@ -26,8 +27,7 @@ class BotControllerTest {
 
         ResponseEntity<?> response = controller.receiveUpdate(update);
 
-        Mockito.verify(botService, Mockito.times(1))
-            .sendMessage(123L, "Обновление по ссылке: http://example.com");
+        Mockito.verify(botService, Mockito.times(1)).sendMessage(123L, "Обновление по ссылке: http://example.com");
         assertEquals(200, response.getStatusCode().value());
     }
 

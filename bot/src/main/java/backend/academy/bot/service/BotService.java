@@ -1,35 +1,26 @@
 package backend.academy.bot.service;
 
-import backend.academy.bot.repository.DialogRepository;
-import backend.academy.bot.repository.impl.InMemoryDialogRepository;
-import backend.academy.bot.handler.BotUpdateListener;
 import backend.academy.bot.dto.DialogData;
+import backend.academy.bot.handler.BotUpdateListener;
+import backend.academy.bot.repository.DialogRepository;
 import backend.academy.bot.utils.DialogState;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.model.BotCommand;
 import com.pengrad.telegrambot.model.Update;
-import com.pengrad.telegrambot.request.SendMessage;
 import com.pengrad.telegrambot.request.SetMyCommands;
 import jakarta.annotation.PostConstruct;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 @Service
-public class BotService implements MessageSender {
+@RequiredArgsConstructor
+public class BotService {
     private final TelegramBot bot;
     private final DialogRepository dialogRepository;
     private final CommandHandler commandHandler;
     private final DialogHandler dialogHandler;
-
-    @Autowired
-    public BotService(TelegramBot bot, DialogRepository dialogRepository,
-        CommandHandler commandHandler, DialogHandler dialogHandler) {
-        this.dialogRepository = dialogRepository;
-        this.commandHandler = commandHandler;
-        this.dialogHandler = dialogHandler;
-        this.bot = bot;
-    }
+    private final MessageSender messageSender;
 
     @PostConstruct
     public void init() {
@@ -56,8 +47,7 @@ public class BotService implements MessageSender {
         long chatId = update.message().chat().id();
         String message = update.message().text().trim();
 
-        DialogData dialog = dialogRepository.findByChatId(chatId)
-            .orElse(new DialogData());
+        DialogData dialog = dialogRepository.findByChatId(chatId).orElse(new DialogData());
 
         if (dialog.state() != null && dialog.state() != DialogState.NONE) {
             dialogHandler.handleDialog(chatId, message, dialog);
@@ -66,14 +56,11 @@ public class BotService implements MessageSender {
         }
     }
 
-    public void sendMessage(long chatId, String text) {
-        SendMessage request = new SendMessage(chatId, text);
-        bot.execute(request);
+    public void sendMessages(List<Long> chatIds, String text) {
+        messageSender.sendMessages(chatIds, text);
     }
 
-    public void sendMessages(List<Long> chatIds, String text) {
-        for (long chatId : chatIds) {
-            sendMessage(chatId, text);
-        }
+    public void sendMessage(long chatId, String text) {
+        messageSender.sendMessage(chatId, text);
     }
 }
