@@ -1,76 +1,130 @@
 package backend.academy.bot.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import backend.academy.bot.client.ScrapperClient;
-import backend.academy.bot.dto.LinkResponse;
-import backend.academy.bot.dto.ListLinksResponse;
+import backend.academy.bot.dto.DialogData;
+import backend.academy.bot.handler.BotUpdateListener;
+import backend.academy.bot.repository.DialogRepository;
+import backend.academy.bot.utils.BotCommand;
+import backend.academy.bot.utils.DialogState;
 import com.pengrad.telegrambot.TelegramBot;
+import com.pengrad.telegrambot.model.Chat;
+import com.pengrad.telegrambot.model.Message;
+import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
-import org.junit.jupiter.api.BeforeEach;
+import java.util.Optional;
+import com.pengrad.telegrambot.request.SetMyCommands;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 class BotServiceTest {
-
     @Mock
-    private ScrapperClient scrapperClient;
-
+    private TelegramBot bot;
     @Mock
-    private TelegramBot telegramBot;
-
+    private DialogRepository dialogRepository;
+    @Mock
+    private CommandHandler commandHandler;
+    @Mock
+    private DialogHandler dialogHandler;
+    @InjectMocks
     private BotService botService;
+    @Captor
+    private ArgumentCaptor<SendMessage> sendMessageCaptor;
 
-    @BeforeEach
-    void setUp() {
-        botService = new BotService(scrapperClient, telegramBot);
+    @Test
+    void testHandleUpdate_withNullMessage() {
+        Update update = mock(Update.class);
+        when(update.message()).thenReturn(null);
+
+        botService.handleUpdate(update);
+
+        verify(commandHandler, never()).handleCommand(anyLong(), anyString());
+        verify(dialogHandler, never()).handleDialog(anyLong(), anyString(), any());
+    }
+
+
+    @Test
+    void testHandleUpdate_withStartCommand() {
+        Update update = mock(Update.class);
+        Message message = mock(Message.class);
+        Chat chat = mock(Chat.class);
+        when(update.message()).thenReturn(message);
+        when(message.text()).thenReturn("/start");
+        when(message.chat()).thenReturn(chat);
+        when(chat.id()).thenReturn(123L);
+
+        when(dialogRepository.findByChatId(123L)).thenReturn(Optional.empty());
+
+        botService.handleUpdate(update);
+
+        verify(commandHandler, times(1)).handleCommand(123L, "/start");
     }
 
     @Test
-    void testListCommand_ShouldReturnFormattedList_WhenLinksExist() {
-        long chatId = 123L;
-        List<LinkResponse> links = Arrays.asList(
-                new LinkResponse(1L, "https://example1.com", Arrays.asList("tag1", "tag2"), List.of("filter1")),
-                new LinkResponse(2L, "https://example2.com", Collections.emptyList(), Collections.emptyList()));
-        when(scrapperClient.getLinks(chatId)).thenReturn(new ListLinksResponse(links, 2));
+    void testHandleUpdate_withTrackedLink() {
+        Update update = mock(Update.class);
+        Message message = mock(Message.class);
+        Chat chat = mock(Chat.class);
+        when(update.message()).thenReturn(message);
+        when(message.text()).thenReturn("/track");
+        when(message.chat()).thenReturn(chat);
+        when(chat.id()).thenReturn(123L);
 
-        botService.handleCommand(chatId, "/list");
+        DialogData dialogData = new DialogData();
+        dialogData.state(DialogState.WAITING_FOR_TRACK_LINK);
+        when(dialogRepository.findByChatId(123L)).thenReturn(Optional.of(dialogData));
 
-        ArgumentCaptor<SendMessage> captor = ArgumentCaptor.forClass(SendMessage.class);
-        verify(telegramBot, times(1)).execute(captor.capture());
+        botService.handleUpdate(update);
 
-        String expectedMessage = "Ваши ссылки:\n" + "https://example1.com\n"
-                + "Теги: tag1, tag2\n"
-                + "Фильтры: filter1\n\n"
-                + "https://example2.com\n"
-                + "Теги: \n"
-                + "Фильтры: \n\n";
-
-        assertEquals(expectedMessage, captor.getValue().getParameters().get("text"));
+        verify(dialogHandler, times(1))
+            .handleDialog(123L, "/track", dialogData);
     }
 
     @Test
-    void testHandleUnknownCommand_ShouldRespondWithErrorMessage() {
+    void testSendMessage() {
         long chatId = 123L;
-        String unknownCommand = "/unknown";
+        String text = "Test message";
 
-        botService.handleCommand(chatId, unknownCommand);
+        botService.sendMessage(chatId, text);
 
-        ArgumentCaptor<SendMessage> captor = ArgumentCaptor.forClass(SendMessage.class);
-        verify(telegramBot, times(1)).execute(captor.capture());
+        verify(bot).execute(sendMessageCaptor.capture());
 
-        assertEquals(
-                "Неизвестная команда. Введите /help для списка команд.",
-                captor.getValue().getParameters().get("text"));
+        SendMessage actual = sendMessageCaptor.getValue();
+        Assertions.assertEquals(chatId, actual.getParameters().get("chat_id"));
+        Assertions.assertEquals(text, actual.getParameters().get("text"));
+    }
+
+    @Test
+    void testSendMessages() {
+        long chatId1 = 123L;
+        long chatId2 = 456L;
+        String text = "Test message";
+
+        botService.sendMessages(List.of(chatId1, chatId2), text);
+
+        verify(bot, times(2)).execute(sendMessageCaptor.capture());
+
+        List<SendMessage> sentMessages = sendMessageCaptor.getAllValues();
+
+        Assertions.assertEquals(chatId1, sentMessages.get(0).getParameters().get("chat_id"));
+        Assertions.assertEquals(text, sentMessages.get(0).getParameters().get("text"));
+
+        Assertions.assertEquals(chatId2, sentMessages.get(1).getParameters().get("chat_id"));
+        Assertions.assertEquals(text, sentMessages.get(1).getParameters().get("text"));
     }
 }

@@ -2,7 +2,6 @@ package backend.academy.scrapper.repository.impl;
 
 import backend.academy.scrapper.model.Link;
 import backend.academy.scrapper.repository.LinkRepository;
-import lombok.Getter;
 import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -11,8 +10,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-
-@Getter
 @Repository
 public class InMemoryLinkRepository implements LinkRepository {
     private final Map<Long, Set<Link>> linksByChat = new ConcurrentHashMap<>();
@@ -58,5 +55,9 @@ public class InMemoryLinkRepository implements LinkRepository {
         return linksByChat.entrySet().stream()
             .filter(entry -> entry.getValue().stream().anyMatch(link -> link.url().equals(url)))
             .map(Map.Entry::getKey).toList();
+    }
+
+    public Map<Long, Set<Link>> getLinksByChats() {
+        return linksByChat;
     }
 }

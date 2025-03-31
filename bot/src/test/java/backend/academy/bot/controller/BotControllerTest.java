@@ -7,14 +7,18 @@ import backend.academy.bot.service.BotService;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.ResponseEntity;
 
 @ExtendWith(MockitoExtension.class)
 class BotControllerTest {
-    private final BotService botService = Mockito.mock(BotService.class);
-    private final BotController controller = new BotController(botService);
+    @Mock
+    private BotService botService;
+    @InjectMocks
+    private BotController controller;
 
     @Test
     void receiveUpdate_ValidRequest_SendsMessages() {
@@ -22,7 +26,8 @@ class BotControllerTest {
 
         ResponseEntity<?> response = controller.receiveUpdate(update);
 
-        Mockito.verify(botService, Mockito.times(1)).sendMessage(123L, "Обновление по ссылке: http://example.com");
+        Mockito.verify(botService, Mockito.times(1))
+            .sendMessage(123L, "Обновление по ссылке: http://example.com");
         assertEquals(200, response.getStatusCode().value());
     }
 

@@ -1,4 +1,4 @@
-package backend.academy.scrapper.utils;
+package backend.academy.scrapper.config;
 
 public final class SystemConstants {
     public static final String GITHUB_HOST = "github.com";

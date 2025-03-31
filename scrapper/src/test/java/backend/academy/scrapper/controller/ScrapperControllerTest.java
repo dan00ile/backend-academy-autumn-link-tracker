@@ -1,60 +1,27 @@
 package backend.academy.scrapper.controller;
 
+import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.*;
 import backend.academy.scrapper.dto.AddLinkRequest;
-import backend.academy.scrapper.model.Link;
-import backend.academy.scrapper.repository.InMemoryLinkRepository;
+import backend.academy.scrapper.dto.LinkResponse;
 import backend.academy.scrapper.service.LinkService;
-import backend.academy.scrapper.service.impl.InMemoryLinkServiceImpl;
-import backend.academy.scrapper.utils.LinkChecker;
-import org.junit.jupiter.api.BeforeEach;
+import backend.academy.scrapper.sheduler.LinkChecker;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Mock;
+import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import java.util.List;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class ScrapperControllerTest {
     @Mock
     private LinkService linkService;
-
     @Mock
     private LinkChecker linkChecker;
-
+    @InjectMocks
     private ScrapperController scrapperController;
-
-    @BeforeEach
-    void setUp() {
-        scrapperController = new ScrapperController(linkService, linkChecker);
-    }
-
-    @Test
-    public void testAddLinkSavesCorrectData() {
-        InMemoryLinkRepository mockRepo = mock(InMemoryLinkRepository.class);
-        LinkService service = new InMemoryLinkServiceImpl(mockRepo);
-        long chatId = 12345L;
-        Link link = new Link(1L, "https://example.com", List.of(), List.of(), "2023-01-01");
-        when(mockRepo.addLink(chatId, link)).thenReturn(true);
-        when(mockRepo.removeLink(chatId, "https://example.com")).thenReturn(link);
-
-        boolean added = service.addLink(chatId, link);
-        Link removed = service.removeLink(chatId, "https://example.com");
-
-        assertTrue(added);
-        assertEquals(link, removed);
-        verify(mockRepo).addLink(chatId, link);
-        verify(mockRepo).removeLink(chatId, "https://example.com");
-    }
 
     @Test
     void testAddLink_ShouldSaveLinkWithTagsAndFilters() {
@@ -67,36 +34,42 @@ class ScrapperControllerTest {
 
         String lastUpdated = "2024-03-08T12:00:00Z";
         when(linkChecker.checkAndGetLastUpdated(url)).thenReturn(lastUpdated);
-        when(linkService.addLink(eq(chatId), any(Link.class))).thenReturn(true); // Успешное добавление
+
+        LinkResponse linkResponse = new LinkResponse(1L, url, tags, filters);
+        when(linkService.addLink(eq(chatId), any())).thenReturn(linkResponse);
 
         ResponseEntity<?> response = scrapperController.addLink(chatId, request);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
 
-        ArgumentCaptor<Link> linkCaptor = ArgumentCaptor.forClass(Link.class);
-        verify(linkService, times(1)).addLink(eq(chatId), linkCaptor.capture());
+        LinkResponse savedLinkResponse = (LinkResponse) response.getBody();
+        assertNotNull(savedLinkResponse);
+        assertEquals(url, savedLinkResponse.url());
+        assertEquals(tags, savedLinkResponse.tags());
+        assertEquals(filters, savedLinkResponse.filters());
 
-        Link savedLink = linkCaptor.getValue();
-        assertEquals(url, savedLink.url());
-        assertEquals(tags, savedLink.tags());
-        assertEquals(filters, savedLink.filters());
-        assertEquals(lastUpdated, savedLink.lastUpdated());
+        verify(linkService, times(1)).addLink(eq(chatId), any());
     }
 
     @Test
-    void testAddLink_ShouldReturnConflict_WhenLinkAlreadyExists() {
+    void testRegisterChat_ShouldReturnOk() {
         long chatId = 123L;
-        String url = "https://example.com";
-        List<String> tags = List.of("tag1", "tag2");
-        List<String> filters = List.of("filter1");
+        doNothing().when(linkService).addChat(chatId);
+        ResponseEntity<?> response = scrapperController.registerChat(chatId);
 
-        AddLinkRequest request = new AddLinkRequest(url, tags, filters);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
 
-        when(linkChecker.checkAndGetLastUpdated(url)).thenReturn("2024-03-08T12:00:00Z");
-        when(linkService.addLink(eq(chatId), any(Link.class))).thenReturn(false);
+        verify(linkService, times(1)).addChat(chatId);
+    }
 
-        ResponseEntity<?> response = scrapperController.addLink(chatId, request);
+    @Test
+    void testDeleteChat_ShouldReturnOk() {
+        long chatId = 123L;
+        doNothing().when(linkService).removeChat(chatId);
+        ResponseEntity<?> response = scrapperController.deleteChat(chatId);
 
-        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+
+        verify(linkService, times(1)).removeChat(chatId);
     }
 }

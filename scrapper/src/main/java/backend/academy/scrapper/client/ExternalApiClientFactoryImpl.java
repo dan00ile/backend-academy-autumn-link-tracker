@@ -1,5 +1,6 @@
 package backend.academy.scrapper.client;
 
+import backend.academy.scrapper.config.SystemConstants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -11,9 +12,9 @@ public class ExternalApiClientFactoryImpl implements ExternalApiClientFactory {
 
     @Override
     public ExternalApiClient getClient(String url) {
-        if (url.contains("github.com")) {
+        if (url.contains(SystemConstants.GITHUB_HOST)) {
             return gitHubClient;
-        } else if (url.contains("stackoverflow.com")) {
+        } else if (url.contains(SystemConstants.STACK_OVERFLOW_BASE_URL)) {
             return stackOverflowClient;
         } else {
             throw new IllegalArgumentException("Unsupported URL: " + url);

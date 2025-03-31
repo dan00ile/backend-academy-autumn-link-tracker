@@ -7,6 +7,7 @@ import backend.academy.bot.dto.RemoveLinkRequest;
 import java.util.List;
 import backend.academy.bot.exception.InvalidLinkException;
 import backend.academy.bot.exception.NoResponceException;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatusCode;
@@ -17,12 +18,9 @@ import reactor.core.publisher.Mono;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class ScrapperClient {
     private final WebClient webClient;
-
-    public ScrapperClient(WebClient scrapperWebClient) {
-        this.webClient = scrapperWebClient;
-    }
 
     public void registerChat(long chatId) {
         webClient

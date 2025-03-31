@@ -1,13 +1,14 @@
-package backend.academy.bot.repository;
+package backend.academy.bot.repository.impl;
 
-import backend.academy.bot.utils.DialogData;
+import backend.academy.bot.dto.DialogData;
+import backend.academy.bot.repository.DialogRepository;
 import org.springframework.stereotype.Repository;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Repository
-public class InMemoryDialogRepository {
+public class InMemoryDialogRepository implements DialogRepository {
     private final Map<Long, DialogData> dialogs = new ConcurrentHashMap<>();
 
     public void addDialog(Long chatId, DialogData dialogData) {

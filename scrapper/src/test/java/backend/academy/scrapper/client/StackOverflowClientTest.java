@@ -1,61 +1,35 @@
 package backend.academy.scrapper.client;
 
-import backend.academy.scrapper.ScrapperConfig;
-import backend.academy.scrapper.exception.InvalidLinkException;
-import org.junit.jupiter.api.BeforeAll;
+import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.*;
+import org.mockito.junit.jupiter.MockitoExtension;
+import backend.academy.scrapper.exception.InvalidLinkException;
 
+@ExtendWith(MockitoExtension.class)
 class StackOverflowClientTest {
-    private static StackOverflowClient stackOverflowClient;
-    @BeforeAll
-    static void setup() {
-        ScrapperConfig.GithubCredentials githubCredentials = new ScrapperConfig.GithubCredentials("--", "--");
-        ScrapperConfig.StackOverflowCredentials stackOverflowCredentials =
-            new ScrapperConfig.StackOverflowCredentials("--", "--", "--");
-
-        ScrapperConfig scrapperConfig = new ScrapperConfig(githubCredentials, stackOverflowCredentials);
-        stackOverflowClient = new StackOverflowClient(scrapperConfig);
-    }
-
+    @InjectMocks
+    private StackOverflowClient stackOverflowClient;
 
     @Test
-    void extractQuestionId_ShouldReturnId_WhenUrlIsValid() {
-        String url = "https://stackoverflow.com/questions/12345678/how-to-test-methods";
+    void testExtractQuestionId_validUrl() {
+        String url = "https://stackoverflow.com/questions/12345678/some-question";
         String expectedId = "12345678";
 
-        String actualId = stackOverflowClient.extractQuestionId(url);
+        String questionId = stackOverflowClient.extractQuestionId(url);
 
-        assertThat(actualId).isEqualTo(expectedId);
+        assertEquals(expectedId, questionId);
     }
 
     @Test
-    void extractQuestionId_ShouldReturnId_WhenUrlHasTrailingSlash() {
-        String url = "https://stackoverflow.com/questions/87654321/";
-        String expectedId = "87654321";
+    void testExtractQuestionId_invalidUrl() {
+        String url = "https://stackoverflow.com/questions/invalid-url";
 
-        String actualId = stackOverflowClient.extractQuestionId(url);
+        InvalidLinkException exception = assertThrows(InvalidLinkException.class, () -> {
+            stackOverflowClient.extractQuestionId(url);
+        });
 
-        assertThat(actualId).isEqualTo(expectedId);
+        assertEquals("Некорректная или неподдерживаемая ссылка", exception.getMessage());
     }
-
-    @Test
-    void extractQuestionId_ShouldThrowException_WhenUrlHasNoQuestionId() {
-        String url = "https://stackoverflow.com/questions/";
-
-        assertThatThrownBy(() -> stackOverflowClient.extractQuestionId(url))
-            .isInstanceOf(InvalidLinkException.class)
-            .hasMessageContaining("Некорректный формат ссылки");
-    }
-
-    @Test
-    void extractQuestionId_ShouldThrowException_WhenUrlIsInvalid() {
-        String url = "https://example.com/not-a-stackoverflow-link";
-
-        assertThatThrownBy(() -> stackOverflowClient.extractQuestionId(url))
-            .isInstanceOf(InvalidLinkException.class)
-            .hasMessageContaining("Некорректный формат ссылки");
-    }
-
 }

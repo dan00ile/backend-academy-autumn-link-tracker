@@ -1,8 +1,8 @@
 app:
-  telegram-token: ${TELEGRAM_TOKEN} # env variable
+  telegram-token: ${TELEGRAM_TOKEN}
 
 scrapper:
-  base-url : "http://localhost:8081/scrapper/api/v1"
+  base-url: "http://localhost:8081/scrapper/api/v1"
 
 spring:
   application:

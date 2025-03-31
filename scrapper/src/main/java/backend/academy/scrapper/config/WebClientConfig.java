@@ -1,6 +1,5 @@
 package backend.academy.scrapper.config;
 
-import backend.academy.scrapper.ScrapperConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

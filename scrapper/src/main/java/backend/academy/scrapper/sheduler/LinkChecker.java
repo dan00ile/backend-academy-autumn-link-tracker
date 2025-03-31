@@ -2,13 +2,13 @@ package backend.academy.scrapper.sheduler;
 
 import backend.academy.scrapper.client.ExternalApiClient;
 import backend.academy.scrapper.client.ExternalApiClientFactory;
+import backend.academy.scrapper.config.ScrapperConfig;
 import backend.academy.scrapper.dto.LinkUpdate;
 import backend.academy.scrapper.exception.InvalidLinkException;
 import backend.academy.scrapper.exception.NoResponceException;
 import backend.academy.scrapper.model.Link;
 import backend.academy.scrapper.service.LinkService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -20,24 +20,24 @@ public class LinkChecker {
     private final LinkService service;
     private final ExternalApiClientFactory clientFactory;
     private final RestTemplate restTemplate;
-    private final String botBaseUrl;
+    private final ScrapperConfig scrapperConfig;
 
     public LinkChecker(
         LinkService service,
         ExternalApiClientFactory clientFactory,
         RestTemplateBuilder builder,
-        @Value("${bot.base-url}") String botBaseUrl) {
+        ScrapperConfig scrapperConfig) {
         this.service = service;
         this.clientFactory = clientFactory;
         this.restTemplate = builder.build();
-        this.botBaseUrl = botBaseUrl;
+        this.scrapperConfig = scrapperConfig;
     }
 
-    @Scheduled(fixedDelayString = "${app.update-rate}")
+    @Scheduled(fixedDelayString = "${app.bot.update-rate}")
     public void checkLinks() {
         log.atInfo().setMessage("Проверка всех ссылок").log();
 
-        for (long chatId : service.getLinksByChat().keySet()) {
+        for (long chatId : service.getLinksByChats().keySet()) {
             for (Link link : service.getLinks(chatId)) {
                 String url = link.url();
                 try {
@@ -48,7 +48,7 @@ public class LinkChecker {
                         log.info("Найдено обновление для ссылки: {}", url);
 
                         LinkUpdate update = new LinkUpdate(link.id(), url, "Обновление найдено", service.getChatIdsByLink(url));
-                        restTemplate.postForEntity(botBaseUrl + "/updates", update, Void.class);
+                        restTemplate.postForEntity(scrapperConfig.bot().baseUrl() + "/updates", update, Void.class);
                     }
 
                     link.lastUpdated(newLastUpdated);

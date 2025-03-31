@@ -1,6 +1,12 @@
 package backend.academy.scrapper.utils;
 
-import backend.academy.scrapper.model.ApiErrorResponse;
+import backend.academy.scrapper.dto.ApiErrorResponse;
+import backend.academy.scrapper.exception.ChatNotFoundException;
+import backend.academy.scrapper.exception.InvalidLinkException;
+import backend.academy.scrapper.exception.LinkAlreadyExistsException;
+import backend.academy.scrapper.exception.LinkNotFoundException;
+import backend.academy.scrapper.exception.NoResponceException;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -8,44 +14,92 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import java.util.Arrays;
+import java.util.List;
 
-
-// Не совсем правильно понял как обрабатывать данные ошибки при передаче их в клиент другого бота
 @ControllerAdvice
 public class GlobalExceptionHandler {
-    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<ApiErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+    @ExceptionHandler({
+        MethodArgumentNotValidException.class,
+        MethodArgumentTypeMismatchException.class,
+        ConstraintViolationException.class
+    })
+    public ResponseEntity<ApiErrorResponse> handleValidationExceptions(Exception ex) {
         ApiErrorResponse error = new ApiErrorResponse(
-            "Введён некорректный параметр!",
+            "Некорректные параметры запроса",
             "400",
             ex.getClass().getSimpleName(),
             ex.getMessage(),
-            Arrays.stream(ex.getStackTrace()).map(StackTraceElement::toString).toList()
+            getStackTrace(ex)
         );
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ApiErrorResponse> handleTypeMismatch(MethodArgumentNotValidException ex) {
+    @ExceptionHandler({
+        InvalidLinkException.class,
+        LinkAlreadyExistsException.class
+    })
+    public ResponseEntity<ApiErrorResponse> handleBadRequestExceptions(RuntimeException ex) {
         ApiErrorResponse error = new ApiErrorResponse(
-            "Введён некорректный параметр!",
+            ex.getMessage(),
             "400",
             ex.getClass().getSimpleName(),
             ex.getMessage(),
-            Arrays.stream(ex.getStackTrace()).map(StackTraceElement::toString).toList()
+            getStackTrace(ex)
         );
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(NoResponceException.class)
+    public ResponseEntity<ApiErrorResponse> handleNoResponseException(NoResponceException ex) {
+        ApiErrorResponse error = new ApiErrorResponse(
+            "Сервер недоступен",
+            "503",
+            ex.getClass().getSimpleName(),
+            ex.getMessage(),
+            getStackTrace(ex)
+        );
+        return new ResponseEntity<>(error, HttpStatus.SERVICE_UNAVAILABLE);
+    }
+
+    @ExceptionHandler(LinkNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleNotFoundException(RuntimeException ex) {
+        ApiErrorResponse error = new ApiErrorResponse(
+            ex.getMessage(),
+            "404",
+            ex.getClass().getSimpleName(),
+            ex.getMessage(),
+            getStackTrace(ex)
+        );
+        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(ChatNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleChatNotFoundException(ChatNotFoundException ex) {
+        ApiErrorResponse error = new ApiErrorResponse(
+            ex.getMessage(),
+            "404",
+            ex.getClass().getSimpleName(),
+            ex.getMessage(),
+            getStackTrace(ex)
+        );
+        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleGeneralException(Exception ex) {
         ApiErrorResponse error = new ApiErrorResponse(
-            "Неизвестная ошибка",
+            "Внутренняя ошибка сервера",
             "500",
             ex.getClass().getSimpleName(),
             ex.getMessage(),
-            Arrays.stream(ex.getStackTrace()).map(StackTraceElement::toString).toList()
+            getStackTrace(ex)
         );
         return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    private List<String> getStackTrace(Exception ex) {
+        return Arrays.stream(ex.getStackTrace())
+            .map(StackTraceElement::toString)
+            .toList();
     }
 }

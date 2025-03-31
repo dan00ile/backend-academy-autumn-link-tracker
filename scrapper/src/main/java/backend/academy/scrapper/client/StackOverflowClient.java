@@ -17,6 +17,7 @@ import java.util.regex.Pattern;
 @Slf4j
 @Service
 public class StackOverflowClient implements ExternalApiClient {
+    private final String INVALID_LINK_MESSAGE = "Некорректная или неподдерживаемая ссылка";
     private final WebClient webClient;
 
     public StackOverflowClient(WebClient stackOverflowWebClient) {
@@ -29,7 +30,7 @@ public class StackOverflowClient implements ExternalApiClient {
         Matcher matcher = pattern.matcher(url);
 
         if (!matcher.matches()) {
-            throw new InvalidLinkException("Некорректный формат ссылки: " + url);
+            throw new InvalidLinkException(INVALID_LINK_MESSAGE);
         }
 
         return matcher.group(1);
@@ -45,8 +46,7 @@ public class StackOverflowClient implements ExternalApiClient {
                 .build(id))
             .retrieve()
             .onStatus(HttpStatusCode::is4xxClientError, response -> {
-                String errorMessage = "Некорректная или неподдерживаемая ссылка";
-                throw new InvalidLinkException(errorMessage);
+                throw new InvalidLinkException(INVALID_LINK_MESSAGE);
             })
             .onStatus(HttpStatusCode::is5xxServerError, response -> {
                 String errorMessage = "Сервер StackOverflow недоступен";
@@ -64,19 +64,4 @@ public class StackOverflowClient implements ExternalApiClient {
             })
             .block();
     }
-
-/*
-    public static void main(String[] args) {
-        ScrapperConfig.GithubCredentials githubCredentials = new ScrapperConfig.GithubCredentials("https://api.github.com", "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");
-        ScrapperConfig.StackOverflowCredentials stackOverflowCredentials = new ScrapperConfig.StackOverflowCredentials("https://api.stackexchange.com/2.3", "rl_3vMNShpoiJXdV4r69jfeEYQKC", "sW58CeUjqC58Gu1v8hZ2kA");
-        ScrapperConfig scrapperConfig = new ScrapperConfig(githubCredentials , stackOverflowCredentials);
-        StackOverflowClient stackOverflowClient = new StackOverflowClient(scrapperConfig);
-
-        String url = "https://stackoverflow.com/questions/335190/showcasing-flex-tour-de-flex/79487468#79487468";
-
-        String lastUpdated = stackOverflowClient.getLastUpdated(url);
-        System.out.println("Last updated: " + lastUpdated);
-    }
-
- */
 }

@@ -1,4 +1,6 @@
 openapi: 3.1.0
+servers:
+  - url: /scrapper/api/v1
 info:
   title: Scrapper API
   version: 1.0.0

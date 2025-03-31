@@ -2,10 +2,12 @@ package backend.academy.scrapper.client;
 
 import backend.academy.scrapper.exception.InvalidLinkException;
 import backend.academy.scrapper.exception.NoResponceException;
+import backend.academy.scrapper.config.SystemConstants;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Map;
@@ -13,6 +15,7 @@ import java.util.Map;
 @Slf4j
 @Service
 public class GitHubClient implements ExternalApiClient {
+    private final String INVALID_LINK_MESSAGE = "Некорректная или неподдерживаемая ссылка";
     private final WebClient webClient;
 
     public GitHubClient(WebClient gitHubWebClient) {
@@ -29,10 +32,8 @@ public class GitHubClient implements ExternalApiClient {
         return webClient.get()
             .uri(repoPath)
             .retrieve()
-            .onStatus(HttpStatusCode::is4xxClientError, response -> {
-                String errorMessage = "Некорректная или неподдерживаемая ссылка";
-                throw new InvalidLinkException(errorMessage);
-            })
+            .onStatus(HttpStatusCode::is4xxClientError, response ->
+                Mono.error(new InvalidLinkException(INVALID_LINK_MESSAGE)))
             .onStatus(HttpStatusCode::is5xxServerError, response -> {
                 String errorMessage = "Сервер GitHub недоступен";
                 throw new NoResponceException(errorMessage);
@@ -46,35 +47,19 @@ public class GitHubClient implements ExternalApiClient {
         try {
             URI uri = new URI(url);
             String host = uri.getHost();
-            if (!host.equals("github.com")) {
-                throw new InvalidLinkException("Некорректная или неподдерживаемая ссылка");
+            if (!host.equals(SystemConstants.GITHUB_HOST)) {
+                throw new InvalidLinkException(INVALID_LINK_MESSAGE);
             }
             String path = uri.getPath();
             String[] parts = path.split("/");
             if (parts.length < 3) {
-                throw new InvalidLinkException("Некорректная или неподдерживаемая ссылка");
+                throw new InvalidLinkException(INVALID_LINK_MESSAGE);
             }
             return "/repos/" + parts[1] + "/" + parts[2];
         } catch (URISyntaxException | ArrayIndexOutOfBoundsException e) {
             log.atError().setMessage("Invalid GitHub URL format")
                 .addKeyValue("url", url).log();
-            throw new InvalidLinkException("Некорректная или неподдерживаемая ссылка");
+            throw new InvalidLinkException(INVALID_LINK_MESSAGE);
         }
     }
-
-/*
-    public static void main(String[] args) {
-        ScrapperConfig.GithubCredentials githubCredentials = new ScrapperConfig.GithubCredentials("https://api.github.com", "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");
-        ScrapperConfig.StackOverflowCredentials stackOverflowCredentials = new ScrapperConfig.StackOverflowCredentials("https://api.stackexchange.com/2.3", "rl_3vMNShpoiJXdV4r69jfeEYQKC", "sW58CeUjqC58Gu1v8hZ2kA");
-        ScrapperConfig scrapperConfig = new ScrapperConfig(githubCredentials , stackOverflowCredentials);
-        GitHubClient gitHubClient = new GitHubClient(scrapperConfig);
-
-        String url = "https://github.com/dan00ile1/MISPIS/blob/master/.gitignore";
-
-        String lastUpdated = gitHubClient.getLastUpdated(url);
-        System.out.println("Last updated: " + lastUpdated);
-    }
-
- */
-
 }

@@ -1,12 +1,9 @@
 package backend.academy.bot.service;
 
-import backend.academy.bot.BotConfig;
-import backend.academy.bot.client.ScrapperClient;
-import backend.academy.bot.dto.LinkResponse;
-import backend.academy.bot.dto.LinksResponse;
-import backend.academy.bot.repository.InMemoryDialogRepository;
-import backend.academy.bot.utils.BotUpdateListener;
-import backend.academy.bot.utils.DialogData;
+import backend.academy.bot.repository.DialogRepository;
+import backend.academy.bot.repository.impl.InMemoryDialogRepository;
+import backend.academy.bot.handler.BotUpdateListener;
+import backend.academy.bot.dto.DialogData;
 import backend.academy.bot.utils.DialogState;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.model.BotCommand;
@@ -16,25 +13,22 @@ import com.pengrad.telegrambot.request.SetMyCommands;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import java.util.Arrays;
 import java.util.List;
 
 @Service
-public class BotService {
+public class BotService implements MessageSender {
     private final TelegramBot bot;
-    private final ScrapperClient scrapperClient;
-    private final InMemoryDialogRepository dialogRepository;
+    private final DialogRepository dialogRepository;
     private final CommandHandler commandHandler;
     private final DialogHandler dialogHandler;
 
     @Autowired
-    public BotService(BotConfig botConfig, ScrapperClient scrapperClient, InMemoryDialogRepository dialogRepository,
+    public BotService(TelegramBot bot, DialogRepository dialogRepository,
         CommandHandler commandHandler, DialogHandler dialogHandler) {
-        this.scrapperClient = scrapperClient;
         this.dialogRepository = dialogRepository;
         this.commandHandler = commandHandler;
         this.dialogHandler = dialogHandler;
-        this.bot = new TelegramBot(botConfig.telegramToken());
+        this.bot = bot;
     }
 
     @PostConstruct
