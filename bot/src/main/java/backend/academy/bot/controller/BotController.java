@@ -19,8 +19,11 @@ public class BotController {
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> receiveUpdate(@Valid @RequestBody LinkUpdate update) {
-        botService.sendMessages(update.tgChatIds(), "Обновление по ссылке: " + update.url());
+        if (update == null) {
+            return ResponseEntity.badRequest().build();
+        }
 
+        botService.sendMessages(update.tgChatIds(), "Обновление по ссылке: " + update.url());
         return ResponseEntity.ok().build();
     }
 }
