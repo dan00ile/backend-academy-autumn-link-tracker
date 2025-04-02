@@ -4,18 +4,18 @@ import static org.mockito.Mockito.*;
 
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.request.SendMessage;
+import java.util.Arrays;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Arrays;
-import java.util.List;
-
 @ExtendWith(MockitoExtension.class)
 class MessageSenderTest {
     @Mock
     private TelegramBot bot;
+
     @InjectMocks
     private MessageSender messageSender;
 

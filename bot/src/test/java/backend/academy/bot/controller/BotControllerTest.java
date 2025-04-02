@@ -28,8 +28,7 @@ class BotControllerTest {
 
         ResponseEntity<?> response = controller.receiveUpdate(update);
 
-        Mockito.verify(botService, times(1))
-            .sendMessages(List.of(123L), "Обновление по ссылке: http://example.com");
+        Mockito.verify(botService, times(1)).sendMessages(List.of(123L), "Обновление по ссылке: http://example.com");
         assertEquals(200, response.getStatusCode().value());
     }
 

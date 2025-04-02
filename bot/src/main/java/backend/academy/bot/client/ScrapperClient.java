@@ -23,103 +23,89 @@ public class ScrapperClient {
     private final WebClient webClient;
 
     public void registerChat(long chatId) {
-        webClient.post()
-            .uri("/tg-chat/{id}", chatId)
-            .retrieve()
-            .onStatus(HttpStatusCode::is4xxClientError, response -> {
-                log.error("Ошибка 4xx при регистрации чата: {}", chatId);
-                return response.bodyToMono(String.class)
-                    .flatMap(body -> Mono.error(new InvalidLinkException(
-                        "Ошибка регистрации: " + body
-                    )));
-            })
-            .onStatus(HttpStatusCode::is5xxServerError, response -> {
-                log.error("Ошибка 5xx при регистрации чата: {}", chatId);
-                return response.bodyToMono(String.class)
-                    .flatMap(body -> Mono.error(new NoResponceException(
-                        "Серверная ошибка: " + body
-                    )));
-            })
-            .bodyToMono(Void.class)
-            .block();
+        webClient
+                .post()
+                .uri("/tg-chat/{id}", chatId)
+                .retrieve()
+                .onStatus(HttpStatusCode::is4xxClientError, response -> {
+                    log.error("Ошибка 4xx при регистрации чата: {}", chatId);
+                    return response.bodyToMono(String.class)
+                            .flatMap(body -> Mono.error(new InvalidLinkException("Ошибка регистрации: " + body)));
+                })
+                .onStatus(HttpStatusCode::is5xxServerError, response -> {
+                    log.error("Ошибка 5xx при регистрации чата: {}", chatId);
+                    return response.bodyToMono(String.class)
+                            .flatMap(body -> Mono.error(new NoResponceException("Серверная ошибка: " + body)));
+                })
+                .bodyToMono(Void.class)
+                .block();
     }
 
     public void addLink(long chatId, String link, List<String> tags, List<String> filters) {
         AddLinkRequest request = new AddLinkRequest(link, tags, filters);
 
-        webClient.post()
-            .uri("/links")
-            .header("Tg-Chat-Id", String.valueOf(chatId))
-            .contentType(MediaType.APPLICATION_JSON)
-            .bodyValue(request)
-            .retrieve()
-            .onStatus(HttpStatusCode::is4xxClientError, response -> {
-                log.error("Ошибка 4xx при добавлении ссылки: {}", link);
-                return response.bodyToMono(String.class)
-                    .flatMap(body -> Mono.error(new InvalidLinkException(
-                        "Некорректная ссылка: " + body
-                    )));
-            })
-            .onStatus(HttpStatusCode::is5xxServerError, response -> {
-                log.error("Ошибка 5xx при добавлении ссылки: {}", link);
-                return response.bodyToMono(String.class)
-                    .flatMap(body -> Mono.error(new NoResponceException(
-                        "Ошибка сервера: " + body
-                    )));
-            })
-            .bodyToMono(LinkResponse.class)
-            .block();
+        webClient
+                .post()
+                .uri("/links")
+                .header("Tg-Chat-Id", String.valueOf(chatId))
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(request)
+                .retrieve()
+                .onStatus(HttpStatusCode::is4xxClientError, response -> {
+                    log.error("Ошибка 4xx при добавлении ссылки: {}", link);
+                    return response.bodyToMono(String.class)
+                            .flatMap(body -> Mono.error(new InvalidLinkException("Некорректная ссылка: " + body)));
+                })
+                .onStatus(HttpStatusCode::is5xxServerError, response -> {
+                    log.error("Ошибка 5xx при добавлении ссылки: {}", link);
+                    return response.bodyToMono(String.class)
+                            .flatMap(body -> Mono.error(new NoResponceException("Ошибка сервера: " + body)));
+                })
+                .bodyToMono(LinkResponse.class)
+                .block();
     }
 
     public void removeLink(long chatId, String link) {
         RemoveLinkRequest request = new RemoveLinkRequest(link);
         webClient
-            .method(HttpMethod.DELETE)
-            .uri("/links")
-            .header("Tg-Chat-Id", String.valueOf(chatId))
-            .contentType(MediaType.APPLICATION_JSON)
-            .bodyValue(request)
-            .retrieve()
-            .onStatus(HttpStatusCode::is4xxClientError, response -> {
-                log.error("Ошибка 4xx при удалении ссылки: {}", link);
-                return response.bodyToMono(String.class)
-                    .flatMap(body -> Mono.error(new InvalidLinkException(
-                        "Некорректная ссылка: " + body
-                    )));
-            })
-            .onStatus(HttpStatusCode::is5xxServerError, response -> {
-                log.error("Ошибка 5xx при удалении ссылки: {}", link);
-                return response.bodyToMono(String.class)
-                    .flatMap(body -> Mono.error(new NoResponceException(
-                        "Ошибка сервера: " + body
-                    )));
-            })
-            .bodyToMono(LinkResponse.class)
-            .block();
+                .method(HttpMethod.DELETE)
+                .uri("/links")
+                .header("Tg-Chat-Id", String.valueOf(chatId))
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(request)
+                .retrieve()
+                .onStatus(HttpStatusCode::is4xxClientError, response -> {
+                    log.error("Ошибка 4xx при удалении ссылки: {}", link);
+                    return response.bodyToMono(String.class)
+                            .flatMap(body -> Mono.error(new InvalidLinkException("Некорректная ссылка: " + body)));
+                })
+                .onStatus(HttpStatusCode::is5xxServerError, response -> {
+                    log.error("Ошибка 5xx при удалении ссылки: {}", link);
+                    return response.bodyToMono(String.class)
+                            .flatMap(body -> Mono.error(new NoResponceException("Ошибка сервера: " + body)));
+                })
+                .bodyToMono(LinkResponse.class)
+                .block();
     }
 
     public LinksResponse getLinks(long chatId) {
         return webClient
-            .get()
-            .uri("/links")
-            .header("Tg-Chat-Id", String.valueOf(chatId))
-            .accept(MediaType.APPLICATION_JSON)
-            .retrieve()
-            .onStatus(HttpStatusCode::is4xxClientError, response -> {
-                log.error("Ошибка 4xx при получении ссылок для чата: {}", chatId);
-                return response.bodyToMono(String.class)
-                    .flatMap(body -> Mono.error(new InvalidLinkException(
-                        "Ошибка регистрации: " + body
-                    )));
-            })
-            .onStatus(HttpStatusCode::is5xxServerError, response -> {
-                log.error("Ошибка 5xx при получении ссылок для чата: {}", chatId);
-                return response.bodyToMono(String.class)
-                    .flatMap(body -> Mono.error(new NoResponceException(
-                        "Серверная ошибка: " + body
-                    )));
-            })
-            .bodyToMono(LinksResponse.class)
-            .block();
+                .get()
+                .uri("/links")
+                .header("Tg-Chat-Id", String.valueOf(chatId))
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .onStatus(HttpStatusCode::is4xxClientError, response -> {
+                    log.error("Ошибка 4xx при получении ссылок для чата: {}", chatId);
+                    return response.bodyToMono(String.class)
+                            .flatMap(body -> Mono.error(new InvalidLinkException("Ошибка регистрации: " + body)));
+                })
+                .onStatus(HttpStatusCode::is5xxServerError, response -> {
+                    log.error("Ошибка 5xx при получении ссылок для чата: {}", chatId);
+                    return response.bodyToMono(String.class)
+                            .flatMap(body -> Mono.error(new NoResponceException("Серверная ошибка: " + body)));
+                })
+                .bodyToMono(LinksResponse.class)
+                .block();
     }
 }
