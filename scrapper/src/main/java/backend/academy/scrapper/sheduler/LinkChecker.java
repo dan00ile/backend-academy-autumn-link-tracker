@@ -7,7 +7,7 @@ import backend.academy.scrapper.dto.LinkUpdate;
 import backend.academy.scrapper.exception.InvalidLinkException;
 import backend.academy.scrapper.exception.NoResponceException;
 import backend.academy.scrapper.model.Link;
-import backend.academy.scrapper.service.LinkService;
+import backend.academy.scrapper.service.impl.InMemoryLinkService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -17,13 +17,13 @@ import org.springframework.web.client.RestTemplate;
 @Component
 @Slf4j
 public class LinkChecker {
-    private final LinkService service;
+    private final InMemoryLinkService service;
     private final ExternalApiClientFactory clientFactory;
     private final RestTemplate restTemplate;
     private final ScrapperConfig scrapperConfig;
 
     public LinkChecker(
-            LinkService service,
+            InMemoryLinkService service,
             ExternalApiClientFactory clientFactory,
             RestTemplateBuilder builder,
             ScrapperConfig scrapperConfig) {
