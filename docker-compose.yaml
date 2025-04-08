@@ -8,7 +8,7 @@ services:
       - --searchPath=/changesets
       - --changelog-file=master.xml
       - --driver=org.postgresql.Driver
-      - --url=jdbc:postgresql://postgresql:5432/linkTrackerDB
+      - --url=jdbc:postgresql://postgresql:5437/linkTrackerDB
       - --username=postgres
       - --password=postgres
       - update
@@ -22,8 +22,9 @@ services:
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: linkTrackerDB
+      PGPORT: 5437
     ports:
-      - "5432:5432"
+      - "5437:5437"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 

@@ -7,6 +7,7 @@ import backend.academy.scrapper.dto.AddLinkRequest;
 import backend.academy.scrapper.dto.LinkResponse;
 import backend.academy.scrapper.service.LinkService;
 import backend.academy.scrapper.sheduler.LinkChecker;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -35,7 +36,7 @@ class ScrapperControllerTest {
 
         AddLinkRequest request = new AddLinkRequest(url, tags, filters);
 
-        String lastUpdated = "2024-03-08T12:00:00Z";
+        LocalDateTime lastUpdated = LocalDateTime.of(2024,3,8,12,0,0);
         when(linkChecker.checkAndGetLastUpdated(url)).thenReturn(lastUpdated);
 
         LinkResponse linkResponse = new LinkResponse(1L, url, tags, filters);

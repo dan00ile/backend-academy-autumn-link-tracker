@@ -3,6 +3,7 @@ package backend.academy.scrapper.service;
 import backend.academy.scrapper.dto.LinkResponse;
 import backend.academy.scrapper.dto.ListLinksResponse;
 import backend.academy.scrapper.model.Link;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -22,5 +23,7 @@ public interface LinkService {
 
     List<Long> getChatIdsByLink(String url);
 
-    Map<Long, Set<Link>> getLinksByChats();
+    void updateLastUpdatedForLink(String url, LocalDateTime newLastUpdated);
+
+    List<Link> getAllLinks(int offset, int batchSize);
 }

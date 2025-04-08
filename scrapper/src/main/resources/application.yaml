@@ -9,7 +9,8 @@ app:
   bot:
     base-url: "http://localhost:8080"
     update-rate: 60000
-
+  database:
+    batch-size: 100
 
 spring:
   application:
@@ -17,9 +18,9 @@ spring:
   liquibase:
     enabled: false
   datasource:
-    url: jdbc:postgresql://localhost:5432/linkTrackerDB
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
+    url: jdbc:postgresql://localhost:5437/linkTrackerDB
+    username: postgres
+    password: postgres
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -34,10 +35,10 @@ springdoc:
     enabled: true
     path: /swagger-ui
 
-logging:
-  structured:
-    format:
-      console: ecs
+#logging:
+#  structured:
+#    format:
+#      console: ecs
 
 #logging:
 #  level:

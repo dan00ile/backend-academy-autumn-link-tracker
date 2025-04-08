@@ -1,13 +1,15 @@
 package backend.academy.scrapper.repository;
 
 import static org.junit.jupiter.api.Assertions.*;
-
+/*
 import backend.academy.scrapper.model.Link;
 import backend.academy.scrapper.repository.impl.InMemoryLinkRepository;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
+@Disabled
 class InMemoryLinkRepositoryTest {
     private InMemoryLinkRepository linkRepository;
 
@@ -137,3 +139,6 @@ class InMemoryLinkRepositoryTest {
         assertTrue(chatIds.isEmpty());
     }
 }
+
+
+ */

@@ -1,5 +1,7 @@
 package backend.academy.scrapper.model;
 
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,5 +24,5 @@ public class Link {
 
     private List<String> tags;
     private List<String> filters;
-    private String lastUpdated;
+    private LocalDateTime lastUpdated;
 }

@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.time.LocalDateTime;
 
 @Slf4j
 @RestController
@@ -65,7 +66,7 @@ public class ScrapperController {
                 .log();
 
         String url = request.link();
-        String initialLastUpdated = linkChecker.checkAndGetLastUpdated(url);
+        LocalDateTime initialLastUpdated = linkChecker.checkAndGetLastUpdated(url);
         Link link = new Link(System.currentTimeMillis(), url, request.tags(), request.filters(), initialLastUpdated);
 
         LinkResponse response = linkService.addLink(chatId, link);

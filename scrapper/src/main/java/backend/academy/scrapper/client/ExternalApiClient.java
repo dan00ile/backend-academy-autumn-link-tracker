@@ -1,5 +1,7 @@
 package backend.academy.scrapper.client;
 
+import java.time.LocalDateTime;
+
 public interface ExternalApiClient {
-    String getLastUpdated(String url);
+    LocalDateTime getLastUpdated(String url);
 }

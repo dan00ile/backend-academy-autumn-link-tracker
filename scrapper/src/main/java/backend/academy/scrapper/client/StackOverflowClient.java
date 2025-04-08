@@ -4,8 +4,11 @@ import backend.academy.scrapper.dto.StackOverflowQuestion;
 import backend.academy.scrapper.dto.StackOverflowResponse;
 import backend.academy.scrapper.exception.InvalidLinkException;
 import backend.academy.scrapper.exception.NoResponceException;
+import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -37,7 +40,7 @@ public class StackOverflowClient implements ExternalApiClient {
     }
 
     @Override
-    public String getLastUpdated(String url) {
+    public LocalDateTime getLastUpdated(String url) {
         String id = extractQuestionId(url);
         return webClient
                 .get()
@@ -58,9 +61,7 @@ public class StackOverflowClient implements ExternalApiClient {
                     StackOverflowQuestion question = response.items().getFirst();
                     int lastActivityDate = question.lastActivityDate();
                     Instant instant = Instant.ofEpochSecond(lastActivityDate);
-                    return DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-                            .withZone(ZoneId.systemDefault())
-                            .format(instant);
+                    return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
                 })
                 .block();
     }
