@@ -1,6 +1,5 @@
 package backend.academy.scrapper.repository.impl;
 
-import backend.academy.scrapper.config.ScrapperConfig;
 import backend.academy.scrapper.model.Link;
 import backend.academy.scrapper.repository.LinkRepository;
 import backend.academy.scrapper.repository.impl.mappers.SqlMapper;
@@ -80,7 +79,8 @@ public class SqlLinkRepository implements LinkRepository {
                 tag
             );
             jdbcTemplate.update(
-                "INSERT INTO link_tags (link_id, tag_id) VALUES (?, ?) ON CONFLICT DO NOTHING",
+                "INSERT INTO chat_link_tags (chat_id, link_id, tag_id) VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
+                chatId,
                 linkId,
                 tagId
             );
@@ -93,7 +93,8 @@ public class SqlLinkRepository implements LinkRepository {
                 filter
             );
             jdbcTemplate.update(
-                "INSERT INTO link_filters (link_id, filter_id) VALUES (?, ?) ON CONFLICT DO NOTHING",
+                "INSERT INTO chat_link_filters (chat_id, link_id, filter_id) VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
+                chatId,
                 linkId,
                 filterId
             );
