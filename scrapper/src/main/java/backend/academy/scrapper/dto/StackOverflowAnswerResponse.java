@@ -6,6 +6,6 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class StackOverflowResponse {
-    private List<StackOverflowQuestion> items;
+public class StackOverflowAnswerResponse {
+    private List<StackOverflowAnswer> items;
 }

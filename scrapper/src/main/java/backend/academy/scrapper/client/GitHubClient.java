@@ -1,12 +1,17 @@
 package backend.academy.scrapper.client;
 
 import backend.academy.scrapper.config.SystemConstants;
+import backend.academy.scrapper.dto.GitHubChange;
+import backend.academy.scrapper.dto.GitHubIssue;
 import backend.academy.scrapper.exception.InvalidLinkException;
 import backend.academy.scrapper.exception.NoResponceException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatusCode;
@@ -71,5 +76,36 @@ public class GitHubClient implements ExternalApiClient {
                 .log();
             throw new InvalidLinkException(INVALID_LINK_MESSAGE);
         }
+    }
+
+    public List<GitHubChange> getNewChanges(String url, LocalDateTime since) {
+        String repoPath = extractRepoPath(url);
+        String sinceStr = since.atZone(ZoneId.of("UTC")).format(DateTimeFormatter.ISO_INSTANT);
+
+        List<GitHubIssue> issues = webClient.get()
+            .uri(repoPath + "/issues?since={since}&state=all", sinceStr)
+            .retrieve()
+            .bodyToFlux(GitHubIssue.class)
+            .collectList()
+            .block();
+
+        List<GitHubChange> changes = new ArrayList<>();
+
+        if (issues != null) {
+            for (GitHubIssue issue : issues) {
+                LocalDateTime createdAt = LocalDateTime.parse(issue.createdAt(), DateTimeFormatter.ISO_DATE_TIME);
+                if (createdAt.isAfter(since)) {
+                    String type = issue.pullRequest() != null ? "pull_request" : "issue";
+                    String title = issue.title();
+                    String username = issue.user().login();
+                    String preview = issue.body() != null && !issue.body().isEmpty() ?
+                        issue.body().length() > 200 ? issue.body().substring(0, 200) : issue.body() :
+                        "";
+                    changes.add(new GitHubChange(type, title, username, createdAt, preview));
+                }
+            }
+        }
+
+        return changes;
     }
 }
