@@ -11,6 +11,7 @@ app:
     update-rate: 60000
   database:
     batch-size: 100
+  access-type: ORM  # SQL or ORM
 
 spring:
   application:

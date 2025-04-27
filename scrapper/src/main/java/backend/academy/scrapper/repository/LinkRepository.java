@@ -1,6 +1,8 @@
 package backend.academy.scrapper.repository;
 
-import backend.academy.scrapper.model.Link;
+import backend.academy.scrapper.dto.LinkDTO;
+import backend.academy.scrapper.dto.LinkResponse;
+import backend.academy.scrapper.entity.Link;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -9,11 +11,11 @@ public interface LinkRepository {
 
     void removeChat(long chatId);
 
-    boolean addLink(long chatId, Link link);
+    Long addLink(long chatId, LinkDTO link);
 
-    Link removeLink(long chatId, String url);
+    LinkResponse removeLink(long chatId, String url);
 
-    List<Link> getLinks(long chatId);
+    List<LinkResponse> getChatLinks(long chatId);
 
     List<Long> getChatIdsByLink(String url);
 

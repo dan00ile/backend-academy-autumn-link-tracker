@@ -3,11 +3,14 @@ package backend.academy.scrapper.sheduler;
 import backend.academy.scrapper.client.ExternalApiClient;
 import backend.academy.scrapper.client.ExternalApiClientFactory;
 import backend.academy.scrapper.config.ScrapperConfig;
+import backend.academy.scrapper.dto.GitHubChange;
 import backend.academy.scrapper.dto.LinkUpdate;
+import backend.academy.scrapper.dto.StackOverflowChange;
+import backend.academy.scrapper.entity.Link;
 import backend.academy.scrapper.exception.InvalidLinkException;
 import backend.academy.scrapper.exception.NoResponceException;
-import backend.academy.scrapper.model.Link;
-import backend.academy.scrapper.service.impl.MyLinkService;
+import backend.academy.scrapper.service.LinkService;
+import backend.academy.scrapper.service.impl.MySQLLinkService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -19,13 +22,13 @@ import java.util.List;
 @Component
 @Slf4j
 public class LinkChecker {
-    private final MyLinkService service;
+    private final LinkService service;
     private final ExternalApiClientFactory clientFactory;
     private final RestTemplate restTemplate;
     private final ScrapperConfig scrapperConfig;
 
     public LinkChecker(
-        MyLinkService service,
+        LinkService service,
         ExternalApiClientFactory clientFactory,
         RestTemplateBuilder builder,
         ScrapperConfig scrapperConfig) {
@@ -56,16 +59,24 @@ public class LinkChecker {
                     ExternalApiClient client = clientFactory.getClient(url);
                     LocalDateTime newLastUpdated = client.getLastUpdated(url);
 
-                    if (newLastUpdated != null
-                        && !newLastUpdated.equals(link.lastUpdated())) {
+                    if (newLastUpdated != null && newLastUpdated.isAfter(link.lastUpdated())) {
                         log.info("Найдено обновление для ссылки: {}", url);
+
+                        List<?> changes = client.getNewChanges(url, link.lastUpdated());
 
                         List<Long> chatIds = service.getChatIdsByLink(url);
 
-                        LinkUpdate update =
-                            new LinkUpdate(link.id(), url, "Обновление найдено", chatIds);
-                        restTemplate.postForEntity(scrapperConfig.bot().baseUrl() + "/updates", update, Void.class);
+                        for (Object change : changes) {
+                            String description = buildChangeDescription(change);
 
+                            log.info("Обновление: {}", description);
+                            LinkUpdate update = new LinkUpdate(link.id(), url, description, chatIds);
+                            restTemplate.postForEntity(
+                                scrapperConfig.bot().baseUrl() + "/updates",
+                                update,
+                                Void.class
+                            );
+                        }
                         service.updateLastUpdatedForLink(url, newLastUpdated);
                     }
                 } catch (InvalidLinkException e) {
@@ -83,6 +94,40 @@ public class LinkChecker {
             offset += batchSize;
         }
 
+    }
+
+    private String buildChangeDescription(Object change) {
+        if (change instanceof StackOverflowChange(
+            String type, String questionTitle, String username, LocalDateTime creationTime, String preview
+        )) {
+            return String.format(
+                "Новый %s для вопроса \"%s\":\n" +
+                    "Пользователь: %s\n" +
+                    "Время создания: %s\n" +
+                    "Превью: %s",
+                type,
+                questionTitle,
+                username,
+                creationTime.toString(),
+                preview
+            );
+        } else if (change instanceof GitHubChange(
+            String type, String title, String username, LocalDateTime creationTime, String preview
+        )) {
+            return String.format(
+                "Новый %s: \"%s\"\n" +
+                    "Пользователь: %s\n" +
+                    "Время создания: %s\n" +
+                    "Превью: %s",
+                type,
+                title,
+                username,
+                creationTime.toString(),
+                preview
+            );
+        } else {
+            return "Неизвестное обновление";
+        }
     }
 
     public LocalDateTime checkAndGetLastUpdated(String url) {

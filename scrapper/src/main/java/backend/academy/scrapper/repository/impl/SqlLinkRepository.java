@@ -1,6 +1,8 @@
 package backend.academy.scrapper.repository.impl;
 
-import backend.academy.scrapper.model.Link;
+import backend.academy.scrapper.dto.LinkDTO;
+import backend.academy.scrapper.dto.LinkResponse;
+import backend.academy.scrapper.entity.Link;
 import backend.academy.scrapper.repository.LinkRepository;
 import backend.academy.scrapper.repository.impl.mappers.SqlMapper;
 import lombok.RequiredArgsConstructor;
@@ -30,22 +32,22 @@ public class SqlLinkRepository implements LinkRepository {
 
 
     @Override
-    public List<Link> getLinks(long chatId) {
+    public List<LinkResponse> getChatLinks(long chatId) {
         String sql = """
-            SELECT l.id, l.url, l.last_updated,
-                   (SELECT array_agg(t.name) FROM link_tags lt JOIN tags t ON lt.tag_id = t.id WHERE lt.link_id = l.id) as tags,
-                   (SELECT array_agg(f.name) FROM link_filters lf JOIN filters f ON lf.filter_id = f.id WHERE lf.link_id = l.id) as filters
+            SELECT l.id as link_id, l.url, l.last_updated,
+                   (SELECT array_agg(t.name) FROM chat_link_tags clt JOIN tags t ON clt.tag_id = t.id WHERE clt.chat_id = ? AND clt.link_id = l.id) as tags,
+                   (SELECT array_agg(f.name) FROM chat_link_filters clf JOIN filters f ON clf.filter_id = f.id WHERE clf.chat_id = ? AND clf.link_id = l.id) as filters
             FROM chat_links cl
             JOIN links l ON cl.link_id = l.id
             WHERE cl.chat_id = ?
         """;
-        return jdbcTemplate.query(sql, mapper::mapLink, chatId);
+        return jdbcTemplate.query(sql, mapper::mapChatLink, chatId, chatId, chatId);
     }
 
 
     @Override
     @Transactional
-    public boolean addLink(long chatId, Link link) {
+    public Long addLink(long chatId, LinkDTO link) {
         Long linkId;
         try {
             linkId = jdbcTemplate.queryForObject(
@@ -69,7 +71,7 @@ public class SqlLinkRepository implements LinkRepository {
         );
 
         if (rowsAffected == 0) {
-            return false;
+            return -1L;
         }
 
         for (String tag : link.tags()) {
@@ -100,7 +102,7 @@ public class SqlLinkRepository implements LinkRepository {
             );
         }
 
-        return true;
+        return linkId;
     }
     @Override
     public void updateLastUpdatedForLink(String url, LocalDateTime newLastUpdated) {
@@ -112,26 +114,38 @@ public class SqlLinkRepository implements LinkRepository {
     }
 
     @Override
-    public Link removeLink(long chatId, String url) {
-        Integer linkId;
+    public LinkResponse removeLink(long chatId, String url) {
+        String selectSql = """
+        SELECT l.id, l.url,
+               (SELECT array_agg(t.name) FROM chat_link_tags clt JOIN tags t ON clt.tag_id = t.id WHERE clt.chat_id = ? AND clt.link_id = l.id) as tags,
+               (SELECT array_agg(f.name) FROM chat_link_filters clf JOIN filters f ON clf.filter_id = f.id WHERE clf.chat_id = ? AND clf.link_id = l.id) as filters
+        FROM links l
+        JOIN chat_links cl ON l.id = cl.link_id
+        WHERE cl.chat_id = ? AND l.url = ?
+    """;
+
+        LinkResponse linkResponse;
         try {
-            linkId = jdbcTemplate.queryForObject(
-                "SELECT id FROM links WHERE url = ?",
-                Integer.class,
-                url
+            linkResponse = jdbcTemplate.queryForObject(
+                selectSql,
+                mapper::mapLinkResponse,
+                chatId, chatId, chatId, url
             );
         } catch (EmptyResultDataAccessException e) {
             return null;
         }
 
+        Long linkId = linkResponse != null ? linkResponse.id() : null;
         int rowsDeleted = jdbcTemplate.update(
             "DELETE FROM chat_links WHERE chat_id = ? AND link_id = ?",
-            chatId,
-            linkId
+            chatId, linkId
         );
         if (rowsDeleted == 0) {
             return null;
         }
+
+        jdbcTemplate.update("DELETE FROM chat_link_tags WHERE chat_id = ? AND link_id = ?", chatId, linkId);
+        jdbcTemplate.update("DELETE FROM chat_link_filters WHERE chat_id = ? AND link_id = ?", chatId, linkId);
 
         int count = jdbcTemplate.queryForObject(
             "SELECT COUNT(*) FROM chat_links WHERE link_id = ?",
@@ -140,17 +154,10 @@ public class SqlLinkRepository implements LinkRepository {
         );
 
         if (count == 0) {
-            jdbcTemplate.update("DELETE FROM link_tags WHERE link_id = ?", linkId);
-            jdbcTemplate.update("DELETE FROM link_filters WHERE link_id = ?", linkId);
             jdbcTemplate.update("DELETE FROM links WHERE id = ?", linkId);
-            return new Link(linkId, url, List.of(), List.of(), null);
         }
 
-        return jdbcTemplate.queryForObject(
-            "SELECT id, url, last_updated FROM links WHERE id = ?",
-            mapper::mapLinkSimple,
-            linkId
-        );
+        return linkResponse;
     }
 
     @Override

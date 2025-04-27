@@ -1,24 +1,17 @@
-package backend.academy.scrapper.model;
+package backend.academy.scrapper.dto;
 
-import java.sql.Timestamp;
-import java.time.LocalDateTime;
-import java.util.List;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Getter
 @Setter
-@NoArgsConstructor
 @AllArgsConstructor
-@Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class Link {
-    private long id;
-
+public class LinkDTO {
     @EqualsAndHashCode.Include
     private String url;
 

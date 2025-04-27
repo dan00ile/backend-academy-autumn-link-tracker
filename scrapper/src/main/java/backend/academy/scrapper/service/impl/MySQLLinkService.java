@@ -1,9 +1,10 @@
 package backend.academy.scrapper.service.impl;
 
+import backend.academy.scrapper.dto.LinkDTO;
 import backend.academy.scrapper.dto.LinkResponse;
 import backend.academy.scrapper.dto.ListLinksResponse;
+import backend.academy.scrapper.entity.Link;
 import backend.academy.scrapper.exception.LinkAlreadyExistsException;
-import backend.academy.scrapper.model.Link;
 import backend.academy.scrapper.repository.LinkRepository;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,60 +18,54 @@ import org.springframework.stereotype.Service;
 Например, у вас есть LinkService, тогда у него будет 2 имплементации:
 OrmLinkService и SqlLinkService.
 Я же правильно понимаю, что всё-таки это должно быть в репозиториях, а сервис один?
+Наверное всё-таки неправильно и поэтому будет у меня и две имплементации сервиса, и репозитории.
  */
 
-@Service
 @RequiredArgsConstructor
-public class MyLinkService implements LinkService {
-    private final LinkRepository repository;
+public class MySQLLinkService implements LinkService {
+    private final LinkRepository sqlLinkRepository;
 
     public void addChat(long chatId) {
-        repository.addChat(chatId);
+        sqlLinkRepository.addChat(chatId);
     }
 
     public void removeChat(long chatId) {
-        repository.removeChat(chatId);
-    }
-
-    public List<Link> getLinks(long chatId) {
-        return repository.getLinks(chatId);
+        sqlLinkRepository.removeChat(chatId);
     }
 
     public ListLinksResponse getListLinksResponse(long chatId) {
-        List<Link> links = getLinks(chatId);
-        List<LinkResponse> linkResponses = links.stream()
-                .map(link -> new LinkResponse(link.id(), link.url(), link.tags(), link.filters()))
-                .toList();
-        return new ListLinksResponse(linkResponses, linkResponses.size());
+        List<LinkResponse> links = sqlLinkRepository.getChatLinks(chatId);
+
+        return new ListLinksResponse(links, links.size());
     }
 
-    public LinkResponse addLink(long chatId, Link link) {
-        boolean addLink = repository.addLink(chatId, link);
-        if (!addLink) {
+    public LinkResponse addLink(long chatId, LinkDTO link) {
+        Long addLink = sqlLinkRepository.addLink(chatId, link);
+        if (addLink == -1) {
             throw new LinkAlreadyExistsException("Ссылка уже существует: " + link.url());
         }
 
-        return new LinkResponse(link.id(), link.url(), link.tags(), link.filters());
+        return new LinkResponse(addLink, link.url(), link.tags(), link.filters());
     }
 
     public LinkResponse removeLink(long chatId, String url) {
-        Link link = repository.removeLink(chatId, url);
+        LinkResponse link = sqlLinkRepository.removeLink(chatId, url);
         if (link == null) {
             throw new LinkAlreadyExistsException("Ссылка не найдена: " + url);
         }
 
-        return new LinkResponse(link.id(), link.url(), link.tags(), link.filters());
+        return link;
     }
 
     public List<Long> getChatIdsByLink(String url) {
-        return repository.getChatIdsByLink(url);
+        return sqlLinkRepository.getChatIdsByLink(url);
     }
 
     public void updateLastUpdatedForLink(String url, LocalDateTime newLastUpdated) {
-        repository.updateLastUpdatedForLink(url, newLastUpdated);
+        sqlLinkRepository.updateLastUpdatedForLink(url, newLastUpdated);
     }
 
     public List<Link> getAllLinks(int offset, int batchSize) {
-        return repository.getAllLinks(offset, batchSize);
+        return sqlLinkRepository.getAllLinks(offset, batchSize);
     }
 }
