@@ -37,23 +37,35 @@ public class GitHubClient implements ExternalApiClient {
             .log();
 
         String repoPath = extractRepoPath(url);
+        String issuesPath = repoPath + "/issues?sort=updated&direction=desc&per_page=1";
+        log.info("Выполняем запрос к GitHub API по пути: {}", issuesPath);
 
         return webClient
             .get()
-            .uri(repoPath)
+            .uri(issuesPath)
             .retrieve()
             .onStatus(
                 HttpStatusCode::is4xxClientError,
-                response -> Mono.error(new InvalidLinkException(INVALID_LINK_MESSAGE)))
-            .onStatus(HttpStatusCode::is5xxServerError, response -> {
-                String errorMessage = "Сервер GitHub недоступен";
-                throw new NoResponceException(errorMessage);
+                response -> response.bodyToMono(String.class)
+                    .flatMap(body -> {
+                        String errorMsg = INVALID_LINK_MESSAGE + ". Ответ сервера: " + body;
+                        return Mono.error(new InvalidLinkException(errorMsg));
+                    }))
+            .onStatus(HttpStatusCode::is5xxServerError, response -> response.bodyToMono(String.class)
+                .flatMap(body -> {
+                    String errorMsg = "Сервер GitHub недоступен. Ответ сервера: " + body;
+                    return Mono.error(new NoResponceException(errorMsg));
+                }))
+            .bodyToFlux(GitHubIssue.class)
+            .collectList()
+            .map(issues -> {
+                log.info("У url {} найдено {} issues", url, issues.size());
+                if (issues.isEmpty()) {
+                    return LocalDateTime.now();
+                }
+                return issues.getFirst().updatedAt();
             })
-            .bodyToMono(Map.class)
-            .map(response -> {
-                String updatedAt = (String) response.get("updated_at");
-                return LocalDateTime.parse(updatedAt, DateTimeFormatter.ISO_DATE_TIME);
-            }).block();
+            .block();
     }
 
     public String extractRepoPath(String url) {
@@ -93,7 +105,7 @@ public class GitHubClient implements ExternalApiClient {
 
         if (issues != null) {
             for (GitHubIssue issue : issues) {
-                LocalDateTime createdAt = LocalDateTime.parse(issue.createdAt(), DateTimeFormatter.ISO_DATE_TIME);
+                LocalDateTime createdAt = issue.createdAt();
                 if (createdAt.isAfter(since)) {
                     String type = issue.pullRequest() != null ? "pull_request" : "issue";
                     String title = issue.title();
@@ -107,5 +119,69 @@ public class GitHubClient implements ExternalApiClient {
         }
 
         return changes;
+    }
+
+
+    public static void main(String[] args) {
+        // Инициализация WebClient для GitHub API
+        WebClient webClient = WebClient.builder()
+            .baseUrl("https://api.github.com")
+            .defaultHeader("Accept", "application/vnd.github.v3+json")
+            .defaultHeader("User-Agent", "Mozilla/5.0")
+            .build();
+
+        // Создание экземпляра GitHubClient
+        GitHubClient gitHubClient = new GitHubClient(webClient);
+
+        // Тестовая ссылка на issue
+        String testUrl = "https://github.com/dan00ile/GalaChess";
+
+        try {
+            // Модифицированный вызов getLastUpdated с обработкой ошибок
+            try {
+                LocalDateTime lastUpdated = gitHubClient.getLastUpdated(testUrl);
+                System.out.println("Последнее обновление репозитория: " + lastUpdated);
+            } catch (InvalidLinkException e) {
+                // Для демонстрации - делаем запрос вручную чтобы получить тело ошибки
+                System.err.println("Поймана InvalidLinkException: " + e.getMessage());
+
+                String repoPath = gitHubClient.extractRepoPath(testUrl);
+                webClient.get()
+                    .uri(repoPath)
+                    .retrieve()
+                    .onStatus(HttpStatusCode::is4xxClientError, response -> {
+                        return response.bodyToMono(String.class)
+                            .flatMap(body -> {
+                                System.err.println("Тело ответа сервера при ошибке 4xx:\n" + body);
+                                return Mono.error(new InvalidLinkException(INVALID_LINK_MESSAGE));
+                            });
+                    })
+                    .bodyToMono(Map.class)
+                    .block();
+            }
+
+            // Проверка метода getNewChanges (с since = 24 часа назад)
+            try {
+                LocalDateTime since = LocalDateTime.now().minusDays(1);
+                List<GitHubChange> changes = gitHubClient.getNewChanges(testUrl, since);
+
+                System.out.println("\nИзменения с " + since + ":");
+                changes.forEach(change ->
+                    System.out.printf(
+                        "[%s] %s от %s: %s%nКраткое описание: %s%n%n",
+                        change.type(),
+                        change.title(),
+                        change.username(),
+                        change.creationTime(),
+                        change.preview()
+                    )
+                );
+            } catch (InvalidLinkException e) {
+                System.err.println("Ошибка при получении изменений: " + e.getMessage());
+            }
+        } catch (Exception e) {
+            System.err.println("Неожиданная ошибка: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 }

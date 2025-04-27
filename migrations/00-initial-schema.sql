@@ -1,12 +1,12 @@
 CREATE TABLE chats
 (
-    id BIGINT PRIMARY KEY
+    id BIGINT NOT NULL PRIMARY KEY
 );
 
 CREATE TABLE links
 (
-    id           SERIAL PRIMARY KEY,
-    url          VARCHAR(255) NOT NULL UNIQUE,
+    id           BIGSERIAL PRIMARY KEY,
+    url          TEXT NOT NULL UNIQUE,
     last_updated TIMESTAMP
 );
 
@@ -19,13 +19,13 @@ CREATE TABLE chat_links
 
 CREATE TABLE tags
 (
-    id   SERIAL PRIMARY KEY,
+    id   BIGSERIAL PRIMARY KEY,
     name VARCHAR(50) NOT NULL UNIQUE
 );
 
 CREATE TABLE filters
 (
-    id   SERIAL PRIMARY KEY,
+    id   BIGSERIAL PRIMARY KEY,
     name VARCHAR(50) NOT NULL UNIQUE
 );
 
@@ -51,3 +51,8 @@ CREATE TABLE chat_link_filters
 
 CREATE INDEX idx_links_last_updated ON links (last_updated);
 CREATE INDEX idx_chat_links_chat_id ON chat_links (chat_id);
+CREATE INDEX idx_chat_links_link_id ON chat_links (link_id);
+CREATE INDEX idx_chat_link_tags_chat_id ON chat_link_tags (chat_id);
+CREATE INDEX idx_chat_link_tags_tag_id ON chat_link_tags (tag_id);
+CREATE INDEX idx_chat_link_filters_chat_id ON chat_link_filters (chat_id);
+CREATE INDEX idx_chat_link_filters_filter_id ON chat_link_filters (filter_id);
