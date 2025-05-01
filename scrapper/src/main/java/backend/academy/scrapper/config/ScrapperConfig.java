@@ -7,7 +7,7 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties(prefix = "app", ignoreUnknownFields = false)
 public record ScrapperConfig(GithubCredentials github, StackOverflowCredentials stackOverflow, BotCredentials bot,
-                             DataBaseCredentials database) {
+                             DataBaseCredentials database, String accessType) {
     public record GithubCredentials(@NotEmpty String baseUrl, @NotEmpty String token) {}
 
     public record StackOverflowCredentials(

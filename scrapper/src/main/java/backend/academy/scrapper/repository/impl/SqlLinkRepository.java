@@ -34,16 +34,21 @@ public class SqlLinkRepository implements LinkRepository {
     @Override
     public List<LinkResponse> getChatLinks(long chatId) {
         String sql = """
-            SELECT l.id as link_id, l.url, l.last_updated,
-                   (SELECT array_agg(t.name) FROM chat_link_tags clt JOIN tags t ON clt.tag_id = t.id WHERE clt.chat_id = ? AND clt.link_id = l.id) as tags,
-                   (SELECT array_agg(f.name) FROM chat_link_filters clf JOIN filters f ON clf.filter_id = f.id WHERE clf.chat_id = ? AND clf.link_id = l.id) as filters
+            SELECT cl.chat_id, cl.link_id, l.url, l.last_updated,
+                   (SELECT ARRAY_AGG(t.name)
+                    FROM chat_link_tags clt
+                    JOIN tags t ON clt.tag_id = t.id
+                    WHERE clt.chat_id = cl.chat_id AND clt.link_id = cl.link_id) AS tag_names,
+                   (SELECT ARRAY_AGG(f.name)
+                    FROM chat_link_filters clf
+                    JOIN filters f ON clf.filter_id = f.id
+                    WHERE clf.chat_id = cl.chat_id AND clf.link_id = cl.link_id) AS filter_names
             FROM chat_links cl
             JOIN links l ON cl.link_id = l.id
             WHERE cl.chat_id = ?
-        """;
-        return jdbcTemplate.query(sql, mapper::mapChatLink, chatId, chatId, chatId);
+            """;
+        return jdbcTemplate.query(sql, mapper::mapChatLink, chatId);
     }
-
 
     @Override
     @Transactional
@@ -104,6 +109,7 @@ public class SqlLinkRepository implements LinkRepository {
 
         return linkId;
     }
+
     @Override
     public void updateLastUpdatedForLink(String url, LocalDateTime newLastUpdated) {
         jdbcTemplate.update(
@@ -116,13 +122,13 @@ public class SqlLinkRepository implements LinkRepository {
     @Override
     public LinkResponse removeLink(long chatId, String url) {
         String selectSql = """
-        SELECT l.id, l.url,
-               (SELECT array_agg(t.name) FROM chat_link_tags clt JOIN tags t ON clt.tag_id = t.id WHERE clt.chat_id = ? AND clt.link_id = l.id) as tags,
-               (SELECT array_agg(f.name) FROM chat_link_filters clf JOIN filters f ON clf.filter_id = f.id WHERE clf.chat_id = ? AND clf.link_id = l.id) as filters
-        FROM links l
-        JOIN chat_links cl ON l.id = cl.link_id
-        WHERE cl.chat_id = ? AND l.url = ?
-    """;
+                SELECT l.id, l.url,
+                       (SELECT array_agg(t.name) FROM chat_link_tags clt JOIN tags t ON clt.tag_id = t.id WHERE clt.chat_id = ? AND clt.link_id = l.id) as tags,
+                       (SELECT array_agg(f.name) FROM chat_link_filters clf JOIN filters f ON clf.filter_id = f.id WHERE clf.chat_id = ? AND clf.link_id = l.id) as filters
+                FROM links l
+                JOIN chat_links cl ON l.id = cl.link_id
+                WHERE cl.chat_id = ? AND l.url = ?
+            """;
 
         LinkResponse linkResponse;
         try {
@@ -147,13 +153,13 @@ public class SqlLinkRepository implements LinkRepository {
         jdbcTemplate.update("DELETE FROM chat_link_tags WHERE chat_id = ? AND link_id = ?", chatId, linkId);
         jdbcTemplate.update("DELETE FROM chat_link_filters WHERE chat_id = ? AND link_id = ?", chatId, linkId);
 
-        int count = jdbcTemplate.queryForObject(
+        Integer count = jdbcTemplate.queryForObject(
             "SELECT COUNT(*) FROM chat_links WHERE link_id = ?",
             Integer.class,
             linkId
         );
 
-        if (count == 0) {
+        if (count == null || count == 0) {
             jdbcTemplate.update("DELETE FROM links WHERE id = ?", linkId);
         }
 

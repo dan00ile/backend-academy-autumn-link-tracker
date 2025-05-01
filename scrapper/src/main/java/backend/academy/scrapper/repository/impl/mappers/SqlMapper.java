@@ -25,21 +25,20 @@ public class SqlMapper {
     }
 
     public LinkResponse mapChatLink(ResultSet rs, int rowNum) throws SQLException {
-        Long chatId = rs.getLong("chat_id");
-
+        Long linkId = rs.getLong("link_id");
         String url = rs.getString("url");
 
-        List<String> tags = extractArray(rs, "tags");
-        List<String> filters = extractArray(rs, "filters");
+        List<String> tags = extractArray(rs, "tag_names");
+        List<String> filters = extractArray(rs, "filter_names");
 
-        return new LinkResponse(chatId, url, tags, filters);
+        return new LinkResponse(linkId, url, tags, filters);
     }
 
     public LinkResponse mapLinkResponse(ResultSet rs, int rowNum) throws SQLException {
         Long id = rs.getLong("id");
         String url = rs.getString("url");
-        List<String> tags = Arrays.asList((String[]) rs.getArray("tags").getArray());
-        List<String> filters = Arrays.asList((String[]) rs.getArray("filters").getArray());
+        List<String> tags = extractArray(rs, "tags");
+        List<String> filters = extractArray(rs, "filters");
         return new LinkResponse(id, url, tags, filters);
     }
 

@@ -1,11 +1,12 @@
 package backend.academy.scrapper.controller;
 
 import backend.academy.scrapper.dto.AddLinkRequest;
+import backend.academy.scrapper.dto.LinkDTO;
 import backend.academy.scrapper.dto.LinkResponse;
 import backend.academy.scrapper.dto.ListLinksResponse;
 import backend.academy.scrapper.dto.RemoveLinkRequest;
-import backend.academy.scrapper.model.Link;
 import backend.academy.scrapper.service.LinkService;
+import backend.academy.scrapper.service.impl.MyOrmLinkService;
 import backend.academy.scrapper.sheduler.LinkChecker;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -67,7 +68,7 @@ public class ScrapperController {
 
         String url = request.link();
         LocalDateTime initialLastUpdated = linkChecker.checkAndGetLastUpdated(url);
-        Link link = new Link(System.currentTimeMillis(), url, request.tags(), request.filters(), initialLastUpdated);
+        LinkDTO link = new LinkDTO(url, request.tags(), request.filters(), initialLastUpdated);
 
         LinkResponse response = linkService.addLink(chatId, link);
         return ResponseEntity.ok(response);
