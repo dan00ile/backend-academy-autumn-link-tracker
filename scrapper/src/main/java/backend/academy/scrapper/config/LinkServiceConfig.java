@@ -2,6 +2,7 @@ package backend.academy.scrapper.config;
 
 import backend.academy.scrapper.repository.impl.orm.ChatLinkRepository;
 import backend.academy.scrapper.repository.impl.orm.ChatRepository;
+import backend.academy.scrapper.repository.impl.orm.ChatTagRepository;
 import backend.academy.scrapper.repository.impl.orm.FilterRepository;
 import backend.academy.scrapper.repository.impl.orm.LinkRepository;
 import backend.academy.scrapper.repository.impl.orm.TagRepository;
@@ -21,14 +22,16 @@ public class LinkServiceConfig {
         ChatLinkRepository chatLinkRepository,
         ChatRepository chatRepository,
         FilterRepository filterRepository,
-        TagRepository tagRepository
+        TagRepository tagRepository,
+        ChatTagRepository chatTagRepository
     ) {
         return new MyOrmLinkService(
             linkRepository,
             chatLinkRepository,
             chatRepository,
             filterRepository,
-            tagRepository
+            tagRepository,
+            chatTagRepository
         );
     }
 

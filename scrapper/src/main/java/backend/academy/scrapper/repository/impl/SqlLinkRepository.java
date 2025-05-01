@@ -85,10 +85,17 @@ public class SqlLinkRepository implements LinkRepository {
                 Long.class,
                 tag
             );
+            
             jdbcTemplate.update(
                 "INSERT INTO chat_link_tags (chat_id, link_id, tag_id) VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
                 chatId,
                 linkId,
+                tagId
+            );
+            
+            jdbcTemplate.update(
+                "INSERT INTO chat_tags (chat_id, tag_id) VALUES (?, ?) ON CONFLICT DO NOTHING",
+                chatId,
                 tagId
             );
         }

@@ -145,10 +145,8 @@ public class OrmTagService implements TagService {
             throw new TagNotFoundException("Тег с ID " + tagId + " не найден");
         }
 
-        // Удаляем связь между чатом и тегом (если она существует)
         chatTagRepository.deleteByChatIdAndTagId(chatId, tagId);
 
-        // Удаляем все связи этого тега со ссылками в данном чате
         chatLinkRepository.findByChatId(chatId).forEach(chatLink -> {
             chatLink.tags().removeIf(tag -> tag.id().equals(tagId));
             chatLinkRepository.save(chatLink);
@@ -182,7 +180,6 @@ public class OrmTagService implements TagService {
         Tag tag = tagRepository.findById(tagId)
                 .orElseThrow(() -> new TagNotFoundException("Тег с ID " + tagId + " не найден"));
 
-        // Проверяем, принадлежит ли тег чату, если нет - добавляем
         if (chatTagRepository.findByChatIdAndTagId(chatId, tagId).isEmpty()) {
             Chat chat = chatRepository.findById(chatId)
                     .orElseThrow(() -> new ChatNotFoundException("Чат с ID " + chatId + " не найден"));
@@ -223,13 +220,11 @@ public class OrmTagService implements TagService {
         ChatLink chatLink = chatLinkRepository.findById(chatLinkId)
                 .orElseThrow(() -> new ChatLinkNotFoundException("Связь между чатом и ссылкой не найдена"));
 
-        // Получаем все теги чата
         List<Tag> chatTags = chatTagRepository.findByChatId(chatId)
                 .stream()
                 .map(ChatTag::tag)
                 .toList();
 
-        // Фильтруем теги, которые еще не привязаны к ссылке
         return chatTags.stream()
                 .filter(tag -> !chatLink.tags().contains(tag))
                 .map(this::mapTagToResponse)

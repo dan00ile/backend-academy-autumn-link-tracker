@@ -6,6 +6,8 @@ import backend.academy.scrapper.dto.ListLinksResponse;
 import backend.academy.scrapper.entity.Chat;
 import backend.academy.scrapper.entity.ChatLink;
 import backend.academy.scrapper.entity.ChatLinkId;
+import backend.academy.scrapper.entity.ChatTag;
+import backend.academy.scrapper.entity.ChatTagId;
 import backend.academy.scrapper.entity.Filter;
 import backend.academy.scrapper.entity.Link;
 import backend.academy.scrapper.entity.Tag;
@@ -14,6 +16,7 @@ import backend.academy.scrapper.exception.LinkAlreadyExistsException;
 import backend.academy.scrapper.exception.LinkNotFoundException;
 import backend.academy.scrapper.repository.impl.orm.ChatLinkRepository;
 import backend.academy.scrapper.repository.impl.orm.ChatRepository;
+import backend.academy.scrapper.repository.impl.orm.ChatTagRepository;
 import backend.academy.scrapper.repository.impl.orm.FilterRepository;
 import backend.academy.scrapper.repository.impl.orm.LinkRepository;
 import backend.academy.scrapper.repository.impl.orm.TagRepository;
@@ -33,6 +36,7 @@ public class MyOrmLinkService implements LinkService {
     private final ChatRepository chatRepository;
     private final FilterRepository filterRepository;
     private final TagRepository tagRepository;
+    private final ChatTagRepository chatTagRepository;
 
 
     @Override
@@ -63,6 +67,7 @@ public class MyOrmLinkService implements LinkService {
     }
 
     @Override
+    @Transactional
     public LinkResponse addLink(long chatId, LinkDTO link) {
         Chat chat = chatRepository.findById(chatId)
             .orElseThrow(() -> new ChatNotFoundException("Чат не был найден"));
@@ -93,6 +98,14 @@ public class MyOrmLinkService implements LinkService {
                     return tagRepository.save(newTag);
                 });
             chatLink.tags().add(tag);
+
+            if (chatTagRepository.findByChatIdAndTagId(chatId, tag.id()).isEmpty()) {
+                ChatTag chatTag = new ChatTag();
+                chatTag.id(new ChatTagId());
+                chatTag.chat(chat);
+                chatTag.tag(tag);
+                chatTagRepository.save(chatTag);
+            }
         }
 
         for (String filterName : link.filters()) {
@@ -120,9 +133,6 @@ public class MyOrmLinkService implements LinkService {
             .orElseThrow(() -> new LinkNotFoundException("Отсутствует ссылка для удаления"));
 
         chatLinkRepository.delete(chatLink);
-
-
-        //!!
 
         return new LinkResponse(link.id(), link.url(), List.of(), List.of());
     }
