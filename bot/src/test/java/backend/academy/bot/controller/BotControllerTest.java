@@ -24,7 +24,7 @@ class BotControllerTest {
 
     @Test
     void receiveUpdate_ValidRequest_SendsMessages() {
-        LinkUpdate update = new LinkUpdate("http://example.com", List.of(123L));
+        LinkUpdate update = new LinkUpdate("http://example.com", "Description" ,List.of(123L));
 
         ResponseEntity<?> response = controller.receiveUpdate(update);
 

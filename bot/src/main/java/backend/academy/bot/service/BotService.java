@@ -11,10 +11,12 @@ import com.pengrad.telegrambot.request.SetMyCommands;
 import jakarta.annotation.PostConstruct;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class BotService {
     private final TelegramBot bot;
     private final DialogRepository dialogRepository;
@@ -34,7 +36,12 @@ public class BotService {
             new BotCommand("/help", "Показать список команд"),
             new BotCommand("/track", "Добавить ссылку для отслеживания"),
             new BotCommand("/untrack", "Удалить ссылку из отслеживания"),
-            new BotCommand("/list", "Показать список отслеживаемых ссылок")
+            new BotCommand("/list", "Показать список отслеживаемых ссылок"),
+            new BotCommand("/createtag", "Создать новый тег"),
+            new BotCommand("/listtags", "Показать список тегов"),
+            new BotCommand("/addtag", "Добавить тег к ссылке"),
+            new BotCommand("/removetag", "Удалить тег у ссылки"),
+            new BotCommand("/tagsforlink", "Показать теги для ссылки")
         };
 
         SetMyCommands setMyCommands = new SetMyCommands(commands);
@@ -47,7 +54,13 @@ public class BotService {
         long chatId = update.message().chat().id();
         String message = update.message().text().trim();
 
-        DialogData dialog = dialogRepository.findByChatId(chatId).orElse(new DialogData());
+        DialogData dialog = null;
+        try {
+            dialog = dialogRepository.findByChatId(chatId).orElse(new DialogData());
+        } catch (Exception e) {
+            log.error("Ошибка при получении диалога: {}", e.getMessage());
+            dialog = new DialogData();
+        }
 
         if (dialog.state() != null && dialog.state() != DialogState.NONE) {
             dialogHandler.handleDialog(chatId, message, dialog);
