@@ -46,16 +46,7 @@ public class CommandHandler {
         }
     }
 
-    private DialogData getDialogDataSafe(long chatId) {
-        try {
-            return dialogRepository.findByChatId(chatId).orElse(null);
-        } catch (Exception e) {
-            log.error("Ошибка при получении данных диалога для чата {}: {}", chatId, e.getMessage());
-            return null;
-        }
-    }
-
-    private String joinStrings(List<String> strings, String delimiter) {
+    private String joinStrings(List<String> strings) {
         if (strings == null || strings.isEmpty()) {
             return "";
         }
@@ -64,7 +55,7 @@ public class CommandHandler {
         for (int i = 0; i < strings.size(); i++) {
             sb.append(strings.get(i));
             if (i < strings.size() - 1) {
-                sb.append(delimiter);
+                sb.append(", ");
             }
         }
         return sb.toString();
@@ -115,10 +106,10 @@ public class CommandHandler {
                 StringBuilder response = new StringBuilder("Ваши ссылки:\n");
                 for (LinkResponse link : links) {
                     response.append("ID: ").append(link.id())
-                           .append(", URL: ").append(link.url()).append("\n");
+                        .append(", URL: ").append(link.url()).append("\n");
                     response.append("Теги: ");
                     if (link.tags() != null && !link.tags().isEmpty()) {
-                        response.append(joinStrings(link.tags(), ", "));
+                        response.append(joinStrings(link.tags()));
                     } else {
                         response.append("нет");
                     }
@@ -126,7 +117,7 @@ public class CommandHandler {
 
                     response.append("Фильтры: ");
                     if (link.filters() != null && !link.filters().isEmpty()) {
-                        response.append(joinStrings(link.filters(), ", "));
+                        response.append(joinStrings(link.filters()));
                     } else {
                         response.append("нет");
                     }
@@ -156,7 +147,7 @@ public class CommandHandler {
                 StringBuilder response = new StringBuilder("Ваши теги:\n");
                 for (TagResponse tag : tags) {
                     response.append("ID: ").append(tag.id())
-                           .append(", Название: ").append(tag.name()).append("\n");
+                        .append(", Название: ").append(tag.name()).append("\n");
                 }
                 messageSender.sendMessage(chatId, response.toString());
             }
@@ -185,152 +176,5 @@ public class CommandHandler {
         dialogData.state(DialogState.WAITING_FOR_LINK_ID);
         dialogRepository.addDialog(chatId, dialogData);
         messageSender.sendMessage(chatId, "Введите URL ссылки для просмотра её тегов");
-    }
-
-    private void handleTagNameInput(long chatId, String tagName, DialogData dialogData) {
-        try {
-            TagResponse tagResponse = scrapperClient.createTag(chatId, tagName);
-            dialogRepository.removeDialog(chatId);
-            messageSender.sendMessage(chatId, "Тег успешно создан: " + tagResponse.name() + " (ID: " + tagResponse.id() + ")");
-        } catch (TagAlreadyExistsException e) {
-            messageSender.sendMessage(chatId, "Такой тег уже существует. Введите другое название:");
-        } catch (InvalidLinkException | NoResponceException e) {
-            log.error("Ошибка при создании тега для чата {}: {}", chatId, e.getMessage());
-            dialogRepository.removeDialog(chatId);
-            messageSender.sendMessage(chatId, "Ошибка при создании тега: " + e.getMessage());
-        }
-    }
-
-    private void handleLinkForAddTagInput(long chatId, String linkIdStr, DialogData dialogData) {
-        try {
-            long linkId = Long.parseLong(linkIdStr);
-            List<TagResponse> availableTags = scrapperClient.getAvailableTags(chatId, linkId);
-
-            if (availableTags.isEmpty()) {
-                dialogRepository.removeDialog(chatId);
-                messageSender.sendMessage(chatId, "У вас нет доступных тегов для добавления к этой ссылке");
-                return;
-            }
-
-            StringBuilder response = new StringBuilder("Выберите ID тега для добавления:\n");
-            for (TagResponse tag : availableTags) {
-                response.append("ID: ").append(tag.id())
-                       .append(", Название: ").append(tag.name()).append("\n");
-            }
-
-            dialogData.state(DialogState.WAITING_FOR_TAG_TO_ADD);
-            dialogData.linkId(linkId);
-            dialogRepository.addDialog(chatId, dialogData);
-
-            messageSender.sendMessage(chatId, response.toString());
-
-        } catch (NumberFormatException e) {
-            messageSender.sendMessage(chatId, "Неверный формат ID ссылки. Введите числовое значение:");
-        } catch (InvalidLinkException | NoResponceException e) {
-            log.error("Ошибка при получении тегов для ссылки {}: {}", linkIdStr, e.getMessage());
-            dialogRepository.removeDialog(chatId);
-            messageSender.sendMessage(chatId, "Ошибка при получении тегов: " + e.getMessage());
-        }
-    }
-
-    private void handleTagToAddInput(long chatId, String tagIdStr, DialogData dialogData) {
-        try {
-            long tagId = Long.parseLong(tagIdStr);
-            long linkId = dialogData.linkId();
-
-            scrapperClient.addTagToLink(chatId, linkId, tagId);
-            dialogRepository.removeDialog(chatId);
-            messageSender.sendMessage(chatId, "Тег успешно добавлен к ссылке");
-
-        } catch (NumberFormatException e) {
-            messageSender.sendMessage(chatId, "Неверный формат ID тега. Введите числовое значение:");
-        } catch (TagNotFoundException e) {
-            messageSender.sendMessage(chatId, "Тег или ссылка не найдены. Проверьте ID и попробуйте снова.");
-            dialogRepository.removeDialog(chatId);
-        } catch (InvalidLinkException | NoResponceException e) {
-            log.error("Ошибка при добавлении тега {} к ссылке {}: {}", tagIdStr, dialogData.linkId(), e.getMessage());
-            dialogRepository.removeDialog(chatId);
-            messageSender.sendMessage(chatId, "Ошибка при добавлении тега: " + e.getMessage());
-        }
-    }
-
-    private void handleLinkForRemoveTagInput(long chatId, String linkIdStr, DialogData dialogData) {
-        try {
-            long linkId = Long.parseLong(linkIdStr);
-            List<TagResponse> linkTags = scrapperClient.getTagsForLink(chatId, linkId);
-
-            if (linkTags.isEmpty()) {
-                dialogRepository.removeDialog(chatId);
-                messageSender.sendMessage(chatId, "У этой ссылки нет тегов");
-                return;
-            }
-
-            StringBuilder response = new StringBuilder("Выберите ID тега для удаления:\n");
-            for (TagResponse tag : linkTags) {
-                response.append("ID: ").append(tag.id())
-                       .append(", Название: ").append(tag.name()).append("\n");
-            }
-
-            dialogData.state(DialogState.WAITING_FOR_TAG_TO_REMOVE);
-            dialogData.linkId(linkId);
-            dialogRepository.addDialog(chatId, dialogData);
-
-            messageSender.sendMessage(chatId, response.toString());
-
-        } catch (NumberFormatException e) {
-            messageSender.sendMessage(chatId, "Неверный формат ID ссылки. Введите числовое значение:");
-        } catch (InvalidLinkException | NoResponceException e) {
-            log.error("Ошибка при получении тегов для ссылки {}: {}", linkIdStr, e.getMessage());
-            dialogRepository.removeDialog(chatId);
-            messageSender.sendMessage(chatId, "Ошибка при получении тегов: " + e.getMessage());
-        }
-    }
-
-    private void handleTagToRemoveInput(long chatId, String tagIdStr, DialogData dialogData) {
-        try {
-            long tagId = Long.parseLong(tagIdStr);
-            long linkId = dialogData.linkId();
-
-            scrapperClient.removeTagFromLink(chatId, linkId, tagId);
-            dialogRepository.removeDialog(chatId);
-            messageSender.sendMessage(chatId, "Тег успешно удален у ссылки");
-
-        } catch (NumberFormatException e) {
-            messageSender.sendMessage(chatId, "Неверный формат ID тега. Введите числовое значение:");
-        } catch (TagNotFoundException e) {
-            messageSender.sendMessage(chatId, "Тег или ссылка не найдены. Проверьте ID и попробуйте снова.");
-            dialogRepository.removeDialog(chatId);
-        } catch (InvalidLinkException | NoResponceException e) {
-            log.error("Ошибка при удалении тега {} у ссылки {}: {}", tagIdStr, dialogData.linkId(), e.getMessage());
-            dialogRepository.removeDialog(chatId);
-            messageSender.sendMessage(chatId, "Ошибка при удалении тега: " + e.getMessage());
-        }
-    }
-
-    private void handleLinkIdInput(long chatId, String linkIdStr, DialogData dialogData) {
-        try {
-            long linkId = Long.parseLong(linkIdStr);
-            List<TagResponse> linkTags = scrapperClient.getTagsForLink(chatId, linkId);
-
-            if (linkTags.isEmpty()) {
-                messageSender.sendMessage(chatId, "У этой ссылки нет тегов");
-            } else {
-                StringBuilder response = new StringBuilder("Теги для ссылки:\n");
-                for (TagResponse tag : linkTags) {
-                    response.append("ID: ").append(tag.id())
-                           .append(", Название: ").append(tag.name()).append("\n");
-                }
-                messageSender.sendMessage(chatId, response.toString());
-            }
-
-            dialogRepository.removeDialog(chatId);
-
-        } catch (NumberFormatException e) {
-            messageSender.sendMessage(chatId, "Неверный формат ID ссылки. Введите числовое значение:");
-        } catch (InvalidLinkException | NoResponceException e) {
-            log.error("Ошибка при получении тегов для ссылки {}: {}", linkIdStr, e.getMessage());
-            dialogRepository.removeDialog(chatId);
-            messageSender.sendMessage(chatId, "Ошибка при получении тегов: " + e.getMessage());
-        }
     }
 }

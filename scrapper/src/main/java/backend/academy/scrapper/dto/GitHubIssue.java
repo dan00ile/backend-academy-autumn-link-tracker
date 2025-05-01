@@ -2,7 +2,6 @@ package backend.academy.scrapper.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDateTime;
-import java.util.Map;
 
 public record GitHubIssue(
     String title,

@@ -29,6 +29,7 @@ import reactor.core.publisher.Mono;
 @Service
 public class StackOverflowClient implements ExternalApiClient {
     private static final String INVALID_LINK_MESSAGE = "Некорректная или неподдерживаемая ссылка";
+    private static final String QUESTION_PATTERN = ".*/questions/(\\d+).*";
     private final WebClient webClient;
 
     public StackOverflowClient(WebClient stackOverflowWebClient) {
@@ -36,8 +37,7 @@ public class StackOverflowClient implements ExternalApiClient {
     }
 
     public String extractQuestionId(String url) {
-        String regex = ".*/questions/(\\d+).*";
-        Pattern pattern = Pattern.compile(regex);
+        Pattern pattern = Pattern.compile(QUESTION_PATTERN);
         Matcher matcher = pattern.matcher(url);
 
         if (!matcher.matches()) {
@@ -194,52 +194,5 @@ public class StackOverflowClient implements ExternalApiClient {
         }
 
         return changes;
-    }
-
-    public static void main(String[] args) {
-        // Configure WebClient for StackOverflow API
-        WebClient webClient = WebClient.builder()
-            .baseUrl("https://api.stackexchange.com/2.3")
-            .defaultHeader("Accept", "application/json")
-            .build();
-
-        // Create StackOverflowClient instance
-        StackOverflowClient client = new StackOverflowClient(webClient);
-
-        // Test URL
-        String url = "https://stackoverflow.com/questions/79071558/custom-binning-boundary-to-approach-gaussian-histogram/79593677#79593677";
-
-        try {
-            // Test getLastUpdated
-            LocalDateTime lastUpdated = client.getLastUpdated(url);
-            log.info("Last updated time for URL {}: {}", url, lastUpdated);
-
-            // Test getNewChanges (set 'since' to a few days ago to capture recent changes)
-            LocalDateTime since = LocalDateTime.now(ZoneOffset.UTC).minusDays(5);
-            List<StackOverflowChange> changes = client.getNewChanges(url, since);
-
-            // Log changes
-            if (changes.isEmpty()) {
-                log.info("No new changes found for URL {} since {}", url, since);
-            } else {
-                log.info("Found {} new changes for URL {}:", changes.size(), url);
-                for (StackOverflowChange change : changes) {
-                    log.info(
-                        "Type: {}, Question Title: {}, Username: {}, Creation Time: {}, Preview: {}",
-                        change.type(),
-                        change.questionTitle(),
-                        change.username(),
-                        change.creationTime(),
-                        change.preview()
-                    );
-                }
-            }
-        } catch (InvalidLinkException e) {
-            log.error("Invalid link: {}", url, e);
-        } catch (NoResponceException e) {
-            log.error("StackOverflow server unavailable for URL: {}", url, e);
-        } catch (Exception e) {
-            log.error("Unexpected error while processing URL: {}", url, e);
-        }
     }
 }

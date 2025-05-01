@@ -54,7 +54,7 @@ public class BotService {
         long chatId = update.message().chat().id();
         String message = update.message().text().trim();
 
-        DialogData dialog = null;
+        DialogData dialog;
         try {
             dialog = dialogRepository.findByChatId(chatId).orElse(new DialogData());
         } catch (Exception e) {
