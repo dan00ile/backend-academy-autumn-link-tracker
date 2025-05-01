@@ -1,5 +1,7 @@
 package backend.academy.scrapper.entity;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -12,7 +14,11 @@ import java.io.Serializable;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode
+@Embeddable
 public class ChatLinkId implements Serializable {
-    private Long chat;
-    private Long link;
+    @Column(name = "chat_id")
+    private Long chatId;
+
+    @Column(name = "link_id")
+    private Long linkId;
 }
