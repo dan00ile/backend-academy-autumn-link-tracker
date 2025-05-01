@@ -1,12 +1,11 @@
 package backend.academy.scrapper;
 
-import org.springframework.boot.SpringApplication;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.ActiveProfiles;
 
+@TestConfiguration
+@Import(ScrapperApplication.class)
+@ActiveProfiles("test")
 public class TestApplication {
-
-    public static void main(String[] args) {
-        SpringApplication.from(ScrapperApplication::main)
-                .with(TestcontainersConfiguration.class)
-                .run(args);
-    }
 }
