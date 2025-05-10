@@ -7,15 +7,15 @@ import backend.academy.bot.dto.LinksResponse;
 import backend.academy.bot.dto.TagResponse;
 import backend.academy.bot.exception.InvalidLinkException;
 import backend.academy.bot.exception.NoResponceException;
-import backend.academy.bot.exception.TagAlreadyExistsException;
-import backend.academy.bot.exception.TagNotFoundException;
 import backend.academy.bot.repository.DialogRepository;
-import backend.academy.bot.utils.BotCommand;
+import backend.academy.bot.utils.BotCommands;
 import backend.academy.bot.utils.DialogState;
+import java.util.Collections;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 @Slf4j
 @Component
@@ -26,7 +26,7 @@ public class CommandHandler {
     private final DialogRepository dialogRepository;
 
     public void handleCommand(long chatId, String message) {
-        BotCommand command = BotCommand.fromString(message);
+        BotCommands command = BotCommands.fromString(message);
         if (command == null) {
             messageSender.sendMessage(chatId, "Неизвестная команда. Введите /help для списка команд.");
             return;
@@ -47,7 +47,7 @@ public class CommandHandler {
     }
 
     private String joinStrings(List<String> strings) {
-        if (strings == null || strings.isEmpty()) {
+        if (CollectionUtils.isEmpty(strings)) {
             return "";
         }
 
@@ -73,7 +73,7 @@ public class CommandHandler {
 
     private void handleHelp(long chatId) {
         StringBuilder helpText = new StringBuilder("Доступные команды:\n");
-        for (BotCommand cmd : BotCommand.values()) {
+        for (BotCommands cmd : BotCommands.values()) {
             helpText.append(cmd.command())
                 .append(" - ")
                 .append(cmd.description())
@@ -96,6 +96,29 @@ public class CommandHandler {
         messageSender.sendMessage(chatId, "Введите ссылку для удаления");
     }
 
+    private String buildListLinks(List<LinkResponse> links) {
+        StringBuilder response = new StringBuilder("Ваши ссылки:\n");
+        for (LinkResponse link : links) {
+            response.append("ID: ").append(link.id())
+                .append(", URL: ").append(link.url()).append("\n");
+            response.append("Теги: ");
+            if (link.tags() != null && !link.tags().isEmpty()) {
+                response.append(joinStrings(link.tags()));
+            } else {
+                response.append("нет");
+            }
+            response.append("\n");
+
+            response.append("Фильтры: ");
+            if (link.filters() != null && !link.filters().isEmpty()) {
+                response.append(joinStrings(link.filters()));
+            } else {
+                response.append("нет");
+            }
+            response.append("\n\n");
+        }
+        return response.toString();
+    }
     private void handleList(long chatId) {
         try {
             LinksResponse linksResponse = scrapperClient.getLinks(chatId);
@@ -103,27 +126,8 @@ public class CommandHandler {
             if (links.isEmpty()) {
                 messageSender.sendMessage(chatId, "Список пуст");
             } else {
-                StringBuilder response = new StringBuilder("Ваши ссылки:\n");
-                for (LinkResponse link : links) {
-                    response.append("ID: ").append(link.id())
-                        .append(", URL: ").append(link.url()).append("\n");
-                    response.append("Теги: ");
-                    if (link.tags() != null && !link.tags().isEmpty()) {
-                        response.append(joinStrings(link.tags()));
-                    } else {
-                        response.append("нет");
-                    }
-                    response.append("\n");
-
-                    response.append("Фильтры: ");
-                    if (link.filters() != null && !link.filters().isEmpty()) {
-                        response.append(joinStrings(link.filters()));
-                    } else {
-                        response.append("нет");
-                    }
-                    response.append("\n\n");
-                }
-                messageSender.sendMessage(chatId, response.toString());
+                String response = buildListLinks(links);
+                messageSender.sendMessage(chatId, response);
             }
         } catch (InvalidLinkException | NoResponceException e) {
             log.error("Ошибка при получении списка ссылок для чата {}: {}", chatId, e.getMessage());
