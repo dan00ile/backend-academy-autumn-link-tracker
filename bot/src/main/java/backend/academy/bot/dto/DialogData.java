@@ -20,39 +20,4 @@ public class DialogData {
     public DialogData() {
         this.state = DialogState.NONE;
     }
-
-    public DialogData state(DialogState state) {
-        this.state = state;
-        return this;
-    }
-
-    public DialogData link(String link) {
-        this.link = link;
-        return this;
-    }
-
-    public DialogData tags(List<String> tags) {
-        this.tags = tags;
-        return this;
-    }
-
-    public DialogData filters(List<String> filters) {
-        this.filters = filters;
-        return this;
-    }
-
-    public DialogData tagName(String tagName) {
-        this.tagName = tagName;
-        return this;
-    }
-
-    public DialogData tagId(Long tagId) {
-        this.tagId = tagId;
-        return this;
-    }
-
-    public DialogData linkId(Long linkId) {
-        this.linkId = linkId;
-        return this;
-    }
 }

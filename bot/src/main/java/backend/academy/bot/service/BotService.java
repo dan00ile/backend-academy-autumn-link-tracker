@@ -3,6 +3,7 @@ package backend.academy.bot.service;
 import backend.academy.bot.dto.DialogData;
 import backend.academy.bot.handler.BotUpdateListener;
 import backend.academy.bot.repository.DialogRepository;
+import backend.academy.bot.utils.BotCommands;
 import backend.academy.bot.utils.DialogState;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.model.BotCommand;
@@ -32,16 +33,16 @@ public class BotService {
 
     private void setMyCommands() {
         BotCommand[] commands = {
-            new BotCommand("/start", "Начать работу в боте"),
-            new BotCommand("/help", "Показать список команд"),
-            new BotCommand("/track", "Добавить ссылку для отслеживания"),
-            new BotCommand("/untrack", "Удалить ссылку из отслеживания"),
-            new BotCommand("/list", "Показать список отслеживаемых ссылок"),
-            new BotCommand("/createtag", "Создать новый тег"),
-            new BotCommand("/listtags", "Показать список тегов"),
-            new BotCommand("/addtag", "Добавить тег к ссылке"),
-            new BotCommand("/removetag", "Удалить тег у ссылки"),
-            new BotCommand("/tagsforlink", "Показать теги для ссылки")
+            new BotCommand("/start", BotCommands.START.description()),
+            new BotCommand("/help", BotCommands.HELP.description()),
+            new BotCommand("/track", BotCommands.TRACK.description()),
+            new BotCommand("/untrack", BotCommands.UNTRACK.description()),
+            new BotCommand("/list", BotCommands.LIST.description()),
+            new BotCommand("/createtag", BotCommands.CREATE_TAG.description()),
+            new BotCommand("/listtags", BotCommands.LIST_TAGS.description()),
+            new BotCommand("/addtag", BotCommands.ADD_TAG.description()),
+            new BotCommand("/removetag", BotCommands.REMOVE_TAG.description()),
+            new BotCommand("/tagsforlink", BotCommands.TAGS_FOR_LINK.description())
         };
 
         SetMyCommands setMyCommands = new SetMyCommands(commands);
@@ -54,13 +55,7 @@ public class BotService {
         long chatId = update.message().chat().id();
         String message = update.message().text().trim();
 
-        DialogData dialog;
-        try {
-            dialog = dialogRepository.findByChatId(chatId).orElse(new DialogData());
-        } catch (Exception e) {
-            log.error("Ошибка при получении диалога: {}", e.getMessage());
-            dialog = new DialogData();
-        }
+        DialogData dialog = dialogRepository.findByChatId(chatId).orElse(new DialogData());
 
         if (dialog.state() != null && dialog.state() != DialogState.NONE) {
             dialogHandler.handleDialog(chatId, message, dialog);

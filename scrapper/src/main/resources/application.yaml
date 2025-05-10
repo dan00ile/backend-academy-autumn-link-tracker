@@ -16,6 +16,9 @@ app:
 spring:
   application:
     name: Scrapper
+  docker:
+    compose:
+      enabled: false
   liquibase:
     enabled: false
   datasource:
