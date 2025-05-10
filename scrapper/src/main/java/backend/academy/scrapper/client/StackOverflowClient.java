@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
@@ -83,116 +84,108 @@ public class StackOverflowClient implements ExternalApiClient {
         log.info("Выполняем запрос к StackOverflow API по пути: {}", url);
 
         try {
-            StackOverflowQuestionResponse questionResponse = webClient.get()
-                .uri("/questions/{id}?site=stackoverflow", questionId)
-                .retrieve()
-                .bodyToMono(StackOverflowQuestionResponse.class)
-                .block();
-
-            if (questionResponse == null || questionResponse.items() == null || questionResponse.items().isEmpty()) {
+            StackOverflowQuestion question = fetchQuestion(questionId);
+            if (question == null) {
                 log.warn("Не удалось получить информацию о вопросе с id: {}", questionId);
                 return changes;
             }
 
-            StackOverflowQuestion question = questionResponse.items().getFirst();
             String questionTitle = question.title();
+            List<StackOverflowAnswer> newAnswers = fetchNewAnswers(questionId, sinceEpoch);
+            List<StackOverflowComment> questionComments = fetchQuestionComments(questionId, sinceEpoch);
+            List<StackOverflowComment> answerComments = fetchAnswerComments(questionId, sinceEpoch);
 
-            StackOverflowAnswerResponse answersResponse = webClient.get()
-                .uri("/questions/{id}/answers?site=stackoverflow&fromdate={since}", questionId, sinceEpoch)
-                .retrieve()
-                .bodyToMono(StackOverflowAnswerResponse.class)
-                .block();
-
-            List<StackOverflowAnswer> newAnswers = (answersResponse != null) ? answersResponse.items() : List.of();
-
-            StackOverflowCommentResponse questionCommentsResponse = webClient.get()
-                .uri("/questions/{id}/comments?site=stackoverflow&fromdate={since}", questionId, sinceEpoch)
-                .retrieve()
-                .bodyToMono(StackOverflowCommentResponse.class)
-                .block();
-
-            List<StackOverflowComment> newQuestionComments =
-                (questionCommentsResponse != null) ? questionCommentsResponse.items() : List.of();
-
-            StackOverflowAnswerResponse allAnswersResponse = webClient.get()
-                .uri("/questions/{id}/answers?site=stackoverflow", questionId)
-                .retrieve()
-                .bodyToMono(StackOverflowAnswerResponse.class)
-                .block();
-
-            List<String> answerIds = new ArrayList<>();
-            if (allAnswersResponse != null && allAnswersResponse.items() != null) {
-                answerIds = allAnswersResponse.items().stream()
-                    .map(answer -> String.valueOf(answer.answerId()))
-                    .toList();
-            }
-
-            List<StackOverflowComment> newAnswerComments = new ArrayList<>();
-            if (!answerIds.isEmpty()) {
-                String ids = String.join(";", answerIds);
-                StackOverflowCommentResponse answerCommentsResponse = webClient.get()
-                    .uri("/answers/{ids}/comments?site=stackoverflow&fromdate={since}", ids, sinceEpoch)
-                    .retrieve()
-                    .bodyToMono(StackOverflowCommentResponse.class)
-                    .block();
-
-                if (answerCommentsResponse != null) {
-                    newAnswerComments = answerCommentsResponse.items();
-                }
-            }
-
-            if (newAnswers != null) {
-                for (StackOverflowAnswer answer : newAnswers) {
-                    String body = answer.body();
-                    String preview = Optional.ofNullable(body)
-                        .map(b -> b.length() > 200 ? b.substring(0, 200) : b)
-                        .orElse("");
-                    String username = Optional.ofNullable(answer.owner())
-                        .map(StackOverflowUser::displayName)
-                        .orElse("Unknown");
-                    LocalDateTime creationTime = LocalDateTime.ofInstant(
-                        Instant.ofEpochSecond(answer.creationDate()), ZoneOffset.UTC);
-                    changes.add(new StackOverflowChange(
-                        "answer", questionTitle, username, creationTime, preview));
-                }
-            }
-
-            if (newQuestionComments != null) {
-                for (StackOverflowComment comment : newQuestionComments) {
-                    String body = comment.body();
-                    if (body == null || comment.owner() == null || comment.owner().displayName() == null) {
-                        System.out.println("Пропущен комментарий с отсутствующими данными: " + comment.creationDate());
-                        continue;
-                    }
-                    String preview = body.length() > 200 ? body.substring(0, 200) : body;
-                    String username = comment.owner().displayName();
-                    LocalDateTime creationTime = LocalDateTime.ofInstant(
-                        Instant.ofEpochSecond(comment.creationDate()), ZoneOffset.UTC);
-                    changes.add(new StackOverflowChange(
-                        "comment", questionTitle, username, creationTime, preview));
-                }
-            }
-
-            if (newAnswerComments != null) {
-                for (StackOverflowComment comment : newAnswerComments) {
-                    String body = comment.body();
-                    String preview = Optional.ofNullable(body)
-                        .map(b -> b.length() > 200 ? b.substring(0, 200) : b)
-                        .orElse("");
-                    String username = Optional.ofNullable(comment.owner())
-                        .map(StackOverflowUser::displayName)
-                        .orElse("Unknown");
-                    LocalDateTime creationTime = LocalDateTime.ofInstant(
-                        Instant.ofEpochSecond(comment.creationDate()), ZoneOffset.UTC);
-                    changes.add(new StackOverflowChange(
-                        "comment", questionTitle, username, creationTime, preview));
-                }
-            }
-
+            changes.addAll(mapAnswersToChanges(newAnswers, questionTitle));
+            changes.addAll(mapCommentsToChanges(questionComments, questionTitle));
+            changes.addAll(mapCommentsToChanges(answerComments, questionTitle));
         } catch (Exception e) {
             log.error("Ошибка при получении обновлений для ссылки: {}", url, e);
         }
 
         return changes;
+    }
+
+    private List<StackOverflowChange> mapAnswersToChanges(List<StackOverflowAnswer> answers, String questionTitle) {
+        return answers.stream()
+            .map(answer -> {
+                String preview = getPreview(answer.body());
+                String username = Optional.ofNullable(answer.owner())
+                    .map(StackOverflowUser::displayName)
+                    .orElse("Unknown");
+                LocalDateTime time = LocalDateTime.ofInstant(
+                    Instant.ofEpochSecond(answer.creationDate()), ZoneOffset.UTC);
+                return new StackOverflowChange("answer", questionTitle, username, time, preview);
+            })
+            .toList();
+    }
+
+    private List<StackOverflowChange> mapCommentsToChanges(List<StackOverflowComment> comments, String questionTitle) {
+        return comments.stream()
+            .filter(c -> c.body() != null && c.owner() != null && c.owner().displayName() != null)
+            .map(comment -> {
+                String preview = getPreview(comment.body());
+                String username = comment.owner().displayName();
+                LocalDateTime time = LocalDateTime.ofInstant(
+                    Instant.ofEpochSecond(comment.creationDate()), ZoneOffset.UTC);
+                return new StackOverflowChange("comment", questionTitle, username, time, preview);
+            })
+            .toList();
+    }
+
+    private String getPreview(String body) {
+        return Optional.ofNullable(body)
+            .map(b -> b.length() > 200 ? b.substring(0, 200) : b)
+            .orElse("");
+    }
+
+    private StackOverflowQuestion fetchQuestion(String questionId) {
+        StackOverflowQuestionResponse response = webClient.get()
+            .uri("/questions/{id}?site=stackoverflow", questionId)
+            .retrieve()
+            .bodyToMono(StackOverflowQuestionResponse.class)
+            .block();
+        return (response != null && !response.items().isEmpty()) ? response.items().getFirst() : null;
+    }
+
+    private List<StackOverflowAnswer> fetchNewAnswers(String questionId, long sinceEpoch) {
+        StackOverflowAnswerResponse response = webClient.get()
+            .uri("/questions/{id}/answers?site=stackoverflow&fromdate={since}", questionId, sinceEpoch)
+            .retrieve()
+            .bodyToMono(StackOverflowAnswerResponse.class)
+            .block();
+        return (response != null) ? response.items() : List.of();
+    }
+
+    private List<StackOverflowComment> fetchQuestionComments(String questionId, long sinceEpoch) {
+        StackOverflowCommentResponse response = webClient.get()
+            .uri("/questions/{id}/comments?site=stackoverflow&fromdate={since}", questionId, sinceEpoch)
+            .retrieve()
+            .bodyToMono(StackOverflowCommentResponse.class)
+            .block();
+        return (response != null) ? response.items() : List.of();
+    }
+
+    private List<StackOverflowComment> fetchAnswerComments(String questionId, long sinceEpoch) {
+        StackOverflowAnswerResponse allAnswers = webClient.get()
+            .uri("/questions/{id}/answers?site=stackoverflow", questionId)
+            .retrieve()
+            .bodyToMono(StackOverflowAnswerResponse.class)
+            .block();
+
+        if (allAnswers == null || allAnswers.items() == null || allAnswers.items().isEmpty()) {
+            return List.of();
+        }
+
+        String ids = allAnswers.items().stream()
+            .map(answer -> String.valueOf(answer.answerId()))
+            .collect(Collectors.joining(";"));
+
+        StackOverflowCommentResponse response = webClient.get()
+            .uri("/answers/{ids}/comments?site=stackoverflow&fromdate={since}", ids, sinceEpoch)
+            .retrieve()
+            .bodyToMono(StackOverflowCommentResponse.class)
+            .block();
+
+        return (response != null) ? response.items() : List.of();
     }
 }
