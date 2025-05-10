@@ -35,6 +35,8 @@
         <commons-compress.version>1.27.1</commons-compress.version>
         <commons-io.version>2.18.0</commons-io.version>
 
+        <docker-java-api.version>3.4.0</docker-java-api.version>
+
         <springdoc.version>2.8.4</springdoc.version>
         <bucket4j-spring-boot-starter.version>0.12.8</bucket4j-spring-boot-starter.version>
 

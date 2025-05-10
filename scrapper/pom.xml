@@ -134,7 +134,7 @@
         <dependency>
             <groupId>com.github.docker-java</groupId>
             <artifactId>docker-java-api</artifactId>
-            <version>3.4.0</version>
+            <version>${docker-java-api.version}</version>
             <scope>compile</scope>
         </dependency>
         <!--        <dependency>-->
