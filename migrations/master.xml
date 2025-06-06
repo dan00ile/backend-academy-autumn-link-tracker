@@ -9,4 +9,5 @@
 
     <include relativeToChangelogFile="true" file="00-initial-schema.sql"/>
     <include relativeToChangelogFile="true" file="01-chat-tags.sql"/>
+    <include relativeToChangelogFile="true" file="02-optimize-indexes.sql"/>
 </databaseChangeLog>
