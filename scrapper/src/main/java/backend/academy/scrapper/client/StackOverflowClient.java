@@ -93,7 +93,9 @@ public class StackOverflowClient implements ExternalApiClient {
             String questionTitle = question.title();
             List<StackOverflowAnswer> newAnswers = fetchNewAnswers(questionId, sinceEpoch);
             List<StackOverflowComment> questionComments = fetchQuestionComments(questionId, sinceEpoch);
-            List<StackOverflowComment> answerComments = fetchAnswerComments(questionId, sinceEpoch);
+            List<String> answerIds = fetchAllAnswerIds(questionId);
+            List<StackOverflowComment> answerComments = fetchAnswerComments(answerIds, sinceEpoch);
+
 
             changes.addAll(mapAnswersToChanges(newAnswers, questionTitle));
             changes.addAll(mapCommentsToChanges(questionComments, questionTitle));
@@ -165,27 +167,31 @@ public class StackOverflowClient implements ExternalApiClient {
         return (response != null) ? response.items() : List.of();
     }
 
-    private List<StackOverflowComment> fetchAnswerComments(String questionId, long sinceEpoch) {
-        StackOverflowAnswerResponse allAnswers = webClient.get()
+    private List<String> fetchAllAnswerIds(String questionId) {
+        StackOverflowAnswerResponse response = webClient.get()
             .uri("/questions/{id}/answers?site=stackoverflow", questionId)
             .retrieve()
             .bodyToMono(StackOverflowAnswerResponse.class)
             .block();
 
-        if (allAnswers == null || allAnswers.items() == null || allAnswers.items().isEmpty()) {
+        if (response == null || response.items() == null) {
             return List.of();
         }
-
-        String ids = allAnswers.items().stream()
+        return response.items().stream()
             .map(answer -> String.valueOf(answer.answerId()))
-            .collect(Collectors.joining(";"));
+            .toList();
+    }
 
+    private List<StackOverflowComment> fetchAnswerComments(List<String> answerIds, long sinceEpoch) {
+        if (answerIds.isEmpty()) return List.of();
+
+        String ids = String.join(";", answerIds);
         StackOverflowCommentResponse response = webClient.get()
             .uri("/answers/{ids}/comments?site=stackoverflow&fromdate={since}", ids, sinceEpoch)
             .retrieve()
             .bodyToMono(StackOverflowCommentResponse.class)
             .block();
 
-        return (response != null) ? response.items() : List.of();
+        return (response != null && response.items() != null) ? response.items() : List.of();
     }
 }
