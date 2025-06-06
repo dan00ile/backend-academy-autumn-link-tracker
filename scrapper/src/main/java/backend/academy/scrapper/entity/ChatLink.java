@@ -31,12 +31,10 @@ public class ChatLink {
     private ChatLinkId id;
 
     @ManyToOne
-    @MapsId("chatId")
     @JoinColumn(name = "chat_id", insertable = false, updatable = false)
     private Chat chat;
 
     @ManyToOne
-    @MapsId("linkId")
     @JoinColumn(name = "link_id", insertable = false, updatable = false)
     private Link link;
 

@@ -1,5 +1,6 @@
 package backend.academy.scrapper.client;
 
+import backend.academy.scrapper.config.SystemConstants;
 import backend.academy.scrapper.dto.GitHubChange;
 import backend.academy.scrapper.dto.GitHubIssue;
 import backend.academy.scrapper.dto.GitHubUrlRequest;
@@ -68,6 +69,7 @@ public class GitHubClient implements ExternalApiClient {
             .bodyToFlux(GitHubIssue.class)
             .collectList()
             .map(issues -> {
+                // Валидируем каждый полученный issue
                 issues.forEach(validationService::validateAndThrow);
 
                 log.info("У url {} найдено {} issues", url, issues.size());
@@ -82,8 +84,15 @@ public class GitHubClient implements ExternalApiClient {
     public String extractRepoPath(String url) {
         try {
             URI uri = new URI(url);
+            String host = uri.getHost();
+            if (!host.equals(SystemConstants.GITHUB_HOST)) {
+                throw new InvalidLinkException(INVALID_LINK_MESSAGE);
+            }
             String path = uri.getPath();
             String[] parts = path.split("/");
+            if (parts.length < 3) {
+                throw new InvalidLinkException(INVALID_LINK_MESSAGE);
+            }
             return "/repos/" + parts[1] + "/" + parts[2];
         } catch (URISyntaxException | ArrayIndexOutOfBoundsException e) {
             log.atError()

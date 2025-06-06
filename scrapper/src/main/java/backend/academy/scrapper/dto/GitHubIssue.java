@@ -1,6 +1,5 @@
 package backend.academy.scrapper.dto;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -11,14 +10,12 @@ public record GitHubIssue(
     @NotBlank(message = "Заголовок issue не может быть пустым")
     String title,
     
-    String body, // body может быть null или пустым
+    String body,
     
-    @JsonProperty("created_at")
     @NotNull(message = "Дата создания обязательна")
     @PastOrPresent(message = "Дата создания не может быть в будущем")
     LocalDateTime createdAt,
     
-    @JsonProperty("updated_at")
     @NotNull(message = "Дата обновления обязательна")
     @PastOrPresent(message = "Дата обновления не может быть в будущем")
     LocalDateTime updatedAt,
@@ -27,6 +24,5 @@ public record GitHubIssue(
     @NotNull(message = "Пользователь обязателен")
     GitHubUser user,
     
-    @JsonProperty("pull_request")
     Object pullRequest
 ) {}
