@@ -25,8 +25,7 @@ public class ChatLinkServiceConfig {
         ChatTagRepository chatTagRepository,
         LinkService linkService,
         TagService tagService,
-        FilterService filterService,
-        ChatService chatService
+        FilterService filterService
     ) {
         return new OrmChatLinkService(
             chatLinkRepository,
@@ -34,8 +33,7 @@ public class ChatLinkServiceConfig {
             chatTagRepository,
             linkService,
             tagService,
-            filterService,
-            chatService
+            filterService
         );
     }
 
@@ -56,4 +54,4 @@ public class ChatLinkServiceConfig {
             chatService
         );
     }
-} 
+}
