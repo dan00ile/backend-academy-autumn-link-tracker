@@ -3,6 +3,7 @@ package backend.academy.scrapper.service;
 import backend.academy.scrapper.dto.CreateTagRequest;
 import backend.academy.scrapper.dto.TagResponse;
 import backend.academy.scrapper.dto.ListTagsResponse;
+import backend.academy.scrapper.entity.Tag;
 import java.util.List;
 
 public interface TagService {
@@ -31,4 +32,6 @@ public interface TagService {
     void removeTagFromLink(Long chatId, Long linkId, Long tagId);
     
     List<TagResponse> getAvailableTagsForLink(Long chatId, Long linkId);
+    
+    Tag findOrCreateByName(String name);
 } 

@@ -1,70 +1,76 @@
 package backend.academy.scrapper.service.impl;
 
-import backend.academy.scrapper.dto.LinkDTO;
-import backend.academy.scrapper.dto.LinkResponse;
-import backend.academy.scrapper.dto.ListLinksResponse;
 import backend.academy.scrapper.entity.Link;
-import backend.academy.scrapper.exception.LinkAlreadyExistsException;
+import backend.academy.scrapper.exception.LinkNotFoundException;
 import backend.academy.scrapper.repository.LinkRepository;
 import java.time.LocalDateTime;
 import java.util.List;
 import backend.academy.scrapper.service.LinkService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-
-/*
-У нас в домашке есть строчка:
-Реализуйте 2 способа работы с БД: "голый" SQL и ORM.
-Например, у вас есть LinkService, тогда у него будет 2 имплементации:
-OrmLinkService и SqlLinkService.
-Я же правильно понимаю, что всё-таки это должно быть в репозиториях, а сервис один?
-Наверное всё-таки неправильно и поэтому будет у меня и две имплементации сервиса, и репозитории.
- */
+import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 @RequiredArgsConstructor
 public class MySQLLinkService implements LinkService {
     private final LinkRepository sqlLinkRepository;
+    private final JdbcTemplate jdbcTemplate;
 
-    public void addChat(long chatId) {
-        sqlLinkRepository.addChat(chatId);
-    }
+    @Override
+    public Link findOrCreateByUrl(String url, LocalDateTime lastUpdated) {
+        try {
+            Link existingLink = jdbcTemplate.queryForObject(
+                "SELECT id, url, last_updated FROM links WHERE url = ?",
+                (rs, rowNum) -> {
+                    Link link = new Link();
+                    link.id(rs.getLong("id"));
+                    link.url(rs.getString("url"));
+                    link.lastUpdated(rs.getTimestamp("last_updated").toLocalDateTime());
+                    return link;
+                },
+                url
+            );
+            return existingLink;
+        } catch (EmptyResultDataAccessException e) {
+            Long linkId = jdbcTemplate.queryForObject(
+                "INSERT INTO links (url, last_updated) VALUES (?, ?) RETURNING id",
+                Long.class,
+                url,
+                lastUpdated
+            );
 
-    public void removeChat(long chatId) {
-        sqlLinkRepository.removeChat(chatId);
-    }
-
-    public ListLinksResponse getListLinksResponse(long chatId) {
-        List<LinkResponse> links = sqlLinkRepository.getChatLinks(chatId);
-
-        return new ListLinksResponse(links, links.size());
-    }
-
-    public LinkResponse addLink(long chatId, LinkDTO link) {
-        Long addLink = sqlLinkRepository.addLink(chatId, link);
-        if (addLink == -1) {
-            throw new LinkAlreadyExistsException("Ссылка уже существует: " + link.url());
+            Link newLink = new Link();
+            newLink.id(linkId);
+            newLink.url(url);
+            newLink.lastUpdated(lastUpdated);
+            return newLink;
         }
-
-        return new LinkResponse(addLink, link.url(), link.tags(), link.filters());
     }
 
-    public LinkResponse removeLink(long chatId, String url) {
-        LinkResponse link = sqlLinkRepository.removeLink(chatId, url);
-        if (link == null) {
-            throw new LinkAlreadyExistsException("Ссылка не найдена: " + url);
+    @Override
+    public Link findByUrl(String url) {
+        try {
+            return jdbcTemplate.queryForObject(
+                "SELECT id, url, last_updated FROM links WHERE url = ?",
+                (rs, rowNum) -> {
+                    Link link = new Link();
+                    link.id(rs.getLong("id"));
+                    link.url(rs.getString("url"));
+                    link.lastUpdated(rs.getTimestamp("last_updated").toLocalDateTime());
+                    return link;
+                },
+                url
+            );
+        } catch (EmptyResultDataAccessException e) {
+            throw new LinkNotFoundException("Ссылка не найдена: " + url);
         }
-
-        return link;
     }
 
-    public List<Long> getChatIdsByLink(String url) {
-        return sqlLinkRepository.getChatIdsByLink(url);
-    }
-
+    @Override
     public void updateLastUpdatedForLink(String url, LocalDateTime newLastUpdated) {
         sqlLinkRepository.updateLastUpdatedForLink(url, newLastUpdated);
     }
 
+    @Override
     public List<Link> getAllLinks(int offset, int batchSize) {
         return sqlLinkRepository.getAllLinks(offset, batchSize);
     }

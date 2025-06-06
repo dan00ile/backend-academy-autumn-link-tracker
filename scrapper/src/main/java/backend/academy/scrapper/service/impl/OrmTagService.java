@@ -234,4 +234,14 @@ public class OrmTagService implements TagService {
     private TagResponse mapTagToResponse(Tag tag) {
         return new TagResponse(tag.id(), tag.name());
     }
+
+    @Override
+    public Tag findOrCreateByName(String name) {
+        return tagRepository.findByName(name)
+            .orElseGet(() -> {
+                Tag newTag = new Tag();
+                newTag.name(name);
+                return tagRepository.save(newTag);
+            });
+    }
 }

@@ -152,4 +152,15 @@ public class SqlTagService implements TagService {
             .map(tag -> new TagResponse(tag.id(), tag.name()))
             .toList();
     }
+
+    @Override
+    public backend.academy.scrapper.entity.Tag findOrCreateByName(String name) {
+        TagDTO tagDto = tagRepository.getTagByName(name)
+            .orElseGet(() -> tagRepository.createTag(name));
+        
+        backend.academy.scrapper.entity.Tag tag = new backend.academy.scrapper.entity.Tag();
+        tag.id(tagDto.id());
+        tag.name(tagDto.name());
+        return tag;
+    }
 }
