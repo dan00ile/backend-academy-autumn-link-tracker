@@ -5,8 +5,8 @@ import backend.academy.scrapper.dto.LinkDTO;
 import backend.academy.scrapper.dto.LinkResponse;
 import backend.academy.scrapper.dto.ListLinksResponse;
 import backend.academy.scrapper.dto.RemoveLinkRequest;
-import backend.academy.scrapper.service.LinkService;
-import backend.academy.scrapper.service.impl.MyOrmLinkService;
+import backend.academy.scrapper.service.ChatLinkService;
+import backend.academy.scrapper.service.ChatService;
 import backend.academy.scrapper.sheduler.LinkChecker;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +21,8 @@ import java.time.LocalDateTime;
 @RequestMapping("/scrapper/api/v1")
 @RequiredArgsConstructor
 public class ScrapperController {
-    private final LinkService linkService;
+    private final ChatService chatService;
+    private final ChatLinkService chatLinkService;
     private final LinkChecker linkChecker;
 
     @PostMapping("/tg-chat/{id}")
@@ -31,7 +32,7 @@ public class ScrapperController {
                 .addKeyValue("chatID", id)
                 .log();
 
-        linkService.addChat(id);
+        chatService.addChat(id);
         return ResponseEntity.ok().build();
     }
 
@@ -39,7 +40,7 @@ public class ScrapperController {
     public ResponseEntity<?> deleteChat(@PathVariable long id) {
         log.atDebug().setMessage("Удалён чат.").addKeyValue("chatID", id).log();
 
-        linkService.removeChat(id);
+        chatService.removeChat(id);
         return ResponseEntity.ok().build();
     }
 
@@ -50,7 +51,7 @@ public class ScrapperController {
                 .addKeyValue("chatID", chatId)
                 .log();
 
-        ListLinksResponse response = linkService.getListLinksResponse(chatId);
+        ListLinksResponse response = chatLinkService.getListLinksResponse(chatId);
         return ResponseEntity.ok(response);
     }
 
@@ -70,7 +71,7 @@ public class ScrapperController {
         LocalDateTime initialLastUpdated = linkChecker.checkAndGetLastUpdated(url);
         LinkDTO link = new LinkDTO(url, request.tags(), request.filters(), initialLastUpdated);
 
-        LinkResponse response = linkService.addLink(chatId, link);
+        LinkResponse response = chatLinkService.addLink(chatId, link);
         return ResponseEntity.ok(response);
     }
 
@@ -86,7 +87,7 @@ public class ScrapperController {
                 .addKeyValue("url", request.link())
                 .log();
 
-        LinkResponse response = linkService.removeLink(chatId, request.link());
+        LinkResponse response = chatLinkService.removeLink(chatId, request.link());
         return ResponseEntity.ok(response);
     }
 }
