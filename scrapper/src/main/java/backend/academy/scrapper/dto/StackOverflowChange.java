@@ -10,4 +10,5 @@ public record StackOverflowChange(
     @JsonProperty("creation_time")
     LocalDateTime creationTime,
     String preview
+
 ) {}

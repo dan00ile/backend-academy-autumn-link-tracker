@@ -3,6 +3,7 @@ package backend.academy.scrapper.repository.impl;
 import backend.academy.scrapper.dto.LinkDTO;
 import backend.academy.scrapper.dto.LinkResponse;
 import backend.academy.scrapper.entity.Link;
+import backend.academy.scrapper.entity.Filter;
 import backend.academy.scrapper.repository.LinkRepository;
 import backend.academy.scrapper.repository.impl.mappers.SqlMapper;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,15 @@ public class SqlLinkRepository implements LinkRepository {
         jdbcTemplate.update("DELETE FROM chats WHERE id = ?", chatId);
     }
 
+    @Override
+    public boolean chatExists(long chatId) {
+        Integer count = jdbcTemplate.queryForObject(
+            "SELECT COUNT(*) FROM chats WHERE id = ?",
+            Integer.class,
+            chatId
+        );
+        return count != null && count > 0;
+    }
 
     @Override
     public List<LinkResponse> getChatLinks(long chatId) {
@@ -85,14 +95,14 @@ public class SqlLinkRepository implements LinkRepository {
                 Long.class,
                 tag
             );
-            
+
             jdbcTemplate.update(
                 "INSERT INTO chat_link_tags (chat_id, link_id, tag_id) VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
                 chatId,
                 linkId,
                 tagId
             );
-            
+
             jdbcTemplate.update(
                 "INSERT INTO chat_tags (chat_id, tag_id) VALUES (?, ?) ON CONFLICT DO NOTHING",
                 chatId,
@@ -186,5 +196,39 @@ public class SqlLinkRepository implements LinkRepository {
     public List<Link> getAllLinks(int offset, int batchSize) {
         String sql = "SELECT * FROM links ORDER BY id LIMIT ? OFFSET ?";
         return jdbcTemplate.query(sql, mapper::mapLink, batchSize, offset);
+    }
+
+    @Override
+    public Filter findOrCreateFilterByName(String name) {
+        try {
+            return jdbcTemplate.queryForObject(
+                "SELECT id, name FROM filters WHERE name = ?",
+                (rs, rowNum) -> {
+                    Filter filter = new Filter();
+                    filter.id(rs.getLong("id"));
+                    filter.name(rs.getString("name"));
+                    return filter;
+                },
+                name
+            );
+        } catch (EmptyResultDataAccessException e) {
+            Long filterId = jdbcTemplate.queryForObject(
+                "INSERT INTO filters (name) VALUES (?) RETURNING id",
+                Long.class,
+                name
+            );
+
+            Filter newFilter = new Filter();
+            newFilter.id(filterId);
+            newFilter.name(name);
+            return newFilter;
+        }
+    }
+
+    @Override
+    public List<Filter> findOrCreateFiltersByNames(List<String> names) {
+        return names.stream()
+            .map(this::findOrCreateFilterByName)
+            .toList();
     }
 }
