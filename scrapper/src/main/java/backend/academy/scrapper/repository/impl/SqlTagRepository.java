@@ -162,13 +162,13 @@ public class SqlTagRepository {
     }
 
     public boolean tagNotExist(Long tagId) {
-        Integer count = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM tags WHERE id = ?",
-            Integer.class,
+        Boolean exists = jdbcTemplate.queryForObject(
+            "SELECT EXISTS (SELECT 1 FROM tags WHERE id = ?)",
+            Boolean.class,
             tagId
         );
 
-        return count == null || count <= 0;
+        return exists == null || !exists;
     }
 
     public boolean chatLinkNotExist(Long chatId, Long linkId) {
