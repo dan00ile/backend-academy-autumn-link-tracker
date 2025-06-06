@@ -40,18 +40,10 @@ public class ChatLinkServiceConfig {
     @Bean
     @ConditionalOnProperty(name = "app.access-type", havingValue = "SQL")
     public ChatLinkService sqlChatLinkService(
-        LinkRepository sqlLinkRepository,
-        LinkService linkService,
-        TagService tagService,
-        FilterService filterService,
-        ChatService chatService
+        LinkRepository sqlLinkRepository
     ) {
         return new SqlChatLinkService(
-            sqlLinkRepository,
-            linkService,
-            tagService,
-            filterService,
-            chatService
+            sqlLinkRepository
         );
     }
 }

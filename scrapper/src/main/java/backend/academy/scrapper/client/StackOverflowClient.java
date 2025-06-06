@@ -1,30 +1,27 @@
 package backend.academy.scrapper.client;
 
-import backend.academy.scrapper.dto.StackOverflowAnswer;
-import backend.academy.scrapper.dto.StackOverflowChange;
-import backend.academy.scrapper.dto.StackOverflowComment;
-import backend.academy.scrapper.dto.StackOverflowCommentResponse;
-import backend.academy.scrapper.dto.StackOverflowQuestion;
-import backend.academy.scrapper.dto.StackOverflowAnswerResponse;
-import backend.academy.scrapper.dto.StackOverflowQuestionResponse;
-import backend.academy.scrapper.dto.StackOverflowUser;
+import backend.academy.scrapper.dto.stackOverflow.StackOverflowAnswer;
+import backend.academy.scrapper.dto.stackOverflow.StackOverflowChange;
+import backend.academy.scrapper.dto.stackOverflow.StackOverflowComment;
+import backend.academy.scrapper.dto.stackOverflow.StackOverflowCommentResponse;
+import backend.academy.scrapper.dto.stackOverflow.StackOverflowQuestion;
+import backend.academy.scrapper.dto.stackOverflow.StackOverflowAnswerResponse;
+import backend.academy.scrapper.dto.stackOverflow.StackOverflowQuestionResponse;
+import backend.academy.scrapper.dto.stackOverflow.StackOverflowUser;
 import backend.academy.scrapper.exception.InvalidLinkException;
 import backend.academy.scrapper.exception.NoResponceException;
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
-import reactor.core.publisher.Mono;
 
 @Slf4j
 @Service

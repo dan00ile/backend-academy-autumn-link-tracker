@@ -31,6 +31,7 @@ public class OrmTagService implements TagService {
     private final ChatTagRepository chatTagRepository;
 
     @Override
+    @Transactional
     public TagResponse createTag(CreateTagRequest request) {
         tagRepository.findByName(request.name())
                 .ifPresent(tag -> {
@@ -236,6 +237,7 @@ public class OrmTagService implements TagService {
     }
 
     @Override
+    @Transactional
     public Tag findOrCreateByName(String name) {
         return tagRepository.findByName(name)
             .orElseGet(() -> {

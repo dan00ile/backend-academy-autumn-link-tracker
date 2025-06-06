@@ -61,7 +61,6 @@ public class SqlLinkRepository implements LinkRepository {
     }
 
     @Override
-    @Transactional
     public Long addLink(long chatId, LinkDTO link) {
         Long linkId;
         try {

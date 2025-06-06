@@ -9,6 +9,7 @@ import backend.academy.scrapper.service.LinkService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
 
 @RequiredArgsConstructor
 public class MySQLLinkService implements LinkService {
@@ -16,6 +17,7 @@ public class MySQLLinkService implements LinkService {
     private final JdbcTemplate jdbcTemplate;
 
     @Override
+    @Transactional
     public Link findOrCreateByUrl(String url, LocalDateTime lastUpdated) {
         try {
             Link existingLink = jdbcTemplate.queryForObject(
@@ -66,6 +68,7 @@ public class MySQLLinkService implements LinkService {
     }
 
     @Override
+    @Transactional
     public void updateLastUpdatedForLink(String url, LocalDateTime newLastUpdated) {
         sqlLinkRepository.updateLastUpdatedForLink(url, newLastUpdated);
     }

@@ -10,16 +10,13 @@ import backend.academy.scrapper.service.ChatService;
 import backend.academy.scrapper.service.FilterService;
 import backend.academy.scrapper.service.LinkService;
 import backend.academy.scrapper.service.TagService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import java.util.List;
 
 @RequiredArgsConstructor
 public class SqlChatLinkService implements ChatLinkService {
     private final LinkRepository sqlLinkRepository;
-    private final LinkService linkService;
-    private final TagService tagService;
-    private final FilterService filterService;
-    private final ChatService chatService;
 
     @Override
     public ListLinksResponse getListLinksResponse(long chatId) {
@@ -28,6 +25,7 @@ public class SqlChatLinkService implements ChatLinkService {
     }
 
     @Override
+    @Transactional
     public LinkResponse addLink(long chatId, LinkDTO link) {
         Long addLink = sqlLinkRepository.addLink(chatId, link);
         if (addLink == -1) {
@@ -38,6 +36,7 @@ public class SqlChatLinkService implements ChatLinkService {
     }
 
     @Override
+    @Transactional
     public LinkResponse removeLink(long chatId, String url) {
         LinkResponse link = sqlLinkRepository.removeLink(chatId, url);
         if (link == null) {
@@ -51,4 +50,4 @@ public class SqlChatLinkService implements ChatLinkService {
     public List<Long> getChatIdsByLink(String url) {
         return sqlLinkRepository.getChatIdsByLink(url);
     }
-} 
+}

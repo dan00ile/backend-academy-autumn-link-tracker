@@ -154,6 +154,7 @@ public class SqlTagService implements TagService {
     }
 
     @Override
+    @Transactional
     public backend.academy.scrapper.entity.Tag findOrCreateByName(String name) {
         TagDTO tagDto = tagRepository.getTagByName(name)
             .orElseGet(() -> tagRepository.createTag(name));

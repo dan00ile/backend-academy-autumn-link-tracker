@@ -1,9 +1,9 @@
 package backend.academy.scrapper.client;
 
 import backend.academy.scrapper.config.SystemConstants;
-import backend.academy.scrapper.dto.GitHubChange;
-import backend.academy.scrapper.dto.GitHubIssue;
-import backend.academy.scrapper.dto.GitHubUrlRequest;
+import backend.academy.scrapper.dto.github.GitHubChange;
+import backend.academy.scrapper.dto.github.GitHubIssue;
+import backend.academy.scrapper.dto.github.GitHubUrlRequest;
 import backend.academy.scrapper.exception.InvalidLinkException;
 import backend.academy.scrapper.exception.NoResponceException;
 import backend.academy.scrapper.service.ValidationService;
@@ -69,7 +69,6 @@ public class GitHubClient implements ExternalApiClient {
             .bodyToFlux(GitHubIssue.class)
             .collectList()
             .map(issues -> {
-                // Валидируем каждый полученный issue
                 issues.forEach(validationService::validateAndThrow);
 
                 log.info("У url {} найдено {} issues", url, issues.size());

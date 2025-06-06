@@ -1,4 +1,4 @@
-package backend.academy.scrapper.dto;
+package backend.academy.scrapper.dto.stackOverflow;
 
 public record StackOverflowAnswer(
     int answerId,

@@ -7,6 +7,7 @@ import backend.academy.scrapper.service.LinkService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -15,6 +16,7 @@ public class MyOrmLinkService implements LinkService {
     private final LinkRepository linkRepository;
 
     @Override
+    @Transactional
     public Link findOrCreateByUrl(String url, LocalDateTime lastUpdated) {
         return linkRepository.findByUrl(url)
             .orElseGet(() -> {
@@ -32,6 +34,7 @@ public class MyOrmLinkService implements LinkService {
     }
 
     @Override
+    @Transactional
     public void updateLastUpdatedForLink(String url, LocalDateTime newLastUpdated) {
         Link link = findByUrl(url);
         link.lastUpdated(newLastUpdated);
