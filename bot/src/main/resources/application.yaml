@@ -1,5 +1,20 @@
 app:
   telegram-token: ${TELEGRAM_TOKEN:MISSING_TOKEN}
+  message-transport: Kafka # HTTP
+  kafka:
+    bootstrap-servers: localhost:9092
+    topic:
+      link-updates: link-updates
+      dead-letter-queue: link-updates-dlq
+    consumer:
+      group-id: bot-group
+      client-id: bot-consumer
+
+  redis:
+    host: localhost
+    port: 6379
+    cache:
+      ttl: 300
 
 scrapper:
   base-url: "http://localhost:8081/scrapper/api/v1"
