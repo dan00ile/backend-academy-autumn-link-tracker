@@ -1,16 +1,15 @@
 package backend.academy.scrapper.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import backend.academy.scrapper.BaseSqlIntegrationTest;
 import backend.academy.scrapper.entity.Link;
 import backend.academy.scrapper.exception.LinkNotFoundException;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-
 import java.time.LocalDateTime;
 import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 class MySQLLinkServiceIntegrationTest extends BaseSqlIntegrationTest {
 
@@ -39,7 +38,7 @@ class MySQLLinkServiceIntegrationTest extends BaseSqlIntegrationTest {
     void findByUrl_IntegrationTest() {
         String url = "https://github.com/integration/findtest";
         LocalDateTime lastUpdated = LocalDateTime.now().withNano(0);
-        
+
         Link createdLink = linkService.findOrCreateByUrl(url, lastUpdated);
 
         Link foundLink = linkService.findByUrl(url);
@@ -53,8 +52,7 @@ class MySQLLinkServiceIntegrationTest extends BaseSqlIntegrationTest {
     void findByUrl_ShouldThrowException_WhenLinkNotFound_IntegrationTest() {
         String nonExistentUrl = "https://github.com/nonexistent/repo";
 
-        assertThatThrownBy(() -> linkService.findByUrl(nonExistentUrl))
-            .isInstanceOf(LinkNotFoundException.class);
+        assertThatThrownBy(() -> linkService.findByUrl(nonExistentUrl)).isInstanceOf(LinkNotFoundException.class);
     }
 
     @Test
@@ -83,7 +81,6 @@ class MySQLLinkServiceIntegrationTest extends BaseSqlIntegrationTest {
         List<Link> allLinks = linkService.getAllLinks(0, 10);
 
         assertThat(allLinks).hasSize(2);
-        assertThat(allLinks.stream().map(Link::url))
-            .containsExactlyInAnyOrder(url1, url2);
+        assertThat(allLinks.stream().map(Link::url)).containsExactlyInAnyOrder(url1, url2);
     }
-} 
+}

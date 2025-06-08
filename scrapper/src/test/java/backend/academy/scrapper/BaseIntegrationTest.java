@@ -11,13 +11,14 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @SpringBootTest
 @Testcontainers
 @Import(ScrapperTestConfiguration.class)
-@TestPropertySource(properties = {
-    "spring.jpa.hibernate.ddl-auto=create-drop",
-    "spring.liquibase.enabled=false",
-    "spring.profiles.active=test",
-    "spring.datasource.url=",
-    "spring.datasource.driver-class-name=org.testcontainers.jdbc.ContainerDatabaseDriver"
-})
+@TestPropertySource(
+        properties = {
+            "spring.jpa.hibernate.ddl-auto=create-drop",
+            "spring.liquibase.enabled=false",
+            "spring.profiles.active=test",
+            "spring.datasource.url=",
+            "spring.datasource.driver-class-name=org.testcontainers.jdbc.ContainerDatabaseDriver"
+        })
 public abstract class BaseIntegrationTest {
 
     @Autowired
@@ -34,4 +35,4 @@ public abstract class BaseIntegrationTest {
         jdbcTemplate.update("DELETE FROM filters");
         jdbcTemplate.update("DELETE FROM chats");
     }
-} 
+}

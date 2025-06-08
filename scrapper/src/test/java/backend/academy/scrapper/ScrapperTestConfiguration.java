@@ -15,9 +15,9 @@ public class ScrapperTestConfiguration {
     @ServiceConnection
     public PostgreSQLContainer<?> postgresContainer() {
         return new PostgreSQLContainer<>("postgres:17-alpine")
-            .withDatabaseName("test_db")
-            .withUsername("test")
-            .withPassword("test");
+                .withDatabaseName("test_db")
+                .withUsername("test")
+                .withPassword("test");
     }
 
     @Bean
@@ -29,4 +29,4 @@ public class ScrapperTestConfiguration {
     public SqlMapper sqlMapper() {
         return new SqlMapper();
     }
-} 
+}

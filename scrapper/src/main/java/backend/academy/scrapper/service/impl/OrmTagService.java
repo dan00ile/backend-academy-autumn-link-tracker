@@ -1,11 +1,10 @@
 package backend.academy.scrapper.service.impl;
 
 import backend.academy.scrapper.dto.CreateTagRequest;
-import backend.academy.scrapper.dto.TagResponse;
 import backend.academy.scrapper.dto.ListTagsResponse;
+import backend.academy.scrapper.dto.TagResponse;
 import backend.academy.scrapper.entity.Chat;
 import backend.academy.scrapper.entity.ChatLink;
-import backend.academy.scrapper.entity.ChatLinkId;
 import backend.academy.scrapper.entity.ChatTag;
 import backend.academy.scrapper.entity.Tag;
 import backend.academy.scrapper.exception.ChatLinkNotFoundException;
@@ -17,11 +16,10 @@ import backend.academy.scrapper.repository.impl.orm.ChatRepository;
 import backend.academy.scrapper.repository.impl.orm.ChatTagRepository;
 import backend.academy.scrapper.repository.impl.orm.TagRepository;
 import backend.academy.scrapper.service.TagService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.transaction.annotation.Transactional;
 
 @RequiredArgsConstructor
 public class OrmTagService implements TagService {
@@ -33,10 +31,9 @@ public class OrmTagService implements TagService {
     @Override
     @Transactional
     public TagResponse createTag(CreateTagRequest request) {
-        tagRepository.findByName(request.name())
-                .ifPresent(tag -> {
-                    throw new TagAlreadyExistsException("Тег с именем " + request.name() + " уже существует");
-                });
+        tagRepository.findByName(request.name()).ifPresent(tag -> {
+            throw new TagAlreadyExistsException("Тег с именем " + request.name() + " уже существует");
+        });
 
         Tag tag = new Tag();
         tag.name(request.name());
@@ -47,14 +44,15 @@ public class OrmTagService implements TagService {
 
     @Override
     public TagResponse getTagById(Long id) {
-        Tag tag = tagRepository.findById(id)
-                .orElseThrow(() -> new TagNotFoundException("Тег с ID " + id + " не найден"));
+        Tag tag =
+                tagRepository.findById(id).orElseThrow(() -> new TagNotFoundException("Тег с ID " + id + " не найден"));
         return mapTagToResponse(tag);
     }
 
     @Override
     public TagResponse getTagByName(String name) {
-        Tag tag = tagRepository.findByName(name)
+        Tag tag = tagRepository
+                .findByName(name)
                 .orElseThrow(() -> new TagNotFoundException("Тег с именем " + name + " не найден"));
         return mapTagToResponse(tag);
     }
@@ -62,17 +60,16 @@ public class OrmTagService implements TagService {
     @Override
     public ListTagsResponse getAllTags() {
         List<Tag> tags = tagRepository.findAll();
-        List<TagResponse> tagResponses = tags.stream()
-                .map(this::mapTagToResponse)
-                .collect(Collectors.toList());
+        List<TagResponse> tagResponses =
+                tags.stream().map(this::mapTagToResponse).collect(Collectors.toList());
         return new ListTagsResponse(tagResponses, tagResponses.size());
     }
 
     @Override
     @Transactional
     public void deleteTag(Long id) {
-        Tag tag = tagRepository.findById(id)
-                .orElseThrow(() -> new TagNotFoundException("Тег с ID " + id + " не найден"));
+        Tag tag =
+                tagRepository.findById(id).orElseThrow(() -> new TagNotFoundException("Тег с ID " + id + " не найден"));
 
         tagRepository.delete(tag);
     }
@@ -80,13 +77,13 @@ public class OrmTagService implements TagService {
     @Override
     @Transactional
     public TagResponse createTagForChat(Long chatId, CreateTagRequest request) {
-        Chat chat = chatRepository.findById(chatId)
+        Chat chat = chatRepository
+                .findById(chatId)
                 .orElseThrow(() -> new ChatNotFoundException("Чат с ID " + chatId + " не найден"));
 
         Tag tag;
         try {
-            tag = tagRepository.findByName(request.name())
-                    .orElseThrow(() -> new TagNotFoundException(""));
+            tag = tagRepository.findByName(request.name()).orElseThrow(() -> new TagNotFoundException(""));
         } catch (TagNotFoundException e) {
             tag = new Tag();
             tag.name(request.name());
@@ -111,18 +108,18 @@ public class OrmTagService implements TagService {
 
         List<ChatTag> chatTags = chatTagRepository.findByChatId(chatId);
 
-        return chatTags.stream()
-                .map(chatTag -> mapTagToResponse(chatTag.tag()))
-                .collect(Collectors.toList());
+        return chatTags.stream().map(chatTag -> mapTagToResponse(chatTag.tag())).collect(Collectors.toList());
     }
 
     @Override
     @Transactional
     public void addTagToChat(Long chatId, Long tagId) {
-        Chat chat = chatRepository.findById(chatId)
+        Chat chat = chatRepository
+                .findById(chatId)
                 .orElseThrow(() -> new ChatNotFoundException("Чат с ID " + chatId + " не найден"));
 
-        Tag tag = tagRepository.findById(tagId)
+        Tag tag = tagRepository
+                .findById(tagId)
                 .orElseThrow(() -> new TagNotFoundException("Тег с ID " + tagId + " не найден"));
 
         // Проверяем, есть ли уже такой тег у чата
@@ -156,25 +153,27 @@ public class OrmTagService implements TagService {
 
     @Override
     public List<TagResponse> getTagsByLinkId(Long linkId, Long chatId) {
-        ChatLink chatLink = chatLinkRepository.findByIdWithTags(chatId, linkId)
+        ChatLink chatLink = chatLinkRepository
+                .findByIdWithTags(chatId, linkId)
                 .orElseThrow(() -> new ChatLinkNotFoundException("Связь между чатом и ссылкой не найдена"));
 
-        return chatLink.tags().stream()
-                .map(this::mapTagToResponse)
-                .collect(Collectors.toList());
+        return chatLink.tags().stream().map(this::mapTagToResponse).collect(Collectors.toList());
     }
 
     @Override
     @Transactional
     public void addTagToLink(Long chatId, Long linkId, Long tagId) {
-        ChatLink chatLink = chatLinkRepository.findByIdWithTags(chatId, linkId)
+        ChatLink chatLink = chatLinkRepository
+                .findByIdWithTags(chatId, linkId)
                 .orElseThrow(() -> new ChatLinkNotFoundException("Связь между чатом и ссылкой не найдена"));
 
-        Tag tag = tagRepository.findById(tagId)
+        Tag tag = tagRepository
+                .findById(tagId)
                 .orElseThrow(() -> new TagNotFoundException("Тег с ID " + tagId + " не найден"));
 
         if (chatTagRepository.findByChatIdAndTagId(chatId, tagId).isEmpty()) {
-            Chat chat = chatRepository.findById(chatId)
+            Chat chat = chatRepository
+                    .findById(chatId)
                     .orElseThrow(() -> new ChatNotFoundException("Чат с ID " + chatId + " не найден"));
 
             ChatTag chatTag = new ChatTag();
@@ -190,10 +189,12 @@ public class OrmTagService implements TagService {
     @Override
     @Transactional
     public void removeTagFromLink(Long chatId, Long linkId, Long tagId) {
-        ChatLink chatLink = chatLinkRepository.findByIdWithTags(chatId, linkId)
+        ChatLink chatLink = chatLinkRepository
+                .findByIdWithTags(chatId, linkId)
                 .orElseThrow(() -> new ChatLinkNotFoundException("Связь между чатом и ссылкой не найдена"));
 
-        Tag tag = tagRepository.findById(tagId)
+        Tag tag = tagRepository
+                .findById(tagId)
                 .orElseThrow(() -> new TagNotFoundException("Тег с ID " + tagId + " не найден"));
 
         chatLink.tags().remove(tag);
@@ -202,11 +203,11 @@ public class OrmTagService implements TagService {
 
     @Override
     public List<TagResponse> getAvailableTagsForLink(Long chatId, Long linkId) {
-        ChatLink chatLink = chatLinkRepository.findByIdWithTags(chatId, linkId)
+        ChatLink chatLink = chatLinkRepository
+                .findByIdWithTags(chatId, linkId)
                 .orElseThrow(() -> new ChatLinkNotFoundException("Связь между чатом и ссылкой не найдена"));
 
-        List<Tag> chatTags = chatTagRepository.findByChatId(chatId)
-                .stream()
+        List<Tag> chatTags = chatTagRepository.findByChatId(chatId).stream()
                 .map(ChatTag::tag)
                 .toList();
 
@@ -223,11 +224,10 @@ public class OrmTagService implements TagService {
     @Override
     @Transactional
     public Tag findOrCreateByName(String name) {
-        return tagRepository.findByName(name)
-            .orElseGet(() -> {
-                Tag newTag = new Tag();
-                newTag.name(name);
-                return tagRepository.save(newTag);
-            });
+        return tagRepository.findByName(name).orElseGet(() -> {
+            Tag newTag = new Tag();
+            newTag.name(name);
+            return tagRepository.save(newTag);
+        });
     }
 }

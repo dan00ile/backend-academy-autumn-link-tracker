@@ -1,9 +1,16 @@
 package backend.academy.scrapper.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
 import backend.academy.scrapper.entity.Link;
 import backend.academy.scrapper.exception.LinkNotFoundException;
 import backend.academy.scrapper.repository.LinkRepository;
 import backend.academy.scrapper.service.impl.MySQLLinkService;
+import java.time.LocalDateTime;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,13 +19,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
-import java.time.LocalDateTime;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class MySQLLinkServiceTest {
@@ -46,7 +46,7 @@ class MySQLLinkServiceTest {
         existingLink.lastUpdated(lastUpdated);
 
         when(jdbcTemplate.queryForObject(anyString(), any(RowMapper.class), eq(url)))
-            .thenReturn(existingLink);
+                .thenReturn(existingLink);
 
         Link result = linkService.findOrCreateByUrl(url, lastUpdated);
 
@@ -64,9 +64,9 @@ class MySQLLinkServiceTest {
         Long newLinkId = 2L;
 
         when(jdbcTemplate.queryForObject(anyString(), any(RowMapper.class), eq(url)))
-            .thenThrow(new EmptyResultDataAccessException(1));
+                .thenThrow(new EmptyResultDataAccessException(1));
         when(jdbcTemplate.queryForObject(anyString(), eq(Long.class), eq(url), eq(lastUpdated)))
-            .thenReturn(newLinkId);
+                .thenReturn(newLinkId);
 
         Link result = linkService.findOrCreateByUrl(url, lastUpdated);
 
@@ -87,7 +87,7 @@ class MySQLLinkServiceTest {
         existingLink.lastUpdated(LocalDateTime.now());
 
         when(jdbcTemplate.queryForObject(anyString(), any(RowMapper.class), eq(url)))
-            .thenReturn(existingLink);
+                .thenReturn(existingLink);
 
         Link result = linkService.findByUrl(url);
 
@@ -101,11 +101,11 @@ class MySQLLinkServiceTest {
         String url = "https://github.com/nonexistent/repo";
 
         when(jdbcTemplate.queryForObject(anyString(), any(RowMapper.class), eq(url)))
-            .thenThrow(new EmptyResultDataAccessException(1));
+                .thenThrow(new EmptyResultDataAccessException(1));
 
         assertThatThrownBy(() -> linkService.findByUrl(url))
-            .isInstanceOf(LinkNotFoundException.class)
-            .hasMessageContaining("Ссылка не найдена: " + url);
+                .isInstanceOf(LinkNotFoundException.class)
+                .hasMessageContaining("Ссылка не найдена: " + url);
     }
 
     @Test
@@ -122,10 +122,8 @@ class MySQLLinkServiceTest {
     void getAllLinks_ShouldReturnLinksFromRepository() {
         int offset = 0;
         int batchSize = 10;
-        List<Link> expectedLinks = List.of(
-            createTestLink(1L, "https://github.com/test1"),
-            createTestLink(2L, "https://github.com/test2")
-        );
+        List<Link> expectedLinks =
+                List.of(createTestLink(1L, "https://github.com/test1"), createTestLink(2L, "https://github.com/test2"));
 
         when(linkRepository.getAllLinks(offset, batchSize)).thenReturn(expectedLinks);
 
@@ -143,4 +141,4 @@ class MySQLLinkServiceTest {
         link.lastUpdated(LocalDateTime.now());
         return link;
     }
-} 
+}

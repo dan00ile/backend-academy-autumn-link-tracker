@@ -6,13 +6,9 @@ import backend.academy.scrapper.dto.ListLinksResponse;
 import backend.academy.scrapper.exception.LinkAlreadyExistsException;
 import backend.academy.scrapper.repository.LinkRepository;
 import backend.academy.scrapper.service.ChatLinkService;
-import backend.academy.scrapper.service.ChatService;
-import backend.academy.scrapper.service.FilterService;
-import backend.academy.scrapper.service.LinkService;
-import backend.academy.scrapper.service.TagService;
 import jakarta.transaction.Transactional;
-import lombok.RequiredArgsConstructor;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 public class SqlChatLinkService implements ChatLinkService {

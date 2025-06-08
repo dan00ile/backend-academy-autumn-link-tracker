@@ -1,22 +1,21 @@
 package backend.academy.scrapper.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.*;
+
 import backend.academy.scrapper.exception.InvalidLinkException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import java.util.Collections;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.Collections;
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class ValidationServiceTest {
@@ -52,14 +51,14 @@ class ValidationServiceTest {
         TestObject invalidObject = new TestObject(null, "");
         when(violation1.getMessage()).thenReturn("Поле name не может быть null");
         when(violation2.getMessage()).thenReturn("Поле value не может быть пустым");
-        
+
         Set<ConstraintViolation<TestObject>> violations = Set.of(violation1, violation2);
         when(validator.validate(invalidObject)).thenReturn(violations);
 
         assertThatThrownBy(() -> validationService.validateAndThrow(invalidObject))
-            .isInstanceOf(InvalidLinkException.class)
-            .hasMessageContaining("Поле name не может быть null")
-            .hasMessageContaining("Поле value не может быть пустым");
+                .isInstanceOf(InvalidLinkException.class)
+                .hasMessageContaining("Поле name не может быть null")
+                .hasMessageContaining("Поле value не может быть пустым");
 
         verify(validator).validate(invalidObject);
     }
@@ -68,13 +67,13 @@ class ValidationServiceTest {
     void validateAndThrow_ShouldThrowExceptionWithSingleMessage_WhenOneViolation() {
         TestObject invalidObject = new TestObject(null, "valid");
         when(violation1.getMessage()).thenReturn("Поле name не может быть null");
-        
+
         Set<ConstraintViolation<TestObject>> violations = Set.of(violation1);
         when(validator.validate(invalidObject)).thenReturn(violations);
 
         assertThatThrownBy(() -> validationService.validateAndThrow(invalidObject))
-            .isInstanceOf(InvalidLinkException.class)
-            .hasMessage("Поле name не может быть null");
+                .isInstanceOf(InvalidLinkException.class)
+                .hasMessage("Поле name не может быть null");
 
         verify(validator).validate(invalidObject);
     }
@@ -105,7 +104,7 @@ class ValidationServiceTest {
     private static class TestObject {
         @NotNull
         private final String name;
-        
+
         @NotEmpty
         private final String value;
 
@@ -122,4 +121,4 @@ class ValidationServiceTest {
             return value;
         }
     }
-} 
+}

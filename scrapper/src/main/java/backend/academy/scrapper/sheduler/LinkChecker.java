@@ -7,12 +7,12 @@ import backend.academy.scrapper.entity.Link;
 import backend.academy.scrapper.exception.InvalidLinkException;
 import backend.academy.scrapper.exception.NoResponceException;
 import backend.academy.scrapper.service.LinkService;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import java.time.LocalDateTime;
-import java.util.List;
 
 @Component
 @Slf4j
@@ -41,18 +41,18 @@ public class LinkChecker {
             for (Link link : allLinks) {
                 checkLinkWithSchedulers(link);
             }
-            
+
             offset += batchSize;
         }
     }
 
     private void checkLinkWithSchedulers(Link link) {
         String url = link.url();
-        
+
         LinkScheduler appropriateScheduler = linkSchedulers.stream()
-            .filter(scheduler -> scheduler.supports(url))
-            .findFirst()
-            .orElse(null);
+                .filter(scheduler -> scheduler.supports(url))
+                .findFirst()
+                .orElse(null);
 
         if (appropriateScheduler != null) {
             appropriateScheduler.checkLink(link);
@@ -67,17 +67,17 @@ public class LinkChecker {
             LocalDateTime lastUpdated = client.getLastUpdated(url);
 
             log.atInfo()
-                .setMessage("Получена первоначальная дата обновления: ")
-                .addKeyValue("url", url)
-                .addKeyValue("lastUpdated", lastUpdated)
-                .log();
+                    .setMessage("Получена первоначальная дата обновления: ")
+                    .addKeyValue("url", url)
+                    .addKeyValue("lastUpdated", lastUpdated)
+                    .log();
 
             return lastUpdated;
         } catch (InvalidLinkException e) {
             log.atError()
-                .setMessage("Неподдерживаемая ссылка при первичном получении даты обновления: ")
-                .addKeyValue("url", url)
-                .log();
+                    .setMessage("Неподдерживаемая ссылка при первичном получении даты обновления: ")
+                    .addKeyValue("url", url)
+                    .log();
             throw e;
         } catch (NoResponceException e) {
             log.atError().setMessage(e.getMessage()).addKeyValue("url", url).log();

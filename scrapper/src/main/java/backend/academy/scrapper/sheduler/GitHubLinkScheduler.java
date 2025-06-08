@@ -7,22 +7,21 @@ import backend.academy.scrapper.config.SystemConstants;
 import backend.academy.scrapper.dto.Change;
 import backend.academy.scrapper.service.ChatLinkService;
 import backend.academy.scrapper.service.LinkService;
-import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
 import java.time.LocalDateTime;
 import java.util.List;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestTemplate;
 
 @Component
 public class GitHubLinkScheduler extends AbstractLinkScheduler {
     private final GitHubClient gitHubClient;
 
     public GitHubLinkScheduler(
-        LinkService linkService,
-        ChatLinkService chatLinkService,
-        RestTemplate restTemplate,
-        ScrapperConfig scrapperConfig,
-        GitHubClient gitHubClient
-    ) {
+            LinkService linkService,
+            ChatLinkService chatLinkService,
+            RestTemplate restTemplate,
+            ScrapperConfig scrapperConfig,
+            GitHubClient gitHubClient) {
         super(linkService, chatLinkService, restTemplate, scrapperConfig);
         this.gitHubClient = gitHubClient;
     }

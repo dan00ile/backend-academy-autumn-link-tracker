@@ -7,7 +7,10 @@ import java.util.List;
 
 public interface ChatLinkService {
     ListLinksResponse getListLinksResponse(long chatId);
+
     LinkResponse addLink(long chatId, LinkDTO link);
+
     LinkResponse removeLink(long chatId, String url);
+
     List<Long> getChatIdsByLink(String url);
-} 
+}

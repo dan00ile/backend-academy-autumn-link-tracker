@@ -7,22 +7,21 @@ import backend.academy.scrapper.config.SystemConstants;
 import backend.academy.scrapper.dto.Change;
 import backend.academy.scrapper.service.ChatLinkService;
 import backend.academy.scrapper.service.LinkService;
-import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
 import java.time.LocalDateTime;
 import java.util.List;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestTemplate;
 
 @Component
 public class StackOverflowLinkScheduler extends AbstractLinkScheduler {
     private final StackOverflowClient stackOverflowClient;
 
     public StackOverflowLinkScheduler(
-        LinkService linkService,
-        ChatLinkService chatLinkService,
-        RestTemplate restTemplate,
-        ScrapperConfig scrapperConfig,
-        StackOverflowClient stackOverflowClient
-    ) {
+            LinkService linkService,
+            ChatLinkService chatLinkService,
+            RestTemplate restTemplate,
+            ScrapperConfig scrapperConfig,
+            StackOverflowClient stackOverflowClient) {
         super(linkService, chatLinkService, restTemplate, scrapperConfig);
         this.stackOverflowClient = stackOverflowClient;
     }

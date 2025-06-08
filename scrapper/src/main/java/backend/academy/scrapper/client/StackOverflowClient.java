@@ -1,11 +1,11 @@
 package backend.academy.scrapper.client;
 
 import backend.academy.scrapper.dto.stackOverflow.StackOverflowAnswer;
+import backend.academy.scrapper.dto.stackOverflow.StackOverflowAnswerResponse;
 import backend.academy.scrapper.dto.stackOverflow.StackOverflowChange;
 import backend.academy.scrapper.dto.stackOverflow.StackOverflowComment;
 import backend.academy.scrapper.dto.stackOverflow.StackOverflowCommentResponse;
 import backend.academy.scrapper.dto.stackOverflow.StackOverflowQuestion;
-import backend.academy.scrapper.dto.stackOverflow.StackOverflowAnswerResponse;
 import backend.academy.scrapper.dto.stackOverflow.StackOverflowQuestionResponse;
 import backend.academy.scrapper.dto.stackOverflow.StackOverflowUser;
 import backend.academy.scrapper.exception.InvalidLinkException;
@@ -64,9 +64,11 @@ public class StackOverflowClient implements ExternalApiClient {
                 })
                 .bodyToMono(StackOverflowQuestionResponse.class)
                 .map(response -> {
-                    if (response == null || response.items() == null || response.items().isEmpty()) {
+                    if (response == null
+                            || response.items() == null
+                            || response.items().isEmpty()) {
                         log.warn("Пустой ответ от StackOverflow API для ID: {}", id);
-                        return LocalDateTime.now(); 
+                        return LocalDateTime.now();
                     }
                     StackOverflowQuestion question = response.items().getFirst();
                     long lastActivityDate = question.lastActivityDate();
@@ -97,7 +99,6 @@ public class StackOverflowClient implements ExternalApiClient {
             List<String> answerIds = fetchAllAnswerIds(questionId);
             List<StackOverflowComment> answerComments = fetchAnswerComments(answerIds, sinceEpoch);
 
-
             changes.addAll(mapAnswersToChanges(newAnswers, questionTitle));
             changes.addAll(mapCommentsToChanges(questionComments, questionTitle));
             changes.addAll(mapCommentsToChanges(answerComments, questionTitle));
@@ -110,46 +111,50 @@ public class StackOverflowClient implements ExternalApiClient {
 
     private List<StackOverflowChange> mapAnswersToChanges(List<StackOverflowAnswer> answers, String questionTitle) {
         return answers.stream()
-            .map(answer -> {
-                String preview = getPreview(answer.body());
-                String username = Optional.ofNullable(answer.owner())
-                    .map(StackOverflowUser::displayName)
-                    .orElse("Unknown");
-                LocalDateTime time = LocalDateTime.ofInstant(
-                    Instant.ofEpochSecond(answer.creationDate()), ZoneOffset.UTC);
-                return new StackOverflowChange("answer", questionTitle, username, time, preview);
-            })
-            .toList();
+                .map(answer -> {
+                    String preview = getPreview(answer.body());
+                    String username = Optional.ofNullable(answer.owner())
+                            .map(StackOverflowUser::displayName)
+                            .orElse("Unknown");
+                    LocalDateTime time =
+                            LocalDateTime.ofInstant(Instant.ofEpochSecond(answer.creationDate()), ZoneOffset.UTC);
+                    return new StackOverflowChange("answer", questionTitle, username, time, preview);
+                })
+                .toList();
     }
 
     private List<StackOverflowChange> mapCommentsToChanges(List<StackOverflowComment> comments, String questionTitle) {
         return comments.stream()
-            .filter(c -> c.body() != null && c.owner() != null && c.owner().displayName() != null)
-            .map(comment -> {
-                String preview = getPreview(comment.body());
-                String username = comment.owner().displayName();
-                LocalDateTime time = LocalDateTime.ofInstant(
-                    Instant.ofEpochSecond(comment.creationDate()), ZoneOffset.UTC);
-                return new StackOverflowChange("comment", questionTitle, username, time, preview);
-            })
-            .toList();
+                .filter(c -> c.body() != null && c.owner() != null && c.owner().displayName() != null)
+                .map(comment -> {
+                    String preview = getPreview(comment.body());
+                    String username = comment.owner().displayName();
+                    LocalDateTime time =
+                            LocalDateTime.ofInstant(Instant.ofEpochSecond(comment.creationDate()), ZoneOffset.UTC);
+                    return new StackOverflowChange("comment", questionTitle, username, time, preview);
+                })
+                .toList();
     }
 
     private String getPreview(String body) {
         return Optional.ofNullable(body)
-            .map(b -> b.length() > 200 ? b.substring(0, 200) : b)
-            .orElse("");
+                .map(b -> b.length() > 200 ? b.substring(0, 200) : b)
+                .orElse("");
     }
 
     private StackOverflowQuestion fetchQuestion(String questionId) {
         try {
-            StackOverflowQuestionResponse response = webClient.get()
-                .uri("/questions/{id}?site=stackoverflow", questionId)
-                .retrieve()
-                .bodyToMono(StackOverflowQuestionResponse.class)
-                .block();
-            return (response != null && response.items() != null && !response.items().isEmpty()) ? 
-                response.items().getFirst() : null;
+            StackOverflowQuestionResponse response = webClient
+                    .get()
+                    .uri("/questions/{id}?site=stackoverflow", questionId)
+                    .retrieve()
+                    .bodyToMono(StackOverflowQuestionResponse.class)
+                    .block();
+            return (response != null
+                            && response.items() != null
+                            && !response.items().isEmpty())
+                    ? response.items().getFirst()
+                    : null;
         } catch (Exception e) {
             log.warn("Ошибка при получении вопроса с ID {}: {}", questionId, e.getMessage());
             return null;
@@ -158,11 +163,12 @@ public class StackOverflowClient implements ExternalApiClient {
 
     private List<StackOverflowAnswer> fetchNewAnswers(String questionId, long sinceEpoch) {
         try {
-            StackOverflowAnswerResponse response = webClient.get()
-                .uri("/questions/{id}/answers?site=stackoverflow&fromdate={since}", questionId, sinceEpoch)
-                .retrieve()
-                .bodyToMono(StackOverflowAnswerResponse.class)
-                .block();
+            StackOverflowAnswerResponse response = webClient
+                    .get()
+                    .uri("/questions/{id}/answers?site=stackoverflow&fromdate={since}", questionId, sinceEpoch)
+                    .retrieve()
+                    .bodyToMono(StackOverflowAnswerResponse.class)
+                    .block();
             return (response != null && response.items() != null) ? response.items() : List.of();
         } catch (Exception e) {
             log.warn("Ошибка при получении ответов для вопроса {}: {}", questionId, e.getMessage());
@@ -172,11 +178,12 @@ public class StackOverflowClient implements ExternalApiClient {
 
     private List<StackOverflowComment> fetchQuestionComments(String questionId, long sinceEpoch) {
         try {
-            StackOverflowCommentResponse response = webClient.get()
-                .uri("/questions/{id}/comments?site=stackoverflow&fromdate={since}", questionId, sinceEpoch)
-                .retrieve()
-                .bodyToMono(StackOverflowCommentResponse.class)
-                .block();
+            StackOverflowCommentResponse response = webClient
+                    .get()
+                    .uri("/questions/{id}/comments?site=stackoverflow&fromdate={since}", questionId, sinceEpoch)
+                    .retrieve()
+                    .bodyToMono(StackOverflowCommentResponse.class)
+                    .block();
             return (response != null && response.items() != null) ? response.items() : List.of();
         } catch (Exception e) {
             log.warn("Ошибка при получении комментариев к вопросу {}: {}", questionId, e.getMessage());
@@ -186,18 +193,19 @@ public class StackOverflowClient implements ExternalApiClient {
 
     private List<String> fetchAllAnswerIds(String questionId) {
         try {
-            StackOverflowAnswerResponse response = webClient.get()
-                .uri("/questions/{id}/answers?site=stackoverflow", questionId)
-                .retrieve()
-                .bodyToMono(StackOverflowAnswerResponse.class)
-                .block();
+            StackOverflowAnswerResponse response = webClient
+                    .get()
+                    .uri("/questions/{id}/answers?site=stackoverflow", questionId)
+                    .retrieve()
+                    .bodyToMono(StackOverflowAnswerResponse.class)
+                    .block();
 
             if (response == null || response.items() == null) {
                 return List.of();
             }
             return response.items().stream()
-                .map(answer -> String.valueOf(answer.answerId()))
-                .toList();
+                    .map(answer -> String.valueOf(answer.answerId()))
+                    .toList();
         } catch (Exception e) {
             log.warn("Ошибка при получении ID ответов для вопроса {}: {}", questionId, e.getMessage());
             return List.of();
@@ -209,11 +217,12 @@ public class StackOverflowClient implements ExternalApiClient {
 
         try {
             String ids = String.join(";", answerIds);
-            StackOverflowCommentResponse response = webClient.get()
-                .uri("/answers/{ids}/comments?site=stackoverflow&fromdate={since}", ids, sinceEpoch)
-                .retrieve()
-                .bodyToMono(StackOverflowCommentResponse.class)
-                .block();
+            StackOverflowCommentResponse response = webClient
+                    .get()
+                    .uri("/answers/{ids}/comments?site=stackoverflow&fromdate={since}", ids, sinceEpoch)
+                    .retrieve()
+                    .bodyToMono(StackOverflowCommentResponse.class)
+                    .block();
 
             return (response != null && response.items() != null) ? response.items() : List.of();
         } catch (Exception e) {

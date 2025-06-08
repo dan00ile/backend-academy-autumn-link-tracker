@@ -9,11 +9,11 @@ import backend.academy.scrapper.exception.InvalidLinkException;
 import backend.academy.scrapper.exception.NoResponceException;
 import backend.academy.scrapper.service.ChatLinkService;
 import backend.academy.scrapper.service.LinkService;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.client.RestTemplate;
-import java.time.LocalDateTime;
-import java.util.List;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -45,35 +45,31 @@ public abstract class AbstractLinkScheduler implements LinkScheduler {
 
                     log.info("Обновление: {}", description);
                     LinkUpdate update = new LinkUpdate(link.id(), url, description, chatIds);
-                    restTemplate.postForEntity(
-                        scrapperConfig.bot().baseUrl() + "/updates",
-                        update,
-                        Void.class
-                    );
+                    restTemplate.postForEntity(scrapperConfig.bot().baseUrl() + "/updates", update, Void.class);
                 }
                 linkService.updateLastUpdatedForLink(url, newLastUpdated);
             }
         } catch (InvalidLinkException e) {
             log.atError()
-                .setMessage("Неподдерживаемая ссылка при проверке: ")
-                .addKeyValue("url", url)
-                .addKeyValue("error", e.getMessage())
-                .log();
+                    .setMessage("Неподдерживаемая ссылка при проверке: ")
+                    .addKeyValue("url", url)
+                    .addKeyValue("error", e.getMessage())
+                    .log();
         } catch (NoResponceException e) {
             log.atError()
-                .setMessage("Нет ответа от сервера при проверке: ")
-                .addKeyValue("url", url)
-                .addKeyValue("error", e.getMessage())
-                .log();
+                    .setMessage("Нет ответа от сервера при проверке: ")
+                    .addKeyValue("url", url)
+                    .addKeyValue("error", e.getMessage())
+                    .log();
         } catch (Exception e) {
             log.atError()
-                .setMessage("Неожиданная ошибка при проверке ссылки: ")
-                .addKeyValue("url", url)
-                .addKeyValue("error", e.getMessage())
-                .setCause(e)
-                .log();
+                    .setMessage("Неожиданная ошибка при проверке ссылки: ")
+                    .addKeyValue("url", url)
+                    .addKeyValue("error", e.getMessage())
+                    .setCause(e)
+                    .log();
         }
     }
 
     protected abstract ExternalApiClient getClient();
-} 
+}

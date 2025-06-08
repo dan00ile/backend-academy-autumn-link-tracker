@@ -25,4 +25,4 @@ public class SqlChatService implements ChatService {
     public boolean chatExists(long chatId) {
         return sqlLinkRepository.chatExists(chatId);
     }
-} 
+}

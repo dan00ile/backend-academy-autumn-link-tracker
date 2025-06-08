@@ -18,14 +18,13 @@ import backend.academy.scrapper.repository.impl.orm.ChatLinkRepository;
 import backend.academy.scrapper.repository.impl.orm.ChatRepository;
 import backend.academy.scrapper.repository.impl.orm.ChatTagRepository;
 import backend.academy.scrapper.service.ChatLinkService;
-import backend.academy.scrapper.service.ChatService;
 import backend.academy.scrapper.service.FilterService;
 import backend.academy.scrapper.service.LinkService;
 import backend.academy.scrapper.service.TagService;
 import jakarta.transaction.Transactional;
-import lombok.RequiredArgsConstructor;
 import java.util.List;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 public class OrmChatLinkService implements ChatLinkService {
@@ -41,19 +40,19 @@ public class OrmChatLinkService implements ChatLinkService {
         List<ChatLink> chatLinks = chatLinkRepository.findByChatId(chatId);
 
         List<LinkResponse> linkResponses = chatLinks.stream()
-            .map(chatLink -> new LinkResponse(chatLink.link().id(),
-                chatLink.link().url(),
-                chatLink.tags().stream().map(Tag::name).toList(),
-                chatLink.filters().stream().map(Filter::name).toList()))
-            .toList();
+                .map(chatLink -> new LinkResponse(
+                        chatLink.link().id(),
+                        chatLink.link().url(),
+                        chatLink.tags().stream().map(Tag::name).toList(),
+                        chatLink.filters().stream().map(Filter::name).toList()))
+                .toList();
         return new ListLinksResponse(linkResponses, linkResponses.size());
     }
 
     @Override
     @Transactional
     public LinkResponse addLink(long chatId, LinkDTO linkDto) {
-        Chat chat = chatRepository.findById(chatId)
-            .orElseThrow(() -> new ChatNotFoundException("Чат не был найден"));
+        Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new ChatNotFoundException("Чат не был найден"));
 
         Link linkEntity = linkService.findOrCreateByUrl(linkDto.url(), linkDto.lastUpdated());
 
@@ -99,8 +98,9 @@ public class OrmChatLinkService implements ChatLinkService {
     public LinkResponse removeLink(long chatId, String url) {
         Link link = linkService.findByUrl(url);
 
-        ChatLink chatLink = chatLinkRepository.findByChatIdAndLinkId(chatId, link.id())
-            .orElseThrow(() -> new LinkNotFoundException("Отсутствует ссылка для удаления"));
+        ChatLink chatLink = chatLinkRepository
+                .findByChatIdAndLinkId(chatId, link.id())
+                .orElseThrow(() -> new LinkNotFoundException("Отсутствует ссылка для удаления"));
 
         chatLinkRepository.delete(chatLink);
 

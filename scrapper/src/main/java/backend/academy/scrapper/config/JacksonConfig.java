@@ -16,8 +16,8 @@ public class JacksonConfig {
     @Primary
     public ObjectMapper objectMapper() {
         return new ObjectMapper()
-            .setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
-            .registerModule(new JavaTimeModule());
+                .setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+                .registerModule(new JavaTimeModule());
     }
 
     @Bean
@@ -29,4 +29,4 @@ public class JacksonConfig {
     public Jackson2JsonEncoder jackson2JsonEncoder(ObjectMapper objectMapper) {
         return new Jackson2JsonEncoder(objectMapper);
     }
-} 
+}

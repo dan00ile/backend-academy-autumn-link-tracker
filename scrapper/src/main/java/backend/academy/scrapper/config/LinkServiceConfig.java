@@ -20,9 +20,7 @@ public class LinkServiceConfig {
     @Bean
     @ConditionalOnProperty(name = "app.access-type", havingValue = "SQL")
     public LinkService sqlLinkService(
-        backend.academy.scrapper.repository.LinkRepository sqlLinkRepository,
-        JdbcTemplate jdbcTemplate
-    ) {
+            backend.academy.scrapper.repository.LinkRepository sqlLinkRepository, JdbcTemplate jdbcTemplate) {
         return new MySQLLinkService(sqlLinkRepository, jdbcTemplate);
     }
 }

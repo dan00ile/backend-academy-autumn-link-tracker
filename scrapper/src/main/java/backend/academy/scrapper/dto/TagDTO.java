@@ -12,6 +12,6 @@ import lombok.Setter;
 public class TagDTO {
     @EqualsAndHashCode.Include
     private Long id;
-    
+
     private String name;
-} 
+}

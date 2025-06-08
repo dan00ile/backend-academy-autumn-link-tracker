@@ -1,9 +1,10 @@
 package backend.academy.scrapper.repository.impl.mappers;
 
+import static backend.academy.scrapper.repository.impl.mappers.SqlColumns.*;
+
 import backend.academy.scrapper.dto.LinkResponse;
 import backend.academy.scrapper.dto.RemovedLinkDTO;
 import backend.academy.scrapper.entity.Link;
-import org.springframework.stereotype.Component;
 import java.sql.Array;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -11,8 +12,7 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-
-import static backend.academy.scrapper.repository.impl.mappers.SqlColumns.*;
+import org.springframework.stereotype.Component;
 
 @Component
 public class SqlMapper {
@@ -20,8 +20,8 @@ public class SqlMapper {
         long id = rs.getLong(ID);
         String url = rs.getString(URL);
         LocalDateTime lastUpdated = rs.getTimestamp(LAST_UPDATED) != null
-            ? rs.getTimestamp(LAST_UPDATED).toLocalDateTime()
-            : null;
+                ? rs.getTimestamp(LAST_UPDATED).toLocalDateTime()
+                : null;
 
         return new Link(id, url, lastUpdated);
     }

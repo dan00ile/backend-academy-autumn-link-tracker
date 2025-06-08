@@ -22,4 +22,4 @@ public class FilterServiceConfig {
     public FilterService sqlFilterService(LinkRepository sqlLinkRepository) {
         return new SqlFilterService(sqlLinkRepository);
     }
-} 
+}

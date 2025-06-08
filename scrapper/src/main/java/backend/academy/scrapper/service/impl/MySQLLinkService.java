@@ -3,9 +3,9 @@ package backend.academy.scrapper.service.impl;
 import backend.academy.scrapper.entity.Link;
 import backend.academy.scrapper.exception.LinkNotFoundException;
 import backend.academy.scrapper.repository.LinkRepository;
+import backend.academy.scrapper.service.LinkService;
 import java.time.LocalDateTime;
 import java.util.List;
-import backend.academy.scrapper.service.LinkService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -21,24 +21,19 @@ public class MySQLLinkService implements LinkService {
     public Link findOrCreateByUrl(String url, LocalDateTime lastUpdated) {
         try {
             Link existingLink = jdbcTemplate.queryForObject(
-                "SELECT id, url, last_updated FROM links WHERE url = ?",
-                (rs, rowNum) -> {
-                    Link link = new Link();
-                    link.id(rs.getLong("id"));
-                    link.url(rs.getString("url"));
-                    link.lastUpdated(rs.getTimestamp("last_updated").toLocalDateTime());
-                    return link;
-                },
-                url
-            );
+                    "SELECT id, url, last_updated FROM links WHERE url = ?",
+                    (rs, rowNum) -> {
+                        Link link = new Link();
+                        link.id(rs.getLong("id"));
+                        link.url(rs.getString("url"));
+                        link.lastUpdated(rs.getTimestamp("last_updated").toLocalDateTime());
+                        return link;
+                    },
+                    url);
             return existingLink;
         } catch (EmptyResultDataAccessException e) {
             Long linkId = jdbcTemplate.queryForObject(
-                "INSERT INTO links (url, last_updated) VALUES (?, ?) RETURNING id",
-                Long.class,
-                url,
-                lastUpdated
-            );
+                    "INSERT INTO links (url, last_updated) VALUES (?, ?) RETURNING id", Long.class, url, lastUpdated);
 
             Link newLink = new Link();
             newLink.id(linkId);
@@ -52,16 +47,15 @@ public class MySQLLinkService implements LinkService {
     public Link findByUrl(String url) {
         try {
             return jdbcTemplate.queryForObject(
-                "SELECT id, url, last_updated FROM links WHERE url = ?",
-                (rs, rowNum) -> {
-                    Link link = new Link();
-                    link.id(rs.getLong("id"));
-                    link.url(rs.getString("url"));
-                    link.lastUpdated(rs.getTimestamp("last_updated").toLocalDateTime());
-                    return link;
-                },
-                url
-            );
+                    "SELECT id, url, last_updated FROM links WHERE url = ?",
+                    (rs, rowNum) -> {
+                        Link link = new Link();
+                        link.id(rs.getLong("id"));
+                        link.url(rs.getString("url"));
+                        link.lastUpdated(rs.getTimestamp("last_updated").toLocalDateTime());
+                        return link;
+                    },
+                    url);
         } catch (EmptyResultDataAccessException e) {
             throw new LinkNotFoundException("Ссылка не найдена: " + url);
         }

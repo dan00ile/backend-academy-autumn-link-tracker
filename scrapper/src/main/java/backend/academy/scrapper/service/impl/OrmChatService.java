@@ -2,8 +2,8 @@ package backend.academy.scrapper.service.impl;
 
 import backend.academy.scrapper.entity.Chat;
 import backend.academy.scrapper.exception.ChatNotFoundException;
-import backend.academy.scrapper.repository.impl.orm.ChatRepository;
 import backend.academy.scrapper.repository.impl.orm.ChatLinkRepository;
+import backend.academy.scrapper.repository.impl.orm.ChatRepository;
 import backend.academy.scrapper.repository.impl.orm.ChatTagRepository;
 import backend.academy.scrapper.service.ChatService;
 import lombok.RequiredArgsConstructor;
@@ -26,12 +26,11 @@ public class OrmChatService implements ChatService {
     @Override
     @Transactional
     public void removeChat(long chatId) {
-        Chat chat = chatRepository.findById(chatId)
-            .orElseThrow(() -> new ChatNotFoundException("Чат не был найден"));
-        
+        Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new ChatNotFoundException("Чат не был найден"));
+
         chatLinkRepository.deleteAll(chatLinkRepository.findByChatId(chatId));
         chatTagRepository.deleteAll(chatTagRepository.findByChatId(chatId));
-        
+
         chatRepository.delete(chat);
     }
 
@@ -39,4 +38,4 @@ public class OrmChatService implements ChatService {
     public boolean chatExists(long chatId) {
         return chatRepository.findById(chatId).isPresent();
     }
-} 
+}

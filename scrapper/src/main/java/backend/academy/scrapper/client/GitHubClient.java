@@ -28,10 +28,7 @@ public class GitHubClient implements ExternalApiClient {
     private final WebClient webClient;
     private final ValidationService validationService;
 
-    public GitHubClient(
-        @Qualifier("gitHubWebClient") WebClient webClient,
-        ValidationService validationService
-    ) {
+    public GitHubClient(@Qualifier("gitHubWebClient") WebClient webClient, ValidationService validationService) {
         this.webClient = webClient;
         this.validationService = validationService;
     }
@@ -39,9 +36,9 @@ public class GitHubClient implements ExternalApiClient {
     @Override
     public LocalDateTime getLastUpdated(String url) {
         log.atDebug()
-            .setMessage("Fetching last updated date for URL:")
-            .addKeyValue("url", url)
-            .log();
+                .setMessage("Fetching last updated date for URL:")
+                .addKeyValue("url", url)
+                .log();
 
         GitHubUrlRequest urlRequest = new GitHubUrlRequest(url);
         validationService.validateAndThrow(urlRequest);
@@ -51,43 +48,41 @@ public class GitHubClient implements ExternalApiClient {
         log.info("Выполняем запрос к GitHub API по пути: {}", issuesPath);
 
         return webClient
-            .get()
-            .uri(issuesPath)
-            .retrieve()
-            .onStatus(
-                HttpStatusCode::is4xxClientError,
-                response -> response.bodyToMono(String.class)
-                    .flatMap(body -> {
-                        String errorMsg = INVALID_LINK_MESSAGE + " Ответ сервера: " + body;
-                        return Mono.error(new InvalidLinkException(errorMsg));
-                    }))
-            .onStatus(HttpStatusCode::is5xxServerError, response -> response.bodyToMono(String.class)
-                .flatMap(body -> {
-                    String errorMsg = "Сервер GitHub недоступен. Ответ сервера: " + body;
-                    return Mono.error(new NoResponceException(errorMsg));
-                }))
-            .bodyToFlux(GitHubIssue.class)
-            .collectList()
-            .map(issues -> {
-                List<GitHubIssue> validIssues = issues.stream()
-                    .filter(issue -> {
-                        try {
-                            validationService.validateAndThrow(issue);
-                            return true;
-                        } catch (Exception e) {
-                            log.warn("Пропускаем невалидный issue: {}", e.getMessage());
-                            return false;
-                        }
-                    })
-                    .toList();
+                .get()
+                .uri(issuesPath)
+                .retrieve()
+                .onStatus(HttpStatusCode::is4xxClientError, response -> response.bodyToMono(String.class)
+                        .flatMap(body -> {
+                            String errorMsg = INVALID_LINK_MESSAGE + " Ответ сервера: " + body;
+                            return Mono.error(new InvalidLinkException(errorMsg));
+                        }))
+                .onStatus(HttpStatusCode::is5xxServerError, response -> response.bodyToMono(String.class)
+                        .flatMap(body -> {
+                            String errorMsg = "Сервер GitHub недоступен. Ответ сервера: " + body;
+                            return Mono.error(new NoResponceException(errorMsg));
+                        }))
+                .bodyToFlux(GitHubIssue.class)
+                .collectList()
+                .map(issues -> {
+                    List<GitHubIssue> validIssues = issues.stream()
+                            .filter(issue -> {
+                                try {
+                                    validationService.validateAndThrow(issue);
+                                    return true;
+                                } catch (Exception e) {
+                                    log.warn("Пропускаем невалидный issue: {}", e.getMessage());
+                                    return false;
+                                }
+                            })
+                            .toList();
 
-                log.info("У url {} найдено {} issues, из них {} валидных", url, issues.size(), validIssues.size());
-                if (validIssues.isEmpty()) {
-                    return LocalDateTime.now();
-                }
-                return validIssues.getFirst().updatedAt();
-            })
-            .block();
+                    log.info("У url {} найдено {} issues, из них {} валидных", url, issues.size(), validIssues.size());
+                    if (validIssues.isEmpty()) {
+                        return LocalDateTime.now();
+                    }
+                    return validIssues.getFirst().updatedAt();
+                })
+                .block();
     }
 
     public String extractRepoPath(String url) {
@@ -105,9 +100,9 @@ public class GitHubClient implements ExternalApiClient {
             return "/repos/" + parts[1] + "/" + parts[2];
         } catch (URISyntaxException | ArrayIndexOutOfBoundsException e) {
             log.atError()
-                .setMessage("Invalid GitHub URL format")
-                .addKeyValue("url", url)
-                .log();
+                    .setMessage("Invalid GitHub URL format")
+                    .addKeyValue("url", url)
+                    .log();
             throw new InvalidLinkException(INVALID_LINK_MESSAGE);
         }
     }
@@ -122,20 +117,21 @@ public class GitHubClient implements ExternalApiClient {
 
         List<GitHubIssue> issues = null;
         try {
-            issues = webClient.get()
-                .uri(repoPath + "/issues?since={since}&state=all", sinceStr)
-                .retrieve()
-                .onStatus(HttpStatusCode::is4xxClientError, response -> {
-                    log.warn("Ошибка 4xx при получении changes для URL: {}", url);
-                    return Mono.empty();
-                })
-                .onStatus(HttpStatusCode::is5xxServerError, response -> {
-                    log.warn("Ошибка 5xx при получении changes для URL: {}", url);
-                    return Mono.empty();
-                })
-                .bodyToFlux(GitHubIssue.class)
-                .collectList()
-                .block();
+            issues = webClient
+                    .get()
+                    .uri(repoPath + "/issues?since={since}&state=all", sinceStr)
+                    .retrieve()
+                    .onStatus(HttpStatusCode::is4xxClientError, response -> {
+                        log.warn("Ошибка 4xx при получении changes для URL: {}", url);
+                        return Mono.empty();
+                    })
+                    .onStatus(HttpStatusCode::is5xxServerError, response -> {
+                        log.warn("Ошибка 5xx при получении changes для URL: {}", url);
+                        return Mono.empty();
+                    })
+                    .bodyToFlux(GitHubIssue.class)
+                    .collectList()
+                    .block();
         } catch (Exception e) {
             log.warn("Ошибка при получении changes для URL {}: {}", url, e.getMessage());
         }
@@ -146,16 +142,17 @@ public class GitHubClient implements ExternalApiClient {
             for (GitHubIssue issue : issues) {
                 try {
                     validationService.validateAndThrow(issue);
-                    
+
                     LocalDateTime createdAt = issue.createdAt();
                     if (createdAt != null && createdAt.isAfter(since)) {
                         String type = issue.pullRequest() != null ? "pull_request" : "issue";
                         String title = issue.title() != null ? issue.title() : "Без названия";
-                        String username = issue.user() != null && issue.user().login() != null ? 
-                            issue.user().login() : "Unknown";
-                        String preview = issue.body() != null && !issue.body().isEmpty() ?
-                            issue.body().length() > 200 ? issue.body().substring(0, 200) : issue.body() :
-                            "";
+                        String username = issue.user() != null && issue.user().login() != null
+                                ? issue.user().login()
+                                : "Unknown";
+                        String preview = issue.body() != null && !issue.body().isEmpty()
+                                ? issue.body().length() > 200 ? issue.body().substring(0, 200) : issue.body()
+                                : "";
                         changes.add(new GitHubChange(type, title, username, createdAt, preview));
                     }
                 } catch (Exception e) {

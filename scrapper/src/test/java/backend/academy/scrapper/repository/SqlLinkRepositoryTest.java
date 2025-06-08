@@ -1,18 +1,17 @@
 package backend.academy.scrapper.repository;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import backend.academy.scrapper.BaseSqlIntegrationTest;
 import backend.academy.scrapper.dto.LinkDTO;
 import backend.academy.scrapper.dto.LinkResponse;
 import backend.academy.scrapper.entity.Filter;
 import backend.academy.scrapper.entity.Link;
 import backend.academy.scrapper.repository.impl.SqlLinkRepository;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-
 import java.time.LocalDateTime;
 import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 class SqlLinkRepositoryTest extends BaseSqlIntegrationTest {
     @Autowired
@@ -24,11 +23,8 @@ class SqlLinkRepositoryTest extends BaseSqlIntegrationTest {
     void shouldAddChat() {
         linkRepository.addChat(testChatId);
 
-        Integer count = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM chats WHERE id = ?",
-            Integer.class,
-            testChatId
-        );
+        Integer count =
+                jdbcTemplate.queryForObject("SELECT COUNT(*) FROM chats WHERE id = ?", Integer.class, testChatId);
 
         assertThat(count).isEqualTo(1);
     }
@@ -37,28 +33,17 @@ class SqlLinkRepositoryTest extends BaseSqlIntegrationTest {
     void shouldRemoveChat() {
         linkRepository.addChat(testChatId);
 
-        LinkDTO linkDTO = new LinkDTO(
-            "https://example.com",
-            List.of("java"),
-            List.of("filter1"),
-            LocalDateTime.now()
-        );
+        LinkDTO linkDTO = new LinkDTO("https://example.com", List.of("java"), List.of("filter1"), LocalDateTime.now());
 
         linkRepository.addLink(testChatId, linkDTO);
 
         linkRepository.removeChat(testChatId);
 
-        Integer chatCount = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM chats WHERE id = ?",
-            Integer.class,
-            testChatId
-        );
+        Integer chatCount =
+                jdbcTemplate.queryForObject("SELECT COUNT(*) FROM chats WHERE id = ?", Integer.class, testChatId);
 
         Integer chatLinkCount = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM chat_links WHERE chat_id = ?",
-            Integer.class,
-            testChatId
-        );
+                "SELECT COUNT(*) FROM chat_links WHERE chat_id = ?", Integer.class, testChatId);
 
         assertThat(chatCount).isZero();
         assertThat(chatLinkCount).isZero();
@@ -68,43 +53,32 @@ class SqlLinkRepositoryTest extends BaseSqlIntegrationTest {
     void shouldAddLink() {
         linkRepository.addChat(testChatId);
 
-        LinkDTO linkDTO = new LinkDTO(
-            "https://example.com",
-            List.of("java"),
-            List.of("filter1"),
-            LocalDateTime.now()
-        );
+        LinkDTO linkDTO = new LinkDTO("https://example.com", List.of("java"), List.of("filter1"), LocalDateTime.now());
 
         Long linkId = linkRepository.addLink(testChatId, linkDTO);
 
         assertThat(linkId).isPositive();
 
-        Integer linkCount = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM links WHERE url = ?",
-            Integer.class,
-            linkDTO.url()
-        );
+        Integer linkCount =
+                jdbcTemplate.queryForObject("SELECT COUNT(*) FROM links WHERE url = ?", Integer.class, linkDTO.url());
         assertThat(linkCount).isEqualTo(1);
 
         Integer chatLinkCount = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM chat_links WHERE chat_id = ? AND link_id = ?",
-            Integer.class,
-            testChatId, linkId
-        );
+                "SELECT COUNT(*) FROM chat_links WHERE chat_id = ? AND link_id = ?", Integer.class, testChatId, linkId);
         assertThat(chatLinkCount).isEqualTo(1);
 
         Integer tagCount = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM chat_link_tags WHERE chat_id = ? AND link_id = ?",
-            Integer.class,
-            testChatId, linkId
-        );
+                "SELECT COUNT(*) FROM chat_link_tags WHERE chat_id = ? AND link_id = ?",
+                Integer.class,
+                testChatId,
+                linkId);
         assertThat(tagCount).isEqualTo(1);
 
         Integer filterCount = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM chat_link_filters WHERE chat_id = ? AND link_id = ?",
-            Integer.class,
-            testChatId, linkId
-        );
+                "SELECT COUNT(*) FROM chat_link_filters WHERE chat_id = ? AND link_id = ?",
+                Integer.class,
+                testChatId,
+                linkId);
         assertThat(filterCount).isEqualTo(1);
     }
 
@@ -112,19 +86,11 @@ class SqlLinkRepositoryTest extends BaseSqlIntegrationTest {
     void shouldGetChatLinks() {
         linkRepository.addChat(testChatId);
 
-        LinkDTO linkDTO1 = new LinkDTO(
-            "https://example1.com",
-            List.of("java"),
-            List.of("filter1"),
-            LocalDateTime.now()
-        );
+        LinkDTO linkDTO1 =
+                new LinkDTO("https://example1.com", List.of("java"), List.of("filter1"), LocalDateTime.now());
 
-        LinkDTO linkDTO2 = new LinkDTO(
-            "https://example2.com",
-            List.of("java"),
-            List.of("filter1"),
-            LocalDateTime.now()
-        );
+        LinkDTO linkDTO2 =
+                new LinkDTO("https://example2.com", List.of("java"), List.of("filter1"), LocalDateTime.now());
 
         linkRepository.addLink(testChatId, linkDTO1);
         linkRepository.addLink(testChatId, linkDTO2);
@@ -132,8 +98,9 @@ class SqlLinkRepositoryTest extends BaseSqlIntegrationTest {
         List<LinkResponse> chatLinks = linkRepository.getChatLinks(testChatId);
 
         assertThat(chatLinks).hasSize(2);
-        assertThat(chatLinks).extracting(LinkResponse::url)
-            .containsExactlyInAnyOrder("https://example1.com", "https://example2.com");
+        assertThat(chatLinks)
+                .extracting(LinkResponse::url)
+                .containsExactlyInAnyOrder("https://example1.com", "https://example2.com");
     }
 
     @Test
@@ -141,12 +108,7 @@ class SqlLinkRepositoryTest extends BaseSqlIntegrationTest {
         linkRepository.addChat(testChatId);
 
         String url = "https://example-to-remove.com";
-        LinkDTO linkDTO = new LinkDTO(
-            url,
-            List.of("java"),
-            List.of("filter1"),
-            LocalDateTime.now()
-        );
+        LinkDTO linkDTO = new LinkDTO(url, List.of("java"), List.of("filter1"), LocalDateTime.now());
 
         linkRepository.addLink(testChatId, linkDTO);
 
@@ -156,24 +118,24 @@ class SqlLinkRepositoryTest extends BaseSqlIntegrationTest {
         assertThat(removedLink.url()).isEqualTo(url);
 
         Integer chatLinkCount = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM chat_links WHERE chat_id = ? AND link_id = ?",
-            Integer.class,
-            testChatId, removedLink.id()
-        );
+                "SELECT COUNT(*) FROM chat_links WHERE chat_id = ? AND link_id = ?",
+                Integer.class,
+                testChatId,
+                removedLink.id());
         assertThat(chatLinkCount).isZero();
 
         Integer tagCount = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM chat_link_tags WHERE chat_id = ? AND link_id = ?",
-            Integer.class,
-            testChatId, removedLink.id()
-        );
+                "SELECT COUNT(*) FROM chat_link_tags WHERE chat_id = ? AND link_id = ?",
+                Integer.class,
+                testChatId,
+                removedLink.id());
         assertThat(tagCount).isZero();
 
         Integer filterCount = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM chat_link_filters WHERE chat_id = ? AND link_id = ?",
-            Integer.class,
-            testChatId, removedLink.id()
-        );
+                "SELECT COUNT(*) FROM chat_link_filters WHERE chat_id = ? AND link_id = ?",
+                Integer.class,
+                testChatId,
+                removedLink.id());
         assertThat(filterCount).isZero();
     }
 
@@ -183,11 +145,7 @@ class SqlLinkRepositoryTest extends BaseSqlIntegrationTest {
 
         String url = "https://example-to-update.com";
         LinkDTO linkDTO = new LinkDTO(
-            url,
-            List.of("java"),
-            List.of("filter1"),
-            LocalDateTime.now().minusDays(1)
-        );
+                url, List.of("java"), List.of("filter1"), LocalDateTime.now().minusDays(1));
 
         linkRepository.addLink(testChatId, linkDTO);
 
@@ -195,11 +153,8 @@ class SqlLinkRepositoryTest extends BaseSqlIntegrationTest {
 
         linkRepository.updateLastUpdatedForLink(url, newTime);
 
-        LocalDateTime updatedTime = jdbcTemplate.queryForObject(
-            "SELECT last_updated FROM links WHERE url = ?",
-            LocalDateTime.class,
-            url
-        );
+        LocalDateTime updatedTime =
+                jdbcTemplate.queryForObject("SELECT last_updated FROM links WHERE url = ?", LocalDateTime.class, url);
 
         assertThat(updatedTime).isEqualToIgnoringNanos(newTime);
     }
@@ -214,11 +169,7 @@ class SqlLinkRepositoryTest extends BaseSqlIntegrationTest {
 
         String url = "https://shared-link.com";
         LinkDTO linkDTO = new LinkDTO(
-            url,
-            List.of("java"),
-            List.of("filter1"),
-            LocalDateTime.now().minusDays(1)
-        );
+                url, List.of("java"), List.of("filter1"), LocalDateTime.now().minusDays(1));
 
         linkRepository.addLink(chatId1, linkDTO);
         linkRepository.addLink(chatId2, linkDTO);
@@ -234,11 +185,7 @@ class SqlLinkRepositoryTest extends BaseSqlIntegrationTest {
         linkRepository.addChat(testChatId);
         for (int i = 1; i <= 5; i++) {
             LinkDTO linkDTO = new LinkDTO(
-                "https://example" + i + ".com",
-                List.of("java"),
-                List.of("filter1"),
-                LocalDateTime.now()
-            );
+                    "https://example" + i + ".com", List.of("java"), List.of("filter1"), LocalDateTime.now());
             linkRepository.addLink(testChatId, linkDTO);
         }
 
@@ -260,11 +207,8 @@ class SqlLinkRepositoryTest extends BaseSqlIntegrationTest {
         assertThat(filter.name()).isEqualTo(filterName);
         assertThat(filter.id()).isNotNull();
 
-        Integer count = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM filters WHERE name = ?",
-            Integer.class,
-            filterName
-        );
+        Integer count =
+                jdbcTemplate.queryForObject("SELECT COUNT(*) FROM filters WHERE name = ?", Integer.class, filterName);
         assertThat(count).isEqualTo(1);
     }
 
@@ -278,11 +222,8 @@ class SqlLinkRepositoryTest extends BaseSqlIntegrationTest {
         assertThat(foundFilter.id()).isEqualTo(existingFilter.id());
         assertThat(foundFilter.name()).isEqualTo(filterName);
 
-        Integer count = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM filters WHERE name = ?",
-            Integer.class,
-            filterName
-        );
+        Integer count =
+                jdbcTemplate.queryForObject("SELECT COUNT(*) FROM filters WHERE name = ?", Integer.class, filterName);
         assertThat(count).isEqualTo(1);
     }
 
@@ -293,13 +234,10 @@ class SqlLinkRepositoryTest extends BaseSqlIntegrationTest {
         List<Filter> filters = linkRepository.findOrCreateFiltersByNames(filterNames);
 
         assertThat(filters).hasSize(3);
-        assertThat(filters.stream().map(Filter::name))
-            .containsExactlyInAnyOrder("issues", "pulls", "releases");
+        assertThat(filters.stream().map(Filter::name)).containsExactlyInAnyOrder("issues", "pulls", "releases");
 
         Integer count = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM filters WHERE name IN ('issues', 'pulls', 'releases')",
-            Integer.class
-        );
+                "SELECT COUNT(*) FROM filters WHERE name IN ('issues', 'pulls', 'releases')", Integer.class);
         assertThat(count).isEqualTo(3);
     }
 

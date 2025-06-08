@@ -7,8 +7,8 @@ import java.util.List;
 
 public interface LinkScheduler {
     void checkLink(Link link);
-    
+
     List<? extends Change> getChanges(String url, LocalDateTime since);
-    
+
     boolean supports(String url);
-} 
+}

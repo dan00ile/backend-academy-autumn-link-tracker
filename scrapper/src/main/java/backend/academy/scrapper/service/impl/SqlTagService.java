@@ -1,18 +1,17 @@
 package backend.academy.scrapper.service.impl;
 
 import backend.academy.scrapper.dto.CreateTagRequest;
+import backend.academy.scrapper.dto.ListTagsResponse;
 import backend.academy.scrapper.dto.TagDTO;
 import backend.academy.scrapper.dto.TagResponse;
-import backend.academy.scrapper.dto.ListTagsResponse;
 import backend.academy.scrapper.exception.ChatLinkNotFoundException;
 import backend.academy.scrapper.exception.ChatNotFoundException;
 import backend.academy.scrapper.exception.TagNotFoundException;
 import backend.academy.scrapper.repository.impl.SqlTagRepository;
 import backend.academy.scrapper.service.TagService;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @RequiredArgsConstructor
 public class SqlTagService implements TagService {
@@ -27,24 +26,25 @@ public class SqlTagService implements TagService {
 
     @Override
     public TagResponse getTagById(Long id) {
-        TagDTO tag = tagRepository.getTagById(id)
-            .orElseThrow(() -> new TagNotFoundException("Тег с ID " + id + " не найден"));
+        TagDTO tag = tagRepository
+                .getTagById(id)
+                .orElseThrow(() -> new TagNotFoundException("Тег с ID " + id + " не найден"));
         return new TagResponse(tag.id(), tag.name());
     }
 
     @Override
     public TagResponse getTagByName(String name) {
-        TagDTO tag = tagRepository.getTagByName(name)
-            .orElseThrow(() -> new TagNotFoundException("Тег с именем " + name + " не найден"));
+        TagDTO tag = tagRepository
+                .getTagByName(name)
+                .orElseThrow(() -> new TagNotFoundException("Тег с именем " + name + " не найден"));
         return new TagResponse(tag.id(), tag.name());
     }
 
     @Override
     public ListTagsResponse getAllTags() {
         List<TagDTO> tags = tagRepository.getAllTags();
-        List<TagResponse> responses = tags.stream()
-            .map(tag -> new TagResponse(tag.id(), tag.name()))
-            .toList();
+        List<TagResponse> responses =
+                tags.stream().map(tag -> new TagResponse(tag.id(), tag.name())).toList();
         return new ListTagsResponse(responses, responses.size());
     }
 
@@ -63,8 +63,8 @@ public class SqlTagService implements TagService {
         if (tagRepository.chatNotExist(chatId)) {
             throw new ChatNotFoundException("Чат с ID " + chatId + " не найден");
         }
-        TagDTO tag = tagRepository.getTagByName(request.name())
-            .orElseGet(() -> tagRepository.createTag(request.name()));
+        TagDTO tag =
+                tagRepository.getTagByName(request.name()).orElseGet(() -> tagRepository.createTag(request.name()));
         tagRepository.addTagToChat(chatId, tag.id());
         return new TagResponse(tag.id(), tag.name());
     }
@@ -75,8 +75,8 @@ public class SqlTagService implements TagService {
             throw new ChatNotFoundException("Чат с ID " + chatId + " не найден");
         }
         return tagRepository.getTagsForChat(chatId).stream()
-            .map(tag -> new TagResponse(tag.id(), tag.name()))
-            .toList();
+                .map(tag -> new TagResponse(tag.id(), tag.name()))
+                .toList();
     }
 
     @Override
@@ -112,8 +112,8 @@ public class SqlTagService implements TagService {
             throw new ChatLinkNotFoundException("Связь между чатом и ссылкой не найдена");
         }
         return tagRepository.getTagsForLink(chatId, linkId).stream()
-            .map(tag -> new TagResponse(tag.id(), tag.name()))
-            .toList();
+                .map(tag -> new TagResponse(tag.id(), tag.name()))
+                .toList();
     }
 
     @Override
@@ -125,7 +125,8 @@ public class SqlTagService implements TagService {
         if (tagRepository.tagNotExist(tagId)) {
             throw new TagNotFoundException("Тег с ID " + tagId + " не найден");
         }
-        if (tagRepository.getTagsForChat(chatId).stream().noneMatch(tag -> tag.id().equals(tagId))) {
+        if (tagRepository.getTagsForChat(chatId).stream()
+                .noneMatch(tag -> tag.id().equals(tagId))) {
             tagRepository.addTagToChat(chatId, tagId);
         }
         tagRepository.addTagToLink(chatId, linkId, tagId);
@@ -149,16 +150,15 @@ public class SqlTagService implements TagService {
             throw new ChatLinkNotFoundException("Связь между чатом и ссылкой не найдена");
         }
         return tagRepository.getAvailableTagsForLink(chatId, linkId).stream()
-            .map(tag -> new TagResponse(tag.id(), tag.name()))
-            .toList();
+                .map(tag -> new TagResponse(tag.id(), tag.name()))
+                .toList();
     }
 
     @Override
     @Transactional
     public backend.academy.scrapper.entity.Tag findOrCreateByName(String name) {
-        TagDTO tagDto = tagRepository.getTagByName(name)
-            .orElseGet(() -> tagRepository.createTag(name));
-        
+        TagDTO tagDto = tagRepository.getTagByName(name).orElseGet(() -> tagRepository.createTag(name));
+
         backend.academy.scrapper.entity.Tag tag = new backend.academy.scrapper.entity.Tag();
         tag.id(tagDto.id());
         tag.name(tagDto.name());

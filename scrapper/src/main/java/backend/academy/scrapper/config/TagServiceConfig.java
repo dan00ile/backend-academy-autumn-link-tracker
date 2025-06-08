@@ -19,14 +19,11 @@ public class TagServiceConfig {
     @Bean
     @ConditionalOnProperty(name = "app.access-type", havingValue = "ORM", matchIfMissing = true)
     public TagService ormTagService(
-        ChatLinkRepository chatLinkRepository,
-        ChatRepository chatRepository,
-        TagRepository tagRepository,
-        ChatTagRepository chatTagRepository) {
-        return new OrmTagService(tagRepository,
-            chatRepository,
-            chatLinkRepository,
-            chatTagRepository);
+            ChatLinkRepository chatLinkRepository,
+            ChatRepository chatRepository,
+            TagRepository tagRepository,
+            ChatTagRepository chatTagRepository) {
+        return new OrmTagService(tagRepository, chatRepository, chatLinkRepository, chatTagRepository);
     }
 
     @Bean

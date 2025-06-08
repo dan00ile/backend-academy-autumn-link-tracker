@@ -10,12 +10,12 @@ import backend.academy.scrapper.service.ChatLinkService;
 import backend.academy.scrapper.service.ChatService;
 import backend.academy.scrapper.sheduler.LinkChecker;
 import jakarta.validation.Valid;
+import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import java.time.LocalDateTime;
 
 @Slf4j
 @RestController

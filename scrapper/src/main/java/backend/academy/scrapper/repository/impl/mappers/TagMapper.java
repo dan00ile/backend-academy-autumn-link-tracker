@@ -1,9 +1,9 @@
 package backend.academy.scrapper.repository.impl.mappers;
 
 import backend.academy.scrapper.dto.TagDTO;
-import org.springframework.stereotype.Component;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import org.springframework.stereotype.Component;
 
 @Component
 public class TagMapper {

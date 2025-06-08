@@ -1,10 +1,10 @@
 package backend.academy.scrapper.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import backend.academy.scrapper.BaseSqlIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 class SqlChatServiceIntegrationTest extends BaseSqlIntegrationTest {
 
@@ -17,11 +17,7 @@ class SqlChatServiceIntegrationTest extends BaseSqlIntegrationTest {
 
         chatService.addChat(chatId);
 
-        Integer count = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM chats WHERE id = ?",
-            Integer.class,
-            chatId
-        );
+        Integer count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM chats WHERE id = ?", Integer.class, chatId);
         assertThat(count).isEqualTo(1);
     }
 
@@ -32,11 +28,7 @@ class SqlChatServiceIntegrationTest extends BaseSqlIntegrationTest {
 
         chatService.addChat(chatId);
 
-        Integer count = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM chats WHERE id = ?",
-            Integer.class,
-            chatId
-        );
+        Integer count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM chats WHERE id = ?", Integer.class, chatId);
         assertThat(count).isEqualTo(1);
     }
 
@@ -47,11 +39,7 @@ class SqlChatServiceIntegrationTest extends BaseSqlIntegrationTest {
 
         chatService.removeChat(chatId);
 
-        Integer count = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM chats WHERE id = ?",
-            Integer.class,
-            chatId
-        );
+        Integer count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM chats WHERE id = ?", Integer.class, chatId);
         assertThat(count).isEqualTo(0);
     }
 
@@ -73,4 +61,4 @@ class SqlChatServiceIntegrationTest extends BaseSqlIntegrationTest {
 
         assertThat(exists).isFalse();
     }
-} 
+}

@@ -26,8 +26,8 @@ public class BotController {
             return ResponseEntity.badRequest().build();
         }
 
-        botService.sendMessages(update.tgChatIds(), "Обновление по ссылке: " + update.url() +
-                "\n\n" + update.description());
+        botService.sendMessages(
+                update.tgChatIds(), "Обновление по ссылке: " + update.url() + "\n\n" + update.description());
 
         return ResponseEntity.ok().build();
     }

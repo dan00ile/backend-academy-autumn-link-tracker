@@ -1,7 +1,8 @@
 package backend.academy.scrapper.repository;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import backend.academy.scrapper.ScrapperTestConfiguration;
-import org.springframework.context.annotation.Import;
 import backend.academy.scrapper.entity.Chat;
 import backend.academy.scrapper.entity.ChatTag;
 import backend.academy.scrapper.entity.ChatTagId;
@@ -9,17 +10,15 @@ import backend.academy.scrapper.entity.Tag;
 import backend.academy.scrapper.repository.impl.orm.ChatRepository;
 import backend.academy.scrapper.repository.impl.orm.ChatTagRepository;
 import backend.academy.scrapper.repository.impl.orm.TagRepository;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.context.annotation.Import;
 import org.testcontainers.junit.jupiter.Testcontainers;
-
-import java.util.List;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
 @Testcontainers
@@ -58,11 +57,7 @@ class JpaChatTagRepositoryTest {
     @Test
     void shouldSaveChatTag() {
         ChatTagId chatTagId = new ChatTagId(chat1.id(), tag1.id());
-        ChatTag chatTag = ChatTag.builder()
-                .id(chatTagId)
-                .chat(chat1)
-                .tag(tag1)
-                .build();
+        ChatTag chatTag = ChatTag.builder().id(chatTagId).chat(chat1).tag(tag1).build();
 
         ChatTag savedChatTag = chatTagRepository.save(chatTag);
 
@@ -90,8 +85,7 @@ class JpaChatTagRepositoryTest {
         List<ChatTag> chatTags = chatTagRepository.findByChatId(chat1.id());
 
         assertThat(chatTags).hasSize(2);
-        assertThat(chatTags).extracting(chatTag -> chatTag.tag().name())
-                .containsExactlyInAnyOrder("java", "spring");
+        assertThat(chatTags).extracting(chatTag -> chatTag.tag().name()).containsExactlyInAnyOrder("java", "spring");
     }
 
     @Test
@@ -113,8 +107,7 @@ class JpaChatTagRepositoryTest {
         List<ChatTag> chatTags = chatTagRepository.findByTagId(tag1.id());
 
         assertThat(chatTags).hasSize(2);
-        assertThat(chatTags).extracting(chatTag -> chatTag.chat().id())
-                .containsExactlyInAnyOrder(1001L, 1002L);
+        assertThat(chatTags).extracting(chatTag -> chatTag.chat().id()).containsExactlyInAnyOrder(1001L, 1002L);
     }
 
     @Test
@@ -143,11 +136,7 @@ class JpaChatTagRepositoryTest {
     @Test
     void shouldDeleteByChatIdAndTagId() {
         ChatTagId chatTagId = new ChatTagId(chat1.id(), tag1.id());
-        ChatTag chatTag = ChatTag.builder()
-                .id(chatTagId)
-                .chat(chat1)
-                .tag(tag1)
-                .build();
+        ChatTag chatTag = ChatTag.builder().id(chatTagId).chat(chat1).tag(tag1).build();
         chatTagRepository.save(chatTag);
 
         chatTagRepository.deleteByChatIdAndTagId(chat1.id(), tag1.id());

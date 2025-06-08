@@ -5,7 +5,6 @@ import backend.academy.scrapper.repository.impl.orm.ChatLinkRepository;
 import backend.academy.scrapper.repository.impl.orm.ChatRepository;
 import backend.academy.scrapper.repository.impl.orm.ChatTagRepository;
 import backend.academy.scrapper.service.ChatLinkService;
-import backend.academy.scrapper.service.ChatService;
 import backend.academy.scrapper.service.FilterService;
 import backend.academy.scrapper.service.LinkService;
 import backend.academy.scrapper.service.TagService;
@@ -20,30 +19,19 @@ public class ChatLinkServiceConfig {
     @Bean
     @ConditionalOnProperty(name = "app.access-type", havingValue = "ORM", matchIfMissing = true)
     public ChatLinkService ormChatLinkService(
-        ChatLinkRepository chatLinkRepository,
-        ChatRepository chatRepository,
-        ChatTagRepository chatTagRepository,
-        LinkService linkService,
-        TagService tagService,
-        FilterService filterService
-    ) {
+            ChatLinkRepository chatLinkRepository,
+            ChatRepository chatRepository,
+            ChatTagRepository chatTagRepository,
+            LinkService linkService,
+            TagService tagService,
+            FilterService filterService) {
         return new OrmChatLinkService(
-            chatLinkRepository,
-            chatRepository,
-            chatTagRepository,
-            linkService,
-            tagService,
-            filterService
-        );
+                chatLinkRepository, chatRepository, chatTagRepository, linkService, tagService, filterService);
     }
 
     @Bean
     @ConditionalOnProperty(name = "app.access-type", havingValue = "SQL")
-    public ChatLinkService sqlChatLinkService(
-        LinkRepository sqlLinkRepository
-    ) {
-        return new SqlChatLinkService(
-            sqlLinkRepository
-        );
+    public ChatLinkService sqlChatLinkService(LinkRepository sqlLinkRepository) {
+        return new SqlChatLinkService(sqlLinkRepository);
     }
 }

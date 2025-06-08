@@ -1,5 +1,7 @@
 package backend.academy.scrapper.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import backend.academy.scrapper.BaseOrmIntegrationTest;
 import backend.academy.scrapper.entity.Chat;
 import backend.academy.scrapper.entity.Link;
@@ -7,13 +9,10 @@ import backend.academy.scrapper.repository.impl.orm.ChatRepository;
 import backend.academy.scrapper.repository.impl.orm.LinkRepository;
 import backend.academy.scrapper.service.impl.MyOrmLinkService;
 import backend.academy.scrapper.service.impl.OrmChatService;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-
 import java.time.LocalDateTime;
 import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 class OrmServiceIntegrationTest extends BaseOrmIntegrationTest {
 
@@ -102,4 +101,4 @@ class OrmServiceIntegrationTest extends BaseOrmIntegrationTest {
         Link updatedLink = linkService.findByUrl(url);
         assertThat(updatedLink.lastUpdated()).isEqualTo(newTime);
     }
-} 
+}
