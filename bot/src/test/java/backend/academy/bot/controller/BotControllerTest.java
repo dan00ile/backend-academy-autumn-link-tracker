@@ -2,16 +2,19 @@ package backend.academy.bot.controller;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import backend.academy.bot.dto.LinkUpdate;
 import backend.academy.bot.service.BotService;
+import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 @ExtendWith(MockitoExtension.class)
@@ -24,17 +27,99 @@ class BotControllerTest {
 
     @Test
     void receiveUpdate_ValidRequest_SendsMessages() {
-        LinkUpdate update = new LinkUpdate("http://example.com", "Description" ,List.of(123L));
+        LinkUpdate update = new LinkUpdate(1L, "http://example.com", "Описание обновления", List.of(123L));
 
         ResponseEntity<?> response = controller.receiveUpdate(update);
 
-        Mockito.verify(botService, times(1)).sendMessages(List.of(123L), "Обновление по ссылке: http://example.com");
-        assertEquals(200, response.getStatusCode().value());
+        verify(botService, times(1)).sendMessages(List.of(123L), 
+            "Обновление по ссылке: http://example.com\n\nОписание обновления");
+        assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
     @Test
     void receiveUpdate_InvalidRequest_ReturnsBadRequest() {
-        ResponseEntity<?> response1 = controller.receiveUpdate(null);
-        assertEquals(400, response1.getStatusCode().value());
+        ResponseEntity<?> response = controller.receiveUpdate(null);
+        
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        verifyNoInteractions(botService);
+    }
+
+    @Test
+    void receiveUpdate_MultipleChatIds_SendsToAllChats() {
+        List<Long> chatIds = List.of(123L, 456L, 789L);
+        LinkUpdate update = new LinkUpdate(2L, "https://github.com/user/repo", "Новый коммит", chatIds);
+
+        ResponseEntity<?> response = controller.receiveUpdate(update);
+
+        verify(botService, times(1)).sendMessages(chatIds, 
+            "Обновление по ссылке: https://github.com/user/repo\n\nНовый коммит");
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void receiveUpdate_EmptyChatIdsList_SendsMessages() {
+        LinkUpdate update = new LinkUpdate(3L, "http://test.com", "Тест", Collections.emptyList());
+
+        ResponseEntity<?> response = controller.receiveUpdate(update);
+
+        verify(botService, times(1)).sendMessages(Collections.emptyList(), 
+            "Обновление по ссылке: http://test.com\n\nТест");
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void receiveUpdate_NullDescription_HandlesGracefully() {
+        LinkUpdate update = new LinkUpdate(4L, "http://example.com", null, List.of(123L));
+
+        ResponseEntity<?> response = controller.receiveUpdate(update);
+
+        verify(botService, times(1)).sendMessages(List.of(123L), 
+            "Обновление по ссылке: http://example.com\n\nnull");
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void receiveUpdate_EmptyDescription_HandlesGracefully() {
+        LinkUpdate update = new LinkUpdate(5L, "http://example.com", "", List.of(456L));
+
+        ResponseEntity<?> response = controller.receiveUpdate(update);
+
+        verify(botService, times(1)).sendMessages(List.of(456L), 
+            "Обновление по ссылке: http://example.com\n\n");
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void receiveUpdate_LongUrl_HandlesCorrectly() {
+        String longUrl = "https://very-long-domain-name.com/path/to/resource/with/many/segments/and/parameters?param1=value1&param2=value2";
+        LinkUpdate update = new LinkUpdate(6L, longUrl, "Длинная ссылка", List.of(789L));
+
+        ResponseEntity<?> response = controller.receiveUpdate(update);
+
+        verify(botService, times(1)).sendMessages(List.of(789L), 
+            "Обновление по ссылке: " + longUrl + "\n\nДлинная ссылка");
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void receiveUpdate_SpecialCharactersInDescription_HandlesCorrectly() {
+        LinkUpdate update = new LinkUpdate(7L, "http://example.com", "Описание с эмодзи 🚀 и спец. символами @#$%", List.of(111L));
+
+        ResponseEntity<?> response = controller.receiveUpdate(update);
+
+        verify(botService, times(1)).sendMessages(List.of(111L), 
+            "Обновление по ссылке: http://example.com\n\nОписание с эмодзи 🚀 и спец. символами @#$%");
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void receiveUpdate_SingleChatId_Works() {
+        LinkUpdate update = new LinkUpdate(8L, "http://single.com", "Одиночный чат", List.of(999L));
+
+        ResponseEntity<?> response = controller.receiveUpdate(update);
+
+        verify(botService, times(1)).sendMessages(List.of(999L), 
+            "Обновление по ссылке: http://single.com\n\nОдиночный чат");
+        assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 }

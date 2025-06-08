@@ -24,6 +24,9 @@ public enum BotCommands {
     }
 
     public static BotCommands fromString(String text) {
+        if (text == null) {
+            return null;
+        }
         for (BotCommands cmd : values()) {
             if (cmd.command.equalsIgnoreCase(text.trim())) {
                 return cmd;
