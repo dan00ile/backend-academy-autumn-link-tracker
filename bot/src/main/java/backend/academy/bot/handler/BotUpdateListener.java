@@ -16,10 +16,20 @@ public class BotUpdateListener implements UpdatesListener {
 
     @Override
     public int process(List<Update> updates) {
-        log.info("Received {} updates", updates.size());
-        for (Update update : updates) {
-            botService.handleUpdate(update);
+        try {
+            log.info("Received {} updates", updates.size());
+            for (Update update : updates) {
+                try {
+                    botService.handleUpdate(update);
+                } catch (Exception e) {
+                    log.error("Ошибка при обработке update: {}", e.getMessage(), e);
+                }
+            }
+            return CONFIRMED_UPDATES_ALL;
+        } catch (Exception e) {
+            log.error("Критическая ошибка в BotUpdateListener: {}", e.getMessage(), e);
+            // Возвращаем CONFIRMED_UPDATES_ALL, чтобы предотвратить бесконечный цикл переподключений
+            return CONFIRMED_UPDATES_ALL;
         }
-        return CONFIRMED_UPDATES_ALL;
     }
 }

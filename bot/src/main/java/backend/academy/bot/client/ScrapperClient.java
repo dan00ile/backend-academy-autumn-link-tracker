@@ -183,47 +183,57 @@ public class ScrapperClient {
     }
 
     public List<TagResponse> getTagsForLink(long chatId, long linkId) {
-        return webClient
-            .get()
-            .uri("/tags/link/{linkId}", linkId)
-            .header("Tg-Chat-Id", String.valueOf(chatId))
-            .accept(MediaType.APPLICATION_JSON)
-            .retrieve()
-            .onStatus(HttpStatusCode::is4xxClientError, response -> {
-                log.error("Ошибка 4xx при получении тегов для ссылки: {}", linkId);
-                return response.bodyToMono(String.class)
-                    .flatMap(body -> Mono.error(new InvalidLinkException("Ошибка получения тегов: " + body)));
-            })
-            .onStatus(HttpStatusCode::is5xxServerError, response -> {
-                log.error("Ошибка 5xx при получении тегов для ссылки: {}", linkId);
-                return response.bodyToMono(String.class)
-                    .flatMap(body -> Mono.error(new NoResponceException("Ошибка сервера: " + body)));
-            })
-            .bodyToMono(new ParameterizedTypeReference<List<TagResponse>>() {
-            })
-            .block();
+        try {
+            return webClient
+                .get()
+                .uri("/tags/link/{linkId}", linkId)
+                .header("Tg-Chat-Id", String.valueOf(chatId))
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .onStatus(HttpStatusCode::is4xxClientError, response -> {
+                    log.error("Ошибка 4xx при получении тегов для ссылки: {}", linkId);
+                    return response.bodyToMono(String.class)
+                        .flatMap(body -> Mono.error(new InvalidLinkException("Ошибка получения тегов: " + body)));
+                })
+                .onStatus(HttpStatusCode::is5xxServerError, response -> {
+                    log.error("Ошибка 5xx при получении тегов для ссылки: {}", linkId);
+                    return response.bodyToMono(String.class)
+                        .flatMap(body -> Mono.error(new NoResponceException("Ошибка сервера: " + body)));
+                })
+                .bodyToMono(new ParameterizedTypeReference<List<TagResponse>>() {
+                })
+                .block();
+        } catch (Exception e) {
+            log.error("Неожиданная ошибка при получении тегов для ссылки {}: {}", linkId, e.getMessage());
+            throw new NoResponceException("Сервер недоступен");
+        }
     }
 
     public List<TagResponse> getAvailableTags(long chatId, long linkId) {
-        return webClient
-            .get()
-            .uri("/tags/link/{linkId}/available", linkId)
-            .header("Tg-Chat-Id", String.valueOf(chatId))
-            .accept(MediaType.APPLICATION_JSON)
-            .retrieve()
-            .onStatus(HttpStatusCode::is4xxClientError, response -> {
-                log.error(" Ошибка 4xx при получении доступных тегов для ссылки: {}", linkId);
-                return response.bodyToMono(String.class)
-                    .flatMap(body -> Mono.error(new InvalidLinkException("Ошибка получения тегов: " + body)));
-            })
-            .onStatus(HttpStatusCode::is5xxServerError, response -> {
-                log.error("Ошибка 5xx при получении доступных тегов для ссылки: {}", linkId);
-                return response.bodyToMono(String.class)
-                    .flatMap(body -> Mono.error(new NoResponceException("Ошибка сервера: " + body)));
-            })
-            .bodyToMono(new ParameterizedTypeReference<List<TagResponse>>() {
-            })
-            .block();
+        try {
+            return webClient
+                .get()
+                .uri("/tags/link/{linkId}/available", linkId)
+                .header("Tg-Chat-Id", String.valueOf(chatId))
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .onStatus(HttpStatusCode::is4xxClientError, response -> {
+                    log.error(" Ошибка 4xx при получении доступных тегов для ссылки: {}", linkId);
+                    return response.bodyToMono(String.class)
+                        .flatMap(body -> Mono.error(new InvalidLinkException("Ошибка получения тегов: " + body)));
+                })
+                .onStatus(HttpStatusCode::is5xxServerError, response -> {
+                    log.error("Ошибка 5xx при получении доступных тегов для ссылки: {}", linkId);
+                    return response.bodyToMono(String.class)
+                        .flatMap(body -> Mono.error(new NoResponceException("Ошибка сервера: " + body)));
+                })
+                .bodyToMono(new ParameterizedTypeReference<List<TagResponse>>() {
+                })
+                .block();
+        } catch (Exception e) {
+            log.error("Неожиданная ошибка при получении доступных тегов для ссылки {}: {}", linkId, e.getMessage());
+            throw new NoResponceException("Сервер недоступен");
+        }
     }
 
     public void addTagToLink(long chatId, long linkId, long tagId) {

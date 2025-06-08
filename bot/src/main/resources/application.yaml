@@ -1,5 +1,5 @@
 app:
-  telegram-token: ${TELEGRAM_TOKEN}
+  telegram-token: ${TELEGRAM_TOKEN:MISSING_TOKEN}
 
 scrapper:
   base-url: "http://localhost:8081/scrapper/api/v1"

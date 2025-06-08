@@ -27,8 +27,15 @@ public class BotService {
 
     @PostConstruct
     public void init() {
-        bot.setUpdatesListener(new BotUpdateListener(this));
-        setMyCommands();
+        try {
+            log.info("Инициализация Telegram бота...");
+            bot.setUpdatesListener(new BotUpdateListener(this));
+            setMyCommands();
+            log.info("Telegram бот успешно инициализирован");
+        } catch (Exception e) {
+            log.error("Ошибка при инициализации Telegram бота: {}", e.getMessage(), e);
+            throw new RuntimeException("Не удалось инициализировать Telegram бота. Проверьте TELEGRAM_TOKEN", e);
+        }
     }
 
     private void setMyCommands() {
