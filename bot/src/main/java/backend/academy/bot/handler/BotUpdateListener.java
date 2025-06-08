@@ -28,7 +28,6 @@ public class BotUpdateListener implements UpdatesListener {
             return CONFIRMED_UPDATES_ALL;
         } catch (Exception e) {
             log.error("Критическая ошибка в BotUpdateListener: {}", e.getMessage(), e);
-            // Возвращаем CONFIRMED_UPDATES_ALL, чтобы предотвратить бесконечный цикл переподключений
             return CONFIRMED_UPDATES_ALL;
         }
     }

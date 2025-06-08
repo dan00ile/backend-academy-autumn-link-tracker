@@ -62,8 +62,10 @@ class BotCommandsTest {
         BotCommands[] commands = BotCommands.values();
         for (int i = 0; i < commands.length; i++) {
             for (int j = i + 1; j < commands.length; j++) {
-                assertNotEquals(commands[i].command(), commands[j].command(),
-                    "Команды должны быть уникальными: " + commands[i] + " и " + commands[j]);
+                assertNotEquals(
+                        commands[i].command(),
+                        commands[j].command(),
+                        "Команды должны быть уникальными: " + commands[i] + " и " + commands[j]);
             }
         }
     }
@@ -100,4 +102,4 @@ class BotCommandsTest {
         assertNull(BotCommands.fromString("/help_extra"));
         assertNull(BotCommands.fromString("prefix_/start"));
     }
-} 
+}

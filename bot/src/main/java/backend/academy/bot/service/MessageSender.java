@@ -15,7 +15,11 @@ public class MessageSender {
 
     public void sendMessage(long chatId, String text) {
         SendMessage request = new SendMessage(chatId, text);
-        log.atInfo().setMessage("Отправка сообщения").addKeyValue("chatId", chatId).addKeyValue("text", text).log();
+        log.atInfo()
+                .setMessage("Отправка сообщения")
+                .addKeyValue("chatId", chatId)
+                .addKeyValue("text", text)
+                .log();
         bot.execute(request);
     }
 

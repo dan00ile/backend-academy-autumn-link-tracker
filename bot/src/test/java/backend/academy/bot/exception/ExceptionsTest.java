@@ -106,8 +106,8 @@ class ExceptionsTest {
 
     @Test
     void exceptions_WithLongMessages_StoreCorrectly() {
-        String longMessage = "Очень длинное сообщение об ошибке которое содержит много информации " +
-                           "о том что произошло и как это исправить и почему это случилось";
+        String longMessage = "Очень длинное сообщение об ошибке которое содержит много информации "
+                + "о том что произошло и как это исправить и почему это случилось";
 
         InvalidLinkException exception = new InvalidLinkException(longMessage);
         assertEquals(longMessage, exception.getMessage());

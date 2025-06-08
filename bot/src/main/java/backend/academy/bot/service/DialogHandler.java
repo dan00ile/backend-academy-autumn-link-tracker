@@ -97,7 +97,8 @@ public class DialogHandler {
         try {
             TagResponse tagResponse = scrapperClient.createTag(chatId, tagName);
             dialogRepository.removeDialog(chatId);
-            messageSender.sendMessage(chatId, "Тег успешно создан: " + tagResponse.name() + " (ID: " + tagResponse.id() + ")");
+            messageSender.sendMessage(
+                    chatId, "Тег успешно создан: " + tagResponse.name() + " (ID: " + tagResponse.id() + ")");
         } catch (TagAlreadyExistsException e) {
             messageSender.sendMessage(chatId, "Такой тег уже существует. Введите другое название:");
         } catch (InvalidLinkException | NoResponceException e) {
@@ -120,8 +121,11 @@ public class DialogHandler {
 
             StringBuilder response = new StringBuilder("Выберите ID тега для добавления:\n");
             for (TagResponse tag : availableTags) {
-                response.append("ID: ").append(tag.id())
-                       .append(", Название: ").append(tag.name()).append("\n");
+                response.append("ID: ")
+                        .append(tag.id())
+                        .append(", Название: ")
+                        .append(tag.name())
+                        .append("\n");
             }
 
             dialog.state(DialogState.WAITING_FOR_TAG_TO_ADD);
@@ -173,8 +177,11 @@ public class DialogHandler {
 
             StringBuilder response = new StringBuilder("Выберите ID тега для удаления:\n");
             for (TagResponse tag : linkTags) {
-                response.append("ID: ").append(tag.id())
-                       .append(", Название: ").append(tag.name()).append("\n");
+                response.append("ID: ")
+                        .append(tag.id())
+                        .append(", Название: ")
+                        .append(tag.name())
+                        .append("\n");
             }
 
             dialog.state(DialogState.WAITING_FOR_TAG_TO_REMOVE);
@@ -223,8 +230,11 @@ public class DialogHandler {
             } else {
                 StringBuilder response = new StringBuilder("Теги для ссылки:\n");
                 for (TagResponse tag : linkTags) {
-                    response.append("ID: ").append(tag.id())
-                           .append(", Название: ").append(tag.name()).append("\n");
+                    response.append("ID: ")
+                            .append(tag.id())
+                            .append(", Название: ")
+                            .append(tag.name())
+                            .append("\n");
                 }
                 messageSender.sendMessage(chatId, response.toString());
             }

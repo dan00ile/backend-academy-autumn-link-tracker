@@ -10,7 +10,6 @@ import backend.academy.bot.exception.NoResponceException;
 import backend.academy.bot.repository.DialogRepository;
 import backend.academy.bot.utils.BotCommands;
 import backend.academy.bot.utils.DialogState;
-import java.util.Collections;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -75,9 +74,9 @@ public class CommandHandler {
         StringBuilder helpText = new StringBuilder("Доступные команды:\n");
         for (BotCommands cmd : BotCommands.values()) {
             helpText.append(cmd.command())
-                .append(" - ")
-                .append(cmd.description())
-                .append("\n");
+                    .append(" - ")
+                    .append(cmd.description())
+                    .append("\n");
         }
         messageSender.sendMessage(chatId, helpText.toString());
     }
@@ -99,8 +98,11 @@ public class CommandHandler {
     private String buildListLinks(List<LinkResponse> links) {
         StringBuilder response = new StringBuilder("Ваши ссылки:\n");
         for (LinkResponse link : links) {
-            response.append("ID: ").append(link.id())
-                .append(", URL: ").append(link.url()).append("\n");
+            response.append("ID: ")
+                    .append(link.id())
+                    .append(", URL: ")
+                    .append(link.url())
+                    .append("\n");
             response.append("Теги: ");
             if (link.tags() != null && !link.tags().isEmpty()) {
                 response.append(joinStrings(link.tags()));
@@ -119,6 +121,7 @@ public class CommandHandler {
         }
         return response.toString();
     }
+
     private void handleList(long chatId) {
         try {
             LinksResponse linksResponse = scrapperClient.getLinks(chatId);
@@ -150,8 +153,11 @@ public class CommandHandler {
             } else {
                 StringBuilder response = new StringBuilder("Ваши теги:\n");
                 for (TagResponse tag : tags) {
-                    response.append("ID: ").append(tag.id())
-                        .append(", Название: ").append(tag.name()).append("\n");
+                    response.append("ID: ")
+                            .append(tag.id())
+                            .append(", Название: ")
+                            .append(tag.name())
+                            .append("\n");
                 }
                 messageSender.sendMessage(chatId, response.toString());
             }
