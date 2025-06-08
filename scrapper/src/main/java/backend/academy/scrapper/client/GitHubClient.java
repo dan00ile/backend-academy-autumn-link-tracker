@@ -102,6 +102,7 @@ public class GitHubClient implements ExternalApiClient {
         }
     }
 
+    @Override
     public List<GitHubChange> getNewChanges(String url, LocalDateTime since) {
         GitHubUrlRequest urlRequest = new GitHubUrlRequest(url);
         validationService.validateAndThrow(urlRequest);
