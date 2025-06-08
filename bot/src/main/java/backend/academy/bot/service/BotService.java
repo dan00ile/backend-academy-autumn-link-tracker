@@ -33,7 +33,7 @@ public class BotService {
             setMyCommands();
             log.info("Telegram бот успешно инициализирован");
         } catch (Exception e) {
-            log.error("Ошибка при инициализации Telegram бота: {}", e.getMessage(), e);
+            log.error("Ошибка при инициализации Telegram бота", e);
             throw new RuntimeException("Не удалось инициализировать Telegram бота. Проверьте TELEGRAM_TOKEN", e);
         }
     }

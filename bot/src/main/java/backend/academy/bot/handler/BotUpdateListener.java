@@ -22,12 +22,12 @@ public class BotUpdateListener implements UpdatesListener {
                 try {
                     botService.handleUpdate(update);
                 } catch (Exception e) {
-                    log.error("Ошибка при обработке update: {}", e.getMessage(), e);
+                    log.error("Ошибка при обработке update", e);
                 }
             }
             return CONFIRMED_UPDATES_ALL;
         } catch (Exception e) {
-            log.error("Критическая ошибка в BotUpdateListener: {}", e.getMessage(), e);
+            log.error("Критическая ошибка в BotUpdateListener", e);
             return CONFIRMED_UPDATES_ALL;
         }
     }

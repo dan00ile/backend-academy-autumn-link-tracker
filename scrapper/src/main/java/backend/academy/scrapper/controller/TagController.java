@@ -52,7 +52,7 @@ public class TagController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<TagResponse> createTagForChat(
             @RequestHeader("Tg-Chat-Id") Long chatId, @Valid @RequestBody CreateTagRequest request) {
-        log.debug("Создание нового тега '{}' для чата {}", request.name(), chatId);
+        log.debug("Создание нового тега для чата");
         return ResponseEntity.status(HttpStatus.CREATED).body(tagService.createTagForChat(chatId, request));
     }
 
@@ -76,14 +76,14 @@ public class TagController {
     @GetMapping(value = "/link/{linkId}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<TagResponse>> getTagsByLinkId(
             @PathVariable Long linkId, @RequestHeader("Tg-Chat-Id") Long chatId) {
-        log.debug("Получение тегов для ссылки {} в чате {}", linkId, chatId);
+        log.debug("Получение тегов для ссылки");
         return ResponseEntity.ok(tagService.getTagsByLinkId(linkId, chatId));
     }
 
     @GetMapping(value = "/link/{linkId}/available", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<TagResponse>> getAvailableTagsForLink(
             @PathVariable Long linkId, @RequestHeader("Tg-Chat-Id") Long chatId) {
-        log.debug("Получение доступных тегов для ссылки {} в чате {}", linkId, chatId);
+        log.debug("Получение доступных тегов для ссылки");
         return ResponseEntity.ok(tagService.getAvailableTagsForLink(chatId, linkId));
     }
 

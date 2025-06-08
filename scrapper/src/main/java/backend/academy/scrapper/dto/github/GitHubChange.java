@@ -34,7 +34,7 @@ public record GitHubChange(String type, String title, String username, LocalDate
     @Override
     public String getDescription() {
         return String.format(
-                "Новый %s: \"%s\"\n" + "Пользователь: %s\n" + "Время создания: %s\n" + "Превью: %s",
+                "Новый %s: \"%s\"%n" + "Пользователь: %s%n" + "Время создания: %s%n" + "Превью: %s",
                 type, title, username, creationTime.toString(), preview);
     }
 }

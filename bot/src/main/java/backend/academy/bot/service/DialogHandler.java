@@ -52,7 +52,7 @@ public class DialogHandler {
                     scrapperClient.addLink(chatId, dialog.link(), dialog.tags(), dialog.filters());
                     messageSender.sendMessage(chatId, "Ссылка успешно добавлена!");
                 } catch (Exception e) {
-                    log.error("Ошибка при добавлении ссылки: {}", e.getMessage(), e);
+                    log.error("Ошибка при добавлении ссылки", e);
                     messageSender.sendMessage(chatId, "Ошибка: " + e.getMessage());
                 }
                 dialogRepository.removeDialog(chatId);
@@ -68,7 +68,7 @@ public class DialogHandler {
                 break;
 
             case WAITING_FOR_TAG_NAME:
-                handleTagNameInput(chatId, message, dialog);
+                handleTagNameInput(chatId, message);
                 break;
             case WAITING_FOR_LINK_TO_ADD_TAG:
                 handleLinkForAddTagInput(chatId, message, dialog);
@@ -83,7 +83,7 @@ public class DialogHandler {
                 handleTagToRemoveInput(chatId, message, dialog);
                 break;
             case WAITING_FOR_LINK_ID:
-                handleLinkIdInput(chatId, message, dialog);
+                handleLinkIdInput(chatId, message);
                 break;
 
             default:
@@ -93,7 +93,7 @@ public class DialogHandler {
         }
     }
 
-    private void handleTagNameInput(long chatId, String tagName, DialogData dialog) {
+    private void handleTagNameInput(long chatId, String tagName) {
         try {
             TagResponse tagResponse = scrapperClient.createTag(chatId, tagName);
             dialogRepository.removeDialog(chatId);
@@ -102,7 +102,7 @@ public class DialogHandler {
         } catch (TagAlreadyExistsException e) {
             messageSender.sendMessage(chatId, "Такой тег уже существует. Введите другое название:");
         } catch (InvalidLinkException | NoResponceException e) {
-            log.error("Ошибка при создании тега для чата {}: {}", chatId, e.getMessage());
+            log.error("Ошибка при создании тега для чата {}", chatId, e);
             dialogRepository.removeDialog(chatId);
             messageSender.sendMessage(chatId, "Ошибка при создании тега: " + e.getMessage());
         }
@@ -137,7 +137,7 @@ public class DialogHandler {
         } catch (NumberFormatException e) {
             messageSender.sendMessage(chatId, "Неверный формат ID ссылки. Введите числовое значение:");
         } catch (InvalidLinkException | NoResponceException e) {
-            log.error("Ошибка при получении тегов для ссылки {}: {}", linkIdStr, e.getMessage());
+            log.error("Ошибка при получении тегов для ссылки {}", linkIdStr, e);
             dialogRepository.removeDialog(chatId);
             messageSender.sendMessage(chatId, "Ошибка при получении тегов: " + e.getMessage());
         }
@@ -158,7 +158,7 @@ public class DialogHandler {
             messageSender.sendMessage(chatId, "Тег или ссылка не найдены. Проверьте ID и попробуйте снова.");
             dialogRepository.removeDialog(chatId);
         } catch (InvalidLinkException | NoResponceException e) {
-            log.error("Ошибка при добавлении тега {} к ссылке {}: {}", tagIdStr, dialog.linkId(), e.getMessage());
+            log.error("Ошибка при добавлении тега {} к ссылке {}", tagIdStr, dialog.linkId(), e);
             dialogRepository.removeDialog(chatId);
             messageSender.sendMessage(chatId, "Ошибка при добавлении тега: " + e.getMessage());
         }
@@ -193,7 +193,7 @@ public class DialogHandler {
         } catch (NumberFormatException e) {
             messageSender.sendMessage(chatId, "Неверный формат ID ссылки. Введите числовое значение:");
         } catch (InvalidLinkException | NoResponceException e) {
-            log.error("Ошибка при получении тегов для ссылки {}: {}", linkIdStr, e.getMessage());
+            log.error("Ошибка при получении тегов для ссылки {}", linkIdStr, e);
             dialogRepository.removeDialog(chatId);
             messageSender.sendMessage(chatId, "Ошибка при получении тегов: " + e.getMessage());
         }
@@ -214,13 +214,13 @@ public class DialogHandler {
             messageSender.sendMessage(chatId, "Тег или ссылка не найдены. Проверьте ID и попробуйте снова.");
             dialogRepository.removeDialog(chatId);
         } catch (InvalidLinkException | NoResponceException e) {
-            log.error("Ошибка при удалении тега {} у ссылки {}: {}", tagIdStr, dialog.linkId(), e.getMessage());
+            log.error("Ошибка при удалении тега {} у ссылки {}", tagIdStr, dialog.linkId(), e);
             dialogRepository.removeDialog(chatId);
             messageSender.sendMessage(chatId, "Ошибка при удалении тега: " + e.getMessage());
         }
     }
 
-    private void handleLinkIdInput(long chatId, String linkIdStr, DialogData dialog) {
+    private void handleLinkIdInput(long chatId, String linkIdStr) {
         try {
             long linkId = Long.parseLong(linkIdStr);
             List<TagResponse> linkTags = scrapperClient.getTagsForLink(chatId, linkId);
@@ -244,7 +244,7 @@ public class DialogHandler {
         } catch (NumberFormatException e) {
             messageSender.sendMessage(chatId, "Неверный формат ID ссылки. Введите числовое значение:");
         } catch (InvalidLinkException | NoResponceException e) {
-            log.error("Ошибка при получении тегов для ссылки {}: {}", linkIdStr, e.getMessage());
+            log.error("Ошибка при получении тегов для ссылки {}", linkIdStr, e);
             dialogRepository.removeDialog(chatId);
             messageSender.sendMessage(chatId, "Ошибка при получении тегов: " + e.getMessage());
         }

@@ -35,7 +35,7 @@ public record StackOverflowChange(
     @Override
     public String getDescription() {
         return String.format(
-                "Новый %s для вопроса \"%s\":\n" + "Пользователь: %s\n" + "Время создания: %s\n" + "Превью: %s",
+                "Новый %s для вопроса \"%s\":%n" + "Пользователь: %s%n" + "Время создания: %s%n" + "Превью: %s",
                 type, questionTitle, username, creationTime.toString(), preview);
     }
 }
