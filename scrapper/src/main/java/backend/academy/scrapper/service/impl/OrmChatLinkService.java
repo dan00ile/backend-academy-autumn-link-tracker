@@ -63,7 +63,10 @@ public class OrmChatLinkService implements ChatLinkService {
         }
 
         ChatLink chatLink = new ChatLink();
-        chatLink.id(new ChatLinkId());
+        ChatLinkId chatLinkId = new ChatLinkId();
+        chatLinkId.chatId(chatId);
+        chatLinkId.linkId(linkEntity.id());
+        chatLink.id(chatLinkId);
         chatLink.chat(chat);
         chatLink.link(linkEntity);
 
@@ -73,7 +76,10 @@ public class OrmChatLinkService implements ChatLinkService {
 
             if (chatTagRepository.findByChatIdAndTagId(chatId, tag.id()).isEmpty()) {
                 ChatTag chatTag = new ChatTag();
-                chatTag.id(new ChatTagId());
+                ChatTagId chatTagId = new ChatTagId();
+                chatTagId.chatId(chatId);
+                chatTagId.tagId(tag.id());
+                chatTag.id(chatTagId);
                 chatTag.chat(chat);
                 chatTag.tag(tag);
                 chatTagRepository.save(chatTag);

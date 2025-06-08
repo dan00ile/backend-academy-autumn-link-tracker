@@ -27,7 +27,10 @@ public class SqlLinkRepository implements LinkRepository {
 
     @Override
     public void removeChat(long chatId) {
+        jdbcTemplate.update("DELETE FROM chat_link_tags WHERE chat_id = ?", chatId);
+        jdbcTemplate.update("DELETE FROM chat_link_filters WHERE chat_id = ?", chatId);
         jdbcTemplate.update("DELETE FROM chat_links WHERE chat_id = ?", chatId);
+        jdbcTemplate.update("DELETE FROM chat_tags WHERE chat_id = ?", chatId);
         jdbcTemplate.update("DELETE FROM chats WHERE id = ?", chatId);
     }
 
@@ -158,6 +161,11 @@ public class SqlLinkRepository implements LinkRepository {
         }
 
         Long linkId = linkResponse != null ? linkResponse.id() : null;
+
+        // Сначала удаляем связанные записи
+        jdbcTemplate.update("DELETE FROM chat_link_tags WHERE chat_id = ? AND link_id = ?", chatId, linkId);
+        jdbcTemplate.update("DELETE FROM chat_link_filters WHERE chat_id = ? AND link_id = ?", chatId, linkId);
+
         int rowsDeleted = jdbcTemplate.update(
             "DELETE FROM chat_links WHERE chat_id = ? AND link_id = ?",
             chatId, linkId
@@ -165,9 +173,6 @@ public class SqlLinkRepository implements LinkRepository {
         if (rowsDeleted == 0) {
             return null;
         }
-
-        jdbcTemplate.update("DELETE FROM chat_link_tags WHERE chat_id = ? AND link_id = ?", chatId, linkId);
-        jdbcTemplate.update("DELETE FROM chat_link_filters WHERE chat_id = ? AND link_id = ?", chatId, linkId);
 
         Integer count = jdbcTemplate.queryForObject(
             "SELECT COUNT(*) FROM chat_links WHERE link_id = ?",

@@ -5,6 +5,7 @@ import backend.academy.scrapper.dto.LinkDTO;
 import backend.academy.scrapper.dto.LinkResponse;
 import backend.academy.scrapper.dto.ListLinksResponse;
 import backend.academy.scrapper.dto.RemoveLinkRequest;
+import backend.academy.scrapper.exception.ChatNotFoundException;
 import backend.academy.scrapper.service.ChatLinkService;
 import backend.academy.scrapper.service.ChatService;
 import backend.academy.scrapper.sheduler.LinkChecker;
@@ -51,6 +52,10 @@ public class ScrapperController {
                 .addKeyValue("chatID", chatId)
                 .log();
 
+        if (!chatService.chatExists(chatId)) {
+            throw new ChatNotFoundException("Чат не найден");
+        }
+
         ListLinksResponse response = chatLinkService.getListLinksResponse(chatId);
         return ResponseEntity.ok(response);
     }
@@ -66,6 +71,10 @@ public class ScrapperController {
                 .addKeyValue("chatID", chatId)
                 .addKeyValue("url", request)
                 .log();
+
+        if (!chatService.chatExists(chatId)) {
+            throw new ChatNotFoundException("Чат не найден");
+        }
 
         String url = request.link();
         LocalDateTime initialLastUpdated = linkChecker.checkAndGetLastUpdated(url);
@@ -86,6 +95,10 @@ public class ScrapperController {
                 .addKeyValue("chatID", chatId)
                 .addKeyValue("url", request.link())
                 .log();
+
+        if (!chatService.chatExists(chatId)) {
+            throw new ChatNotFoundException("Чат не найден");
+        }
 
         LinkResponse response = chatLinkService.removeLink(chatId, request.link());
         return ResponseEntity.ok(response);

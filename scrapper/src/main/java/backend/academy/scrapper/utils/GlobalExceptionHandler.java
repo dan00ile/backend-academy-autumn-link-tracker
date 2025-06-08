@@ -33,7 +33,7 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
 
-    @ExceptionHandler({InvalidLinkException.class, LinkAlreadyExistsException.class})
+    @ExceptionHandler({InvalidLinkException.class, LinkAlreadyExistsException.class, IllegalArgumentException.class})
     public ResponseEntity<ApiErrorResponse> handleBadRequestExceptions(RuntimeException ex) {
         ApiErrorResponse error = new ApiErrorResponse(
                 ex.getMessage(), "400", ex.getClass().getSimpleName(), ex.getMessage(), getStackTrace(ex));
