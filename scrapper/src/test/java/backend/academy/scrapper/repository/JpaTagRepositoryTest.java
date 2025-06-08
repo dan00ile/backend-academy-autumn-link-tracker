@@ -1,12 +1,13 @@
 package backend.academy.scrapper.repository;
 
-import backend.academy.scrapper.IntegrationTestBase;
+import backend.academy.scrapper.ScrapperTestConfiguration;
 import backend.academy.scrapper.entity.Tag;
 import backend.academy.scrapper.repository.impl.orm.TagRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.context.annotation.Import;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.util.List;
@@ -16,8 +17,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
 @Testcontainers
+@Import(ScrapperTestConfiguration.class)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-class JpaTagRepositoryTest extends IntegrationTestBase {
+class JpaTagRepositoryTest {
     @Autowired
     private TagRepository tagRepository;
 
@@ -62,8 +64,7 @@ class JpaTagRepositoryTest extends IntegrationTestBase {
 
     @Test
     void shouldFindAllTags() {
-
-        tagRepository.deleteAll(); // ensure clean state
+        tagRepository.deleteAll();
 
         Tag tag1 = Tag.builder().name("java").build();
         Tag tag2 = Tag.builder().name("spring").build();

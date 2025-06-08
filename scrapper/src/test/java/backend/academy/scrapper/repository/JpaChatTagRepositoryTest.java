@@ -1,6 +1,7 @@
 package backend.academy.scrapper.repository;
 
-import backend.academy.scrapper.IntegrationTestBase;
+import backend.academy.scrapper.ScrapperTestConfiguration;
+import org.springframework.context.annotation.Import;
 import backend.academy.scrapper.entity.Chat;
 import backend.academy.scrapper.entity.ChatTag;
 import backend.academy.scrapper.entity.ChatTagId;
@@ -22,8 +23,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
 @Testcontainers
+@Import(ScrapperTestConfiguration.class)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-class JpaChatTagRepositoryTest extends IntegrationTestBase {
+class JpaChatTagRepositoryTest {
     @Autowired
     private ChatTagRepository chatTagRepository;
 

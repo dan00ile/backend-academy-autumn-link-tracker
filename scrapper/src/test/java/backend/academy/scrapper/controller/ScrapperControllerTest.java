@@ -1,6 +1,6 @@
 package backend.academy.scrapper.controller;
 
-import backend.academy.scrapper.IntegrationTestBase;
+import backend.academy.scrapper.BaseIntegrationTest;
 import backend.academy.scrapper.dto.AddLinkRequest;
 import backend.academy.scrapper.dto.LinkResponse;
 import backend.academy.scrapper.dto.ListLinksResponse;
@@ -10,12 +10,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.List;
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -23,7 +23,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-class ScrapperControllerTest extends IntegrationTestBase {
+@Import(backend.academy.scrapper.config.ModernMockedClientsTestConfiguration.class)
+class ScrapperControllerTest extends BaseIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
@@ -80,7 +81,6 @@ class ScrapperControllerTest extends IntegrationTestBase {
         assertThat(addResponse.tags()).containsExactlyInAnyOrder("github", "test");
         assertThat(addResponse.filters()).containsExactlyInAnyOrder("filter1");
 
-        // Получаем все ссылки
         MvcResult getResult = mockMvc.perform(get("/scrapper/api/v1/links")
                 .header("Tg-Chat-Id", testChatId))
             .andExpect(status().isOk())
@@ -94,7 +94,7 @@ class ScrapperControllerTest extends IntegrationTestBase {
         assertThat(getResponse).isNotNull();
         assertThat(getResponse.size()).isEqualTo(1);
         assertThat(getResponse.links()).hasSize(1);
-        assertThat(getResponse.links().get(0).url()).isEqualTo("https://github.com/testuser/testrepo");
+        assertThat(getResponse.links().getFirst().url()).isEqualTo("https://github.com/testuser/testrepo");
     }
 
     @Test
@@ -103,7 +103,6 @@ class ScrapperControllerTest extends IntegrationTestBase {
         mockMvc.perform(post("/scrapper/api/v1/tg-chat/{id}", testChatId))
             .andExpect(status().isOk());
 
-        // Добавляем ссылку
         AddLinkRequest addLinkRequest = new AddLinkRequest(
             "https://example.com/to-be-removed",
             List.of("example"),
@@ -116,7 +115,6 @@ class ScrapperControllerTest extends IntegrationTestBase {
                 .content(objectMapper.writeValueAsString(addLinkRequest)))
             .andExpect(status().isOk());
 
-        // Удаляем ссылку
         RemoveLinkRequest removeLinkRequest = new RemoveLinkRequest("https://example.com/to-be-removed");
 
         MvcResult removeResult = mockMvc.perform(delete("/scrapper/api/v1/links")
@@ -134,7 +132,6 @@ class ScrapperControllerTest extends IntegrationTestBase {
         assertThat(removeResponse).isNotNull();
         assertThat(removeResponse.url()).isEqualTo("https://example.com/to-be-removed");
 
-        // Проверяем, что ссылка удалена
         MvcResult getResult = mockMvc.perform(get("/scrapper/api/v1/links")
                 .header("Tg-Chat-Id", testChatId))
             .andExpect(status().isOk())
@@ -151,11 +148,9 @@ class ScrapperControllerTest extends IntegrationTestBase {
 
     @Test
     void shouldDeleteChat() throws Exception {
-        // Регистрируем чат
         mockMvc.perform(post("/scrapper/api/v1/tg-chat/{id}", testChatId))
             .andExpect(status().isOk());
 
-        // Добавляем ссылку
         AddLinkRequest addLinkRequest = new AddLinkRequest(
             "https://example.org/some-link",
             List.of("example"),
@@ -168,22 +163,11 @@ class ScrapperControllerTest extends IntegrationTestBase {
                 .content(objectMapper.writeValueAsString(addLinkRequest)))
             .andExpect(status().isOk());
 
-        // Удаляем чат
         mockMvc.perform(delete("/scrapper/api/v1/tg-chat/{id}", testChatId))
             .andExpect(status().isOk());
 
-        // Проверяем, что получение ссылок для несуществующего чата возвращает пустой список
-        MvcResult getResult = mockMvc.perform(get("/scrapper/api/v1/links")
+        mockMvc.perform(get("/scrapper/api/v1/links")
                 .header("Tg-Chat-Id", testChatId))
-            .andExpect(status().isOk())
-            .andReturn();
-
-        ListLinksResponse getResponse = objectMapper.readValue(
-            getResult.getResponse().getContentAsString(),
-            ListLinksResponse.class
-        );
-
-        assertThat(getResponse.links()).isEmpty();
-        assertThat(getResponse.size()).isZero();
+            .andExpect(status().isNotFound());
     }
 }

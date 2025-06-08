@@ -1,6 +1,7 @@
 package backend.academy.scrapper.repository;
 
-import backend.academy.scrapper.IntegrationTestBase;
+import backend.academy.scrapper.ScrapperTestConfiguration;
+import org.springframework.context.annotation.Import;
 import backend.academy.scrapper.entity.Chat;
 import backend.academy.scrapper.repository.impl.orm.ChatRepository;
 import org.junit.jupiter.api.Test;
@@ -16,8 +17,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
 @Testcontainers
+@Import(ScrapperTestConfiguration.class)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-class JpaChatRepositoryTest extends IntegrationTestBase {
+class JpaChatRepositoryTest {
     @Autowired
     private ChatRepository chatRepository;
 
