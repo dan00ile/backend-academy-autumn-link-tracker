@@ -1,4 +1,13 @@
 app:
+  message-transport: Kafka # HTTP
+  kafka:
+    bootstrap-servers: localhost:9092
+    topic:
+      link-updates: link-updates
+      dead-letter-queue: link-updates-dlq
+    producer:
+      client-id: scrapper-producer
+
   github:
     base-url: "https://api.github.com"
     token: ${GITHUB_TOKEN}
