@@ -85,6 +85,7 @@ public class TagController {
     public ResponseEntity<List<TagResponse>> getTagsByLinkId(
             @PathVariable Long linkId,
             @RequestHeader("Tg-Chat-Id") Long chatId) {
+        log.debug("Получение тегов для ссылки {} в чате {}", linkId, chatId);
         return ResponseEntity.ok(tagService.getTagsByLinkId(linkId, chatId));
     }
 
@@ -92,6 +93,7 @@ public class TagController {
     public ResponseEntity<List<TagResponse>> getAvailableTagsForLink(
             @PathVariable Long linkId,
             @RequestHeader("Tg-Chat-Id") Long chatId) {
+        log.debug("Получение доступных тегов для ссылки {} в чате {}", linkId, chatId);
         return ResponseEntity.ok(tagService.getAvailableTagsForLink(chatId, linkId));
     }
 

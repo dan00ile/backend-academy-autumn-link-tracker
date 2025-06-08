@@ -156,11 +156,7 @@ public class OrmTagService implements TagService {
 
     @Override
     public List<TagResponse> getTagsByLinkId(Long linkId, Long chatId) {
-        ChatLinkId chatLinkId = new ChatLinkId();
-        chatLinkId.chatId(chatId);
-        chatLinkId.linkId(linkId);
-
-        ChatLink chatLink = chatLinkRepository.findById(chatLinkId)
+        ChatLink chatLink = chatLinkRepository.findByIdWithTags(chatId, linkId)
                 .orElseThrow(() -> new ChatLinkNotFoundException("Связь между чатом и ссылкой не найдена"));
 
         return chatLink.tags().stream()
@@ -171,11 +167,7 @@ public class OrmTagService implements TagService {
     @Override
     @Transactional
     public void addTagToLink(Long chatId, Long linkId, Long tagId) {
-        ChatLinkId chatLinkId = new ChatLinkId();
-        chatLinkId.chatId(chatId);
-        chatLinkId.linkId(linkId);
-
-        ChatLink chatLink = chatLinkRepository.findById(chatLinkId)
+        ChatLink chatLink = chatLinkRepository.findByIdWithTags(chatId, linkId)
                 .orElseThrow(() -> new ChatLinkNotFoundException("Связь между чатом и ссылкой не найдена"));
 
         Tag tag = tagRepository.findById(tagId)
@@ -198,11 +190,7 @@ public class OrmTagService implements TagService {
     @Override
     @Transactional
     public void removeTagFromLink(Long chatId, Long linkId, Long tagId) {
-        ChatLinkId chatLinkId = new ChatLinkId();
-        chatLinkId.chatId(chatId);
-        chatLinkId.linkId(linkId);
-
-        ChatLink chatLink = chatLinkRepository.findById(chatLinkId)
+        ChatLink chatLink = chatLinkRepository.findByIdWithTags(chatId, linkId)
                 .orElseThrow(() -> new ChatLinkNotFoundException("Связь между чатом и ссылкой не найдена"));
 
         Tag tag = tagRepository.findById(tagId)
@@ -214,11 +202,7 @@ public class OrmTagService implements TagService {
 
     @Override
     public List<TagResponse> getAvailableTagsForLink(Long chatId, Long linkId) {
-        ChatLinkId chatLinkId = new ChatLinkId();
-        chatLinkId.chatId(chatId);
-        chatLinkId.linkId(linkId);
-
-        ChatLink chatLink = chatLinkRepository.findById(chatLinkId)
+        ChatLink chatLink = chatLinkRepository.findByIdWithTags(chatId, linkId)
                 .orElseThrow(() -> new ChatLinkNotFoundException("Связь между чатом и ссылкой не найдена"));
 
         List<Tag> chatTags = chatTagRepository.findByChatId(chatId)

@@ -69,13 +69,23 @@ public class GitHubClient implements ExternalApiClient {
             .bodyToFlux(GitHubIssue.class)
             .collectList()
             .map(issues -> {
-                issues.forEach(validationService::validateAndThrow);
+                List<GitHubIssue> validIssues = issues.stream()
+                    .filter(issue -> {
+                        try {
+                            validationService.validateAndThrow(issue);
+                            return true;
+                        } catch (Exception e) {
+                            log.warn("Пропускаем невалидный issue: {}", e.getMessage());
+                            return false;
+                        }
+                    })
+                    .toList();
 
-                log.info("У url {} найдено {} issues", url, issues.size());
-                if (issues.isEmpty()) {
+                log.info("У url {} найдено {} issues, из них {} валидных", url, issues.size(), validIssues.size());
+                if (validIssues.isEmpty()) {
                     return LocalDateTime.now();
                 }
-                return issues.getFirst().updatedAt();
+                return validIssues.getFirst().updatedAt();
             })
             .block();
     }
@@ -110,28 +120,46 @@ public class GitHubClient implements ExternalApiClient {
         String repoPath = extractRepoPath(url);
         String sinceStr = since.atZone(ZoneId.of("UTC")).format(DateTimeFormatter.ISO_INSTANT);
 
-        List<GitHubIssue> issues = webClient.get()
-            .uri(repoPath + "/issues?since={since}&state=all", sinceStr)
-            .retrieve()
-            .bodyToFlux(GitHubIssue.class)
-            .collectList()
-            .block();
+        List<GitHubIssue> issues = null;
+        try {
+            issues = webClient.get()
+                .uri(repoPath + "/issues?since={since}&state=all", sinceStr)
+                .retrieve()
+                .onStatus(HttpStatusCode::is4xxClientError, response -> {
+                    log.warn("Ошибка 4xx при получении changes для URL: {}", url);
+                    return Mono.empty();
+                })
+                .onStatus(HttpStatusCode::is5xxServerError, response -> {
+                    log.warn("Ошибка 5xx при получении changes для URL: {}", url);
+                    return Mono.empty();
+                })
+                .bodyToFlux(GitHubIssue.class)
+                .collectList()
+                .block();
+        } catch (Exception e) {
+            log.warn("Ошибка при получении changes для URL {}: {}", url, e.getMessage());
+        }
 
         List<GitHubChange> changes = new ArrayList<>();
 
         if (issues != null) {
             for (GitHubIssue issue : issues) {
-                validationService.validateAndThrow(issue);
-
-                LocalDateTime createdAt = issue.createdAt();
-                if (createdAt.isAfter(since)) {
-                    String type = issue.pullRequest() != null ? "pull_request" : "issue";
-                    String title = issue.title();
-                    String username = issue.user().login();
-                    String preview = issue.body() != null && !issue.body().isEmpty() ?
-                        issue.body().length() > 200 ? issue.body().substring(0, 200) : issue.body() :
-                        "";
-                    changes.add(new GitHubChange(type, title, username, createdAt, preview));
+                try {
+                    validationService.validateAndThrow(issue);
+                    
+                    LocalDateTime createdAt = issue.createdAt();
+                    if (createdAt != null && createdAt.isAfter(since)) {
+                        String type = issue.pullRequest() != null ? "pull_request" : "issue";
+                        String title = issue.title() != null ? issue.title() : "Без названия";
+                        String username = issue.user() != null && issue.user().login() != null ? 
+                            issue.user().login() : "Unknown";
+                        String preview = issue.body() != null && !issue.body().isEmpty() ?
+                            issue.body().length() > 200 ? issue.body().substring(0, 200) : issue.body() :
+                            "";
+                        changes.add(new GitHubChange(type, title, username, createdAt, preview));
+                    }
+                } catch (Exception e) {
+                    log.warn("Пропускаем невалидный issue в getNewChanges: {}", e.getMessage());
                 }
             }
         }

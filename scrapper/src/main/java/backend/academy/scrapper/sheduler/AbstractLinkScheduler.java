@@ -57,11 +57,20 @@ public abstract class AbstractLinkScheduler implements LinkScheduler {
             log.atError()
                 .setMessage("Неподдерживаемая ссылка при проверке: ")
                 .addKeyValue("url", url)
+                .addKeyValue("error", e.getMessage())
                 .log();
         } catch (NoResponceException e) {
             log.atError()
-                .setMessage(e.getMessage())
+                .setMessage("Нет ответа от сервера при проверке: ")
                 .addKeyValue("url", url)
+                .addKeyValue("error", e.getMessage())
+                .log();
+        } catch (Exception e) {
+            log.atError()
+                .setMessage("Неожиданная ошибка при проверке ссылки: ")
+                .addKeyValue("url", url)
+                .addKeyValue("error", e.getMessage())
+                .setCause(e)
                 .log();
         }
     }

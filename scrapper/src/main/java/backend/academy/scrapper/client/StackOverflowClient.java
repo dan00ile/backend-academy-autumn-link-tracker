@@ -64,6 +64,10 @@ public class StackOverflowClient implements ExternalApiClient {
                 })
                 .bodyToMono(StackOverflowQuestionResponse.class)
                 .map(response -> {
+                    if (response == null || response.items() == null || response.items().isEmpty()) {
+                        log.warn("Пустой ответ от StackOverflow API для ID: {}", id);
+                        return LocalDateTime.now(); 
+                    }
                     StackOverflowQuestion question = response.items().getFirst();
                     long lastActivityDate = question.lastActivityDate();
                     Instant instant = Instant.ofEpochSecond(lastActivityDate);
@@ -138,57 +142,83 @@ public class StackOverflowClient implements ExternalApiClient {
     }
 
     private StackOverflowQuestion fetchQuestion(String questionId) {
-        StackOverflowQuestionResponse response = webClient.get()
-            .uri("/questions/{id}?site=stackoverflow", questionId)
-            .retrieve()
-            .bodyToMono(StackOverflowQuestionResponse.class)
-            .block();
-        return (response != null && !response.items().isEmpty()) ? response.items().getFirst() : null;
+        try {
+            StackOverflowQuestionResponse response = webClient.get()
+                .uri("/questions/{id}?site=stackoverflow", questionId)
+                .retrieve()
+                .bodyToMono(StackOverflowQuestionResponse.class)
+                .block();
+            return (response != null && response.items() != null && !response.items().isEmpty()) ? 
+                response.items().getFirst() : null;
+        } catch (Exception e) {
+            log.warn("Ошибка при получении вопроса с ID {}: {}", questionId, e.getMessage());
+            return null;
+        }
     }
 
     private List<StackOverflowAnswer> fetchNewAnswers(String questionId, long sinceEpoch) {
-        StackOverflowAnswerResponse response = webClient.get()
-            .uri("/questions/{id}/answers?site=stackoverflow&fromdate={since}", questionId, sinceEpoch)
-            .retrieve()
-            .bodyToMono(StackOverflowAnswerResponse.class)
-            .block();
-        return (response != null) ? response.items() : List.of();
+        try {
+            StackOverflowAnswerResponse response = webClient.get()
+                .uri("/questions/{id}/answers?site=stackoverflow&fromdate={since}", questionId, sinceEpoch)
+                .retrieve()
+                .bodyToMono(StackOverflowAnswerResponse.class)
+                .block();
+            return (response != null && response.items() != null) ? response.items() : List.of();
+        } catch (Exception e) {
+            log.warn("Ошибка при получении ответов для вопроса {}: {}", questionId, e.getMessage());
+            return List.of();
+        }
     }
 
     private List<StackOverflowComment> fetchQuestionComments(String questionId, long sinceEpoch) {
-        StackOverflowCommentResponse response = webClient.get()
-            .uri("/questions/{id}/comments?site=stackoverflow&fromdate={since}", questionId, sinceEpoch)
-            .retrieve()
-            .bodyToMono(StackOverflowCommentResponse.class)
-            .block();
-        return (response != null) ? response.items() : List.of();
+        try {
+            StackOverflowCommentResponse response = webClient.get()
+                .uri("/questions/{id}/comments?site=stackoverflow&fromdate={since}", questionId, sinceEpoch)
+                .retrieve()
+                .bodyToMono(StackOverflowCommentResponse.class)
+                .block();
+            return (response != null && response.items() != null) ? response.items() : List.of();
+        } catch (Exception e) {
+            log.warn("Ошибка при получении комментариев к вопросу {}: {}", questionId, e.getMessage());
+            return List.of();
+        }
     }
 
     private List<String> fetchAllAnswerIds(String questionId) {
-        StackOverflowAnswerResponse response = webClient.get()
-            .uri("/questions/{id}/answers?site=stackoverflow", questionId)
-            .retrieve()
-            .bodyToMono(StackOverflowAnswerResponse.class)
-            .block();
+        try {
+            StackOverflowAnswerResponse response = webClient.get()
+                .uri("/questions/{id}/answers?site=stackoverflow", questionId)
+                .retrieve()
+                .bodyToMono(StackOverflowAnswerResponse.class)
+                .block();
 
-        if (response == null || response.items() == null) {
+            if (response == null || response.items() == null) {
+                return List.of();
+            }
+            return response.items().stream()
+                .map(answer -> String.valueOf(answer.answerId()))
+                .toList();
+        } catch (Exception e) {
+            log.warn("Ошибка при получении ID ответов для вопроса {}: {}", questionId, e.getMessage());
             return List.of();
         }
-        return response.items().stream()
-            .map(answer -> String.valueOf(answer.answerId()))
-            .toList();
     }
 
     private List<StackOverflowComment> fetchAnswerComments(List<String> answerIds, long sinceEpoch) {
         if (answerIds.isEmpty()) return List.of();
 
-        String ids = String.join(";", answerIds);
-        StackOverflowCommentResponse response = webClient.get()
-            .uri("/answers/{ids}/comments?site=stackoverflow&fromdate={since}", ids, sinceEpoch)
-            .retrieve()
-            .bodyToMono(StackOverflowCommentResponse.class)
-            .block();
+        try {
+            String ids = String.join(";", answerIds);
+            StackOverflowCommentResponse response = webClient.get()
+                .uri("/answers/{ids}/comments?site=stackoverflow&fromdate={since}", ids, sinceEpoch)
+                .retrieve()
+                .bodyToMono(StackOverflowCommentResponse.class)
+                .block();
 
-        return (response != null && response.items() != null) ? response.items() : List.of();
+            return (response != null && response.items() != null) ? response.items() : List.of();
+        } catch (Exception e) {
+            log.warn("Ошибка при получении комментариев к ответам {}: {}", answerIds, e.getMessage());
+            return List.of();
+        }
     }
 }
