@@ -40,9 +40,10 @@ public abstract class AbstractLinkScheduler implements LinkScheduler {
 
                 for (Change change : changes) {
                     String description = change.getDescription();
+                    String authorUsername = change.getUsername();
 
                     log.info("Обновление: {}", description);
-                    LinkUpdate update = new LinkUpdate(link.id(), url, description, chatIds);
+                    LinkUpdate update = new LinkUpdate(link.id(), url, description, authorUsername, chatIds);
                     notificationService.sendNotification(update);
                 }
                 linkService.updateLastUpdatedForLink(url, newLastUpdated);
