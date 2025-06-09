@@ -1,7 +1,6 @@
 package backend.academy.scrapper.sheduler;
 
 import backend.academy.scrapper.client.ExternalApiClient;
-import backend.academy.scrapper.config.ScrapperConfig;
 import backend.academy.scrapper.dto.Change;
 import backend.academy.scrapper.dto.LinkUpdate;
 import backend.academy.scrapper.entity.Link;
@@ -9,19 +8,18 @@ import backend.academy.scrapper.exception.InvalidLinkException;
 import backend.academy.scrapper.exception.NoResponceException;
 import backend.academy.scrapper.service.ChatLinkService;
 import backend.academy.scrapper.service.LinkService;
+import backend.academy.scrapper.service.NotificationService;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.client.RestTemplate;
 
 @Slf4j
 @RequiredArgsConstructor
 public abstract class AbstractLinkScheduler implements LinkScheduler {
     protected final LinkService linkService;
     protected final ChatLinkService chatLinkService;
-    protected final RestTemplate restTemplate;
-    protected final ScrapperConfig scrapperConfig;
+    protected final NotificationService notificationService;
 
     @Override
     public void checkLink(Link link) {
@@ -45,7 +43,7 @@ public abstract class AbstractLinkScheduler implements LinkScheduler {
 
                     log.info("Обновление: {}", description);
                     LinkUpdate update = new LinkUpdate(link.id(), url, description, chatIds);
-                    restTemplate.postForEntity(scrapperConfig.bot().baseUrl() + "/updates", update, Void.class);
+                    notificationService.sendNotification(update);
                 }
                 linkService.updateLastUpdatedForLink(url, newLastUpdated);
             }
