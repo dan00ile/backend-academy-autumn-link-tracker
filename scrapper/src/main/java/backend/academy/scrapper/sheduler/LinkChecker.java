@@ -7,6 +7,8 @@ import backend.academy.scrapper.entity.Link;
 import backend.academy.scrapper.exception.InvalidLinkException;
 import backend.academy.scrapper.exception.NoResponceException;
 import backend.academy.scrapper.service.LinkService;
+import backend.academy.scrapper.service.MultiThreadLinkProcessingService;
+import backend.academy.scrapper.service.SchedulerPerformanceMonitor;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -22,30 +24,45 @@ public class LinkChecker {
     private final List<LinkScheduler> linkSchedulers;
     private final ExternalApiClientFactory clientFactory;
     private final ScrapperConfig scrapperConfig;
+    private final MultiThreadLinkProcessingService multiThreadLinkProcessingService;
+    private final SchedulerPerformanceMonitor performanceMonitor;
 
     @Scheduled(fixedDelayString = "${app.bot.update-rate}")
     public void checkLinks() {
-        log.atInfo().setMessage("Проверка всех ссылок").log();
+        log.atInfo().setMessage("Начинаю многопоточную проверку всех ссылок").log();
 
         int offset = 0;
         int batchSize = scrapperConfig.database().batchSize();
+        int totalProcessed = 0;
 
         while (true) {
-            List<Link> allLinks = linkService.getAllLinks(offset, batchSize);
+            List<Link> linksBatch = linkService.getAllLinks(offset, batchSize);
 
-            if (allLinks.isEmpty()) {
-                log.atInfo().setMessage("Заканчиваю проверять ссылки").log();
+            if (linksBatch.isEmpty()) {
+                log.atInfo().setMessage("Завершена проверка всех ссылок. Всего обработано: {} ссылок")
+                        .addKeyValue("totalProcessed", totalProcessed)
+                        .log();
+                
+                // Логируем общую статистику производительности
+                performanceMonitor.logOverallStatistics();
                 return;
             }
 
-            for (Link link : allLinks) {
-                checkLinkWithSchedulers(link);
-            }
-
+            log.info("Обрабатываю батч {} ссылок (смещение: {})", linksBatch.size(), offset);
+            
+            // Используем многопоточную обработку батча
+            multiThreadLinkProcessingService.processBatchInParallel(linksBatch);
+            
+            totalProcessed += linksBatch.size();
             offset += batchSize;
         }
     }
 
+    /**
+     * Проверяет одну ссылку с помощью подходящего шедулера
+     * @deprecated Используйте MultiThreadLinkProcessingService для многопоточной обработки
+     */
+    @Deprecated
     private void checkLinkWithSchedulers(Link link) {
         String url = link.url();
 

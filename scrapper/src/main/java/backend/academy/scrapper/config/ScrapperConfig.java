@@ -11,6 +11,8 @@ public record ScrapperConfig(
         StackOverflowCredentials stackOverflow,
         BotCredentials bot,
         DataBaseCredentials database,
+
+        SchedulerCredentials scheduler,
         String accessType,
         @NotEmpty String messageTransport,
         KafkaConfig kafka) {
@@ -34,4 +36,7 @@ public record ScrapperConfig(
 
     public record ProducerConfig(
             @NotEmpty String clientId) {}
+
+
+    public record SchedulerCredentials(int threadCount, int queueCapacity) {}
 }

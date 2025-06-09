@@ -19,7 +19,10 @@ app:
     base-url: "http://localhost:8080"
     update-rate: 60000
   database:
-    batch-size: 100
+    batch-size: 1000
+  scheduler:
+    thread-count: 4
+    queue-capacity: 200
   access-type: ORM  # SQL or ORM
 
 spring:

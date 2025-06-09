@@ -13,6 +13,8 @@ import backend.academy.scrapper.entity.Link;
 import backend.academy.scrapper.exception.InvalidLinkException;
 import backend.academy.scrapper.exception.NoResponceException;
 import backend.academy.scrapper.service.LinkService;
+import backend.academy.scrapper.service.MultiThreadLinkProcessingService;
+import backend.academy.scrapper.service.SchedulerPerformanceMonitor;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
@@ -44,12 +46,19 @@ class LinkCheckerTest {
     @Mock
     private ScrapperConfig.DataBaseCredentials databaseConfig;
 
+    @Mock 
+    private MultiThreadLinkProcessingService multiThreadLinkProcessingService;
+
+    @Mock
+    private SchedulerPerformanceMonitor performanceMonitor;
+
     private LinkChecker linkChecker;
 
     @BeforeEach
     void setUp() {
         // Базовая настройка без stubbing - добавим их в конкретных тестах
-        linkChecker = new LinkChecker(linkService, List.of(linkScheduler), clientFactory, scrapperConfig);
+        linkChecker = new LinkChecker(linkService, List.of(linkScheduler), clientFactory, scrapperConfig, 
+                                      multiThreadLinkProcessingService, performanceMonitor);
     }
 
     @Test
@@ -125,7 +134,8 @@ class LinkCheckerTest {
                 .thenReturn(true);
 
         linkChecker = new LinkChecker(
-                linkService, List.of(githubScheduler, stackOverflowScheduler), clientFactory, scrapperConfig);
+                linkService, List.of(githubScheduler, stackOverflowScheduler), clientFactory, scrapperConfig,
+                multiThreadLinkProcessingService, performanceMonitor);
 
         when(linkService.getAllLinks(0, 10)).thenReturn(List.of(githubLink, stackOverflowLink));
         when(linkService.getAllLinks(10, 10)).thenReturn(Collections.emptyList());
@@ -186,7 +196,8 @@ class LinkCheckerTest {
     void checkLinks_ShouldRespectBatchSize() {
         when(scrapperConfig.database()).thenReturn(databaseConfig);
         when(databaseConfig.batchSize()).thenReturn(5);
-        linkChecker = new LinkChecker(linkService, List.of(linkScheduler), clientFactory, scrapperConfig);
+        linkChecker = new LinkChecker(linkService, List.of(linkScheduler), clientFactory, scrapperConfig,
+                                      multiThreadLinkProcessingService, performanceMonitor);
 
         Link link1 = createTestLink(1L, "https://github.com/test1");
         when(linkService.getAllLinks(0, 5)).thenReturn(List.of(link1));
