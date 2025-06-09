@@ -59,7 +59,7 @@ public class TagController {
     @GetMapping(value = "/chat", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<TagResponse>> getTagsByChat(@RequestHeader("Tg-Chat-Id") Long chatId) {
         return ResponseEntity.ok(tagService.getTagsByChat(chatId));
-    }
+    }   
 
     @PostMapping("/chat/tag/{tagId}")
     public ResponseEntity<?> addTagToChat(@RequestHeader("Tg-Chat-Id") Long chatId, @PathVariable Long tagId) {

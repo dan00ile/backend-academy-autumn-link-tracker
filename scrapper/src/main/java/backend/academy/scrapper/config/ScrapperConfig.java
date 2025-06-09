@@ -11,7 +11,9 @@ public record ScrapperConfig(
         StackOverflowCredentials stackOverflow,
         BotCredentials bot,
         DataBaseCredentials database,
-        String accessType) {
+        String accessType,
+        @NotEmpty String messageTransport,
+        KafkaConfig kafka) {
     public record GithubCredentials(@NotEmpty String baseUrl, @NotEmpty String token) {}
 
     public record StackOverflowCredentials(
@@ -20,4 +22,16 @@ public record ScrapperConfig(
     public record BotCredentials(@NotEmpty String baseUrl, int updateRate) {}
 
     public record DataBaseCredentials(@NotEmpty int batchSize) {}
+
+    public record KafkaConfig(
+            @NotEmpty String bootstrapServers,
+            TopicConfig topic,
+            ProducerConfig producer) {}
+
+    public record TopicConfig(
+            @NotEmpty String linkUpdates,
+            @NotEmpty String deadLetterQueue) {}
+
+    public record ProducerConfig(
+            @NotEmpty String clientId) {}
 }
