@@ -16,6 +16,8 @@ import java.io.IOException;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatusCode;
@@ -49,6 +51,7 @@ public class ScrapperClient {
                 .block();
     }
 
+    @CacheEvict(value = "links", key = "#chatId")
     public void addLink(long chatId, String link, List<String> tags, List<String> filters) {
         AddLinkRequest request = new AddLinkRequest(link, tags, filters);
 
@@ -81,6 +84,7 @@ public class ScrapperClient {
                 .block();
     }
 
+    @CacheEvict(value = "links", key = "#chatId")
     public void removeLink(long chatId, String link) {
         RemoveLinkRequest request = new RemoveLinkRequest(link);
         webClient
@@ -104,7 +108,9 @@ public class ScrapperClient {
                 .block();
     }
 
+    @Cacheable(value = "links", key = "#chatId")
     public LinksResponse getLinks(long chatId) {
+        log.info("Запрос списка ссылок для чата {} (не из кэша)", chatId);
         return webClient
                 .get()
                 .uri("/links")
