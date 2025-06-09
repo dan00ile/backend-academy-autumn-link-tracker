@@ -49,7 +49,13 @@ public class BotService {
             new BotCommand("/listtags", BotCommands.LIST_TAGS.description()),
             new BotCommand("/addtag", BotCommands.ADD_TAG.description()),
             new BotCommand("/removetag", BotCommands.REMOVE_TAG.description()),
-            new BotCommand("/tagsforlink", BotCommands.TAGS_FOR_LINK.description())
+            new BotCommand("/tagsforlink", BotCommands.TAGS_FOR_LINK.description()),
+            new BotCommand("/addfilter", BotCommands.ADD_FILTER.description()),
+            new BotCommand("/removefilter", BotCommands.REMOVE_FILTER.description()),
+            new BotCommand("/listfilters", BotCommands.LIST_FILTERS.description()),
+            new BotCommand("/notificationmode", BotCommands.NOTIFICATION_MODE.description()),
+            new BotCommand("/batchtime", BotCommands.BATCH_TIME.description()),
+            new BotCommand("/settings", BotCommands.NOTIFICATION_SETTINGS.description())
         };
 
         SetMyCommands setMyCommands = new SetMyCommands(commands);

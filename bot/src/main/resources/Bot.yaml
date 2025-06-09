@@ -52,6 +52,9 @@ components:
           format: uri
         description:
           type: string
+        authorUsername:
+          type: string
+          description: Имя автора изменения для фильтрации
         tgChatIds:
           type: array
           items:

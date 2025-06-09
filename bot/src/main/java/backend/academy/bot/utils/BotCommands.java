@@ -13,7 +13,13 @@ public enum BotCommands {
     LIST_TAGS("/listtags", "Показать список тегов"),
     ADD_TAG("/addtag", "Добавить тег к ссылке"),
     REMOVE_TAG("/removetag", "Удалить тег у ссылки"),
-    TAGS_FOR_LINK("/tagsforlink", "Показать теги для ссылки");
+    TAGS_FOR_LINK("/tagsforlink", "Показать теги для ссылки"),
+    ADD_FILTER("/addfilter", "Добавить фильтр пользователя"),
+    REMOVE_FILTER("/removefilter", "Удалить фильтр пользователя"),
+    LIST_FILTERS("/listfilters", "Показать список фильтров"),
+    NOTIFICATION_MODE("/notificationmode", "Настроить режим уведомлений"),
+    BATCH_TIME("/batchtime", "Настроить время дайджеста"),
+    NOTIFICATION_SETTINGS("/settings", "Показать настройки уведомлений");
 
     private final String command;
     private final String description;

@@ -1,9 +1,11 @@
 package backend.academy.bot.service;
 
+import backend.academy.bot.client.NotificationClient;
 import backend.academy.bot.client.ScrapperClient;
 import backend.academy.bot.dto.DialogData;
 import backend.academy.bot.dto.LinkResponse;
 import backend.academy.bot.dto.LinksResponse;
+import backend.academy.bot.dto.NotificationSettings;
 import backend.academy.bot.dto.TagResponse;
 import backend.academy.bot.exception.InvalidLinkException;
 import backend.academy.bot.exception.NoResponceException;
@@ -22,6 +24,7 @@ import org.springframework.util.CollectionUtils;
 public class CommandHandler {
     private final MessageSender messageSender;
     private final ScrapperClient scrapperClient;
+    private final NotificationClient notificationClient;
     private final DialogRepository dialogRepository;
 
     public void handleCommand(long chatId, String message) {
@@ -42,6 +45,12 @@ public class CommandHandler {
             case ADD_TAG -> handleAddTag(chatId);
             case REMOVE_TAG -> handleRemoveTag(chatId);
             case TAGS_FOR_LINK -> handleTagsForLink(chatId);
+            case ADD_FILTER -> handleAddFilter(chatId);
+            case REMOVE_FILTER -> handleRemoveFilter(chatId);
+            case LIST_FILTERS -> handleListFilters(chatId);
+            case NOTIFICATION_MODE -> handleNotificationMode(chatId);
+            case BATCH_TIME -> handleBatchTime(chatId);
+            case NOTIFICATION_SETTINGS -> handleNotificationSettings(chatId);
         }
     }
 
@@ -186,5 +195,73 @@ public class CommandHandler {
         dialogData.state(DialogState.WAITING_FOR_LINK_ID);
         dialogRepository.addDialog(chatId, dialogData);
         messageSender.sendMessage(chatId, "Введите URL ссылки для просмотра её тегов");
+    }
+
+    private void handleAddFilter(long chatId) {
+        DialogData dialogData = new DialogData();
+        dialogData.state(DialogState.WAITING_FOR_USERNAME_FILTER);
+        dialogRepository.addDialog(chatId, dialogData);
+        messageSender.sendMessage(chatId, "Введите имя пользователя для фильтрации (например: a.s.biryukov)");
+    }
+
+    private void handleRemoveFilter(long chatId) {
+        DialogData dialogData = new DialogData();
+        dialogData.state(DialogState.WAITING_FOR_USERNAME_FILTER_REMOVE);
+        dialogRepository.addDialog(chatId, dialogData);
+        messageSender.sendMessage(chatId, "Введите имя пользователя для удаления из фильтров");
+    }
+
+    private void handleListFilters(long chatId) {
+        try {
+            List<String> filters = notificationClient.getUsernameFilters(chatId);
+            if (filters.isEmpty()) {
+                messageSender.sendMessage(chatId, "У вас нет активных фильтров пользователей");
+            } else {
+                StringBuilder response = new StringBuilder("Ваши фильтры пользователей:\n");
+                for (String username : filters) {
+                    response.append("• ").append(username).append("\n");
+                }
+                messageSender.sendMessage(chatId, response.toString());
+            }
+        } catch (Exception e) {
+            log.error("Ошибка при получении списка фильтров для чата {}: {}", chatId, e.getMessage());
+            messageSender.sendMessage(chatId, "Ошибка при получении списка фильтров. Попробуйте позже.");
+        }
+    }
+
+    private void handleNotificationMode(long chatId) {
+        DialogData dialogData = new DialogData();
+        dialogData.state(DialogState.WAITING_FOR_NOTIFICATION_MODE);
+        dialogRepository.addDialog(chatId, dialogData);
+        messageSender.sendMessage(chatId, "Выберите режим уведомлений:\n" +
+                "• immediate - уведомления сразу\n" +
+                "• batch - дайджест раз в день\n\n" +
+                "Введите: immediate или batch");
+    }
+
+    private void handleBatchTime(long chatId) {
+        DialogData dialogData = new DialogData();
+        dialogData.state(DialogState.WAITING_FOR_BATCH_TIME);
+        dialogRepository.addDialog(chatId, dialogData);
+        messageSender.sendMessage(chatId, "Введите время для отправки дайджеста (в формате HH:mm, например: 10:00)");
+    }
+
+    private void handleNotificationSettings(long chatId) {
+        try {
+            NotificationSettings settings = notificationClient.getNotificationSettings(chatId);
+            StringBuilder response = new StringBuilder("📋 Ваши настройки уведомлений:\n\n");
+            response.append("🔔 Режим: ").append(settings.notificationMode().equals("immediate") ?
+                    "Немедленные уведомления" : "Дайджест раз в день").append("\n");
+
+            if ("batch".equals(settings.notificationMode())) {
+                response.append("⏰ Время дайджеста: ").append(settings.batchTime()).append("\n");
+                response.append("🌍 Временная зона: ").append(settings.timezone()).append("\n");
+            }
+
+            messageSender.sendMessage(chatId, response.toString());
+        } catch (Exception e) {
+            log.error("Ошибка при получении настроек уведомлений для чата {}: {}", chatId, e.getMessage());
+            messageSender.sendMessage(chatId, "Ошибка при получении настроек. Попробуйте позже.");
+        }
     }
 }

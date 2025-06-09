@@ -1,5 +1,6 @@
 package backend.academy.bot.service;
 
+import backend.academy.bot.client.NotificationClient;
 import backend.academy.bot.client.ScrapperClient;
 import backend.academy.bot.dto.DialogData;
 import backend.academy.bot.dto.TagResponse;
@@ -9,6 +10,7 @@ import backend.academy.bot.exception.TagAlreadyExistsException;
 import backend.academy.bot.exception.TagNotFoundException;
 import backend.academy.bot.repository.DialogRepository;
 import backend.academy.bot.utils.DialogState;
+import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +22,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class DialogHandler {
     private final ScrapperClient scrapperClient;
+    private final NotificationClient notificationClient;
     private final DialogRepository dialogRepository;
     private final MessageSender messageSender;
 
@@ -84,6 +87,20 @@ public class DialogHandler {
                 break;
             case WAITING_FOR_LINK_ID:
                 handleLinkIdInput(chatId, message);
+                break;
+
+            case WAITING_FOR_USERNAME_FILTER:
+                handleUsernameFilterInput(chatId, message);
+                break;
+            case WAITING_FOR_USERNAME_FILTER_REMOVE:
+                handleUsernameFilterRemoveInput(chatId, message);
+                break;
+
+            case WAITING_FOR_NOTIFICATION_MODE:
+                handleNotificationModeInput(chatId, message);
+                break;
+            case WAITING_FOR_BATCH_TIME:
+                handleBatchTimeInput(chatId, message);
                 break;
 
             default:
@@ -247,6 +264,68 @@ public class DialogHandler {
             log.error("Ошибка при получении тегов для ссылки {}", linkIdStr, e);
             dialogRepository.removeDialog(chatId);
             messageSender.sendMessage(chatId, "Ошибка при получении тегов: " + e.getMessage());
+        }
+    }
+
+    private void handleUsernameFilterInput(long chatId, String username) {
+        try {
+            notificationClient.addUsernameFilter(chatId, username.trim());
+            dialogRepository.removeDialog(chatId);
+            messageSender.sendMessage(chatId, "✅ Фильтр для пользователя '" + username.trim() + "' успешно добавлен!");
+        } catch (Exception e) {
+            log.error("Ошибка при добавлении фильтра пользователя для чата {}: {}", chatId, e.getMessage());
+            dialogRepository.removeDialog(chatId);
+            messageSender.sendMessage(chatId, "❌ Ошибка при добавлении фильтра: " + e.getMessage());
+        }
+    }
+
+    private void handleUsernameFilterRemoveInput(long chatId, String username) {
+        try {
+            notificationClient.removeUsernameFilter(chatId, username.trim());
+            dialogRepository.removeDialog(chatId);
+            messageSender.sendMessage(chatId, "✅ Фильтр для пользователя '" + username.trim() + "' успешно удален!");
+        } catch (Exception e) {
+            log.error("Ошибка при удалении фильтра пользователя для чата {}: {}", chatId, e.getMessage());
+            dialogRepository.removeDialog(chatId);
+            messageSender.sendMessage(chatId, "❌ Ошибка при удалении фильтра: " + e.getMessage());
+        }
+    }
+
+    private void handleNotificationModeInput(long chatId, String mode) {
+        String normalizedMode = mode.trim().toLowerCase();
+
+        if (!normalizedMode.equals("immediate") && !normalizedMode.equals("batch")) {
+            messageSender.sendMessage(chatId, "❌ Неверный режим. Введите 'immediate' или 'batch':");
+            return;
+        }
+
+        try {
+            notificationClient.setNotificationMode(chatId, normalizedMode);
+            dialogRepository.removeDialog(chatId);
+
+            String modeText = normalizedMode.equals("immediate") ?
+                    "немедленные уведомления" : "дайджест раз в день";
+            messageSender.sendMessage(chatId, "✅ Режим уведомлений изменен на: " + modeText);
+
+            if (normalizedMode.equals("batch")) {
+                messageSender.sendMessage(chatId, "💡 Для настройки времени дайджеста используйте /batchtime");
+            }
+        } catch (Exception e) {
+            log.error("Ошибка при установке режима уведомлений для чата {}: {}", chatId, e.getMessage());
+            dialogRepository.removeDialog(chatId);
+            messageSender.sendMessage(chatId, "❌ Ошибка при установке режима: " + e.getMessage());
+        }
+    }
+
+    private void handleBatchTimeInput(long chatId, String timeStr) {
+        try {
+            LocalTime batchTime = LocalTime.parse(timeStr.trim());
+            notificationClient.setBatchTime(chatId, batchTime);
+            dialogRepository.removeDialog(chatId);
+            messageSender.sendMessage(chatId, "✅ Время дайджеста установлено на: " + batchTime);
+        } catch (Exception e) {
+            log.error("Ошибка при установке времени дайджеста для чата {}: {}", chatId, e.getMessage());
+            messageSender.sendMessage(chatId, "❌ Неверный формат времени. Используйте формат HH:mm (например: 10:30):");
         }
     }
 }

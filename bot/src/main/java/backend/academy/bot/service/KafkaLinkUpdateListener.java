@@ -44,6 +44,9 @@ public class KafkaLinkUpdateListener {
             }
 
             String message = "Обновление по ссылке: " + update.url() + "\n\n" + update.description();
+            if (update.authorUsername() != null && !update.authorUsername().isEmpty()) {
+                message += "\n\nАвтор: " + update.authorUsername();
+            }
             botService.sendMessages(update.tgChatIds(), message);
 
             acknowledgment.acknowledge();
