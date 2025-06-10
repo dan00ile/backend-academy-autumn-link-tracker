@@ -13,10 +13,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
-import org.testcontainers.containers.KafkaContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.utility.DockerImageName;
+import org.testcontainers.kafka.ConfluentKafkaContainer;
 
 import java.util.List;
 
@@ -26,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 @Testcontainers
 @TestPropertySource(properties = {
+    "spring.datasource.url=jdbc:tc:postgresql:17-alpine:///test_db?TC_TMPFS=/testtmpfs:rw",
+    "spring.jpa.hibernate.ddl-auto=create-drop",
+    "spring.liquibase.enabled=false",
     "app.notification.fallback.enabled=true",
     "app.bot.base-url=http://localhost:8087",
     "resilience4j.retry.instances.botClient.max-attempts=2",
@@ -37,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class FallbackNotificationTest {
 
     @Container
-    static KafkaContainer kafkaContainer = new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:latest"));
+    static ConfluentKafkaContainer kafkaContainer = new ConfluentKafkaContainer("confluentinc/cp-kafka:7.4.0");
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {

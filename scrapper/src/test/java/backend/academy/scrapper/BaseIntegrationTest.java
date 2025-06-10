@@ -15,9 +15,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
         properties = {
             "spring.jpa.hibernate.ddl-auto=create-drop",
             "spring.liquibase.enabled=false",
-            "spring.profiles.active=test",
-            "spring.datasource.url=",
-            "spring.datasource.driver-class-name=org.testcontainers.jdbc.ContainerDatabaseDriver"
+            "spring.profiles.active=test"
         })
 public abstract class BaseIntegrationTest {
 
