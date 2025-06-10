@@ -14,7 +14,8 @@ public record ScrapperConfig(
         SchedulerCredentials scheduler,
         String accessType,
         @NotEmpty String messageTransport,
-        KafkaConfig kafka) {
+        KafkaConfig kafka,
+        NotificationConfig notification) {
     public record GithubCredentials(@NotEmpty String baseUrl, @NotEmpty String token) {}
 
     public record StackOverflowCredentials(
@@ -31,4 +32,8 @@ public record ScrapperConfig(
     public record ProducerConfig(@NotEmpty String clientId) {}
 
     public record SchedulerCredentials(int threadCount, int queueCapacity) {}
+
+    public record NotificationConfig(FallbackConfig fallback) {}
+
+    public record FallbackConfig(boolean enabled) {}
 }

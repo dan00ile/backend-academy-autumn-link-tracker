@@ -7,6 +7,8 @@ import backend.academy.scrapper.dto.github.GitHubUrlRequest;
 import backend.academy.scrapper.exception.InvalidLinkException;
 import backend.academy.scrapper.exception.NoResponceException;
 import backend.academy.scrapper.service.ValidationService;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.time.LocalDateTime;
@@ -34,6 +36,8 @@ public class GitHubClient implements ExternalApiClient {
     }
 
     @Override
+    @Retry(name = "gitHubClient")
+    @CircuitBreaker(name = "gitHubClient")
     public LocalDateTime getLastUpdated(String url) {
         log.atDebug()
                 .setMessage("Fetching last updated date for URL:")
@@ -108,6 +112,8 @@ public class GitHubClient implements ExternalApiClient {
     }
 
     @Override
+    @Retry(name = "gitHubClient")
+    @CircuitBreaker(name = "gitHubClient")
     public List<GitHubChange> getNewChanges(String url, LocalDateTime since) {
         GitHubUrlRequest urlRequest = new GitHubUrlRequest(url);
         validationService.validateAndThrow(urlRequest);

@@ -10,6 +10,8 @@ import backend.academy.scrapper.dto.stackOverflow.StackOverflowQuestionResponse;
 import backend.academy.scrapper.dto.stackOverflow.StackOverflowUser;
 import backend.academy.scrapper.exception.InvalidLinkException;
 import backend.academy.scrapper.exception.NoResponceException;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -46,6 +48,8 @@ public class StackOverflowClient implements ExternalApiClient {
     }
 
     @Override
+    @Retry(name = "stackOverflowClient")
+    @CircuitBreaker(name = "stackOverflowClient")
     public LocalDateTime getLastUpdated(String url) {
         String id = extractQuestionId(url);
         return webClient
@@ -79,6 +83,8 @@ public class StackOverflowClient implements ExternalApiClient {
     }
 
     @Override
+    @Retry(name = "stackOverflowClient")
+    @CircuitBreaker(name = "stackOverflowClient")
     public List<StackOverflowChange> getNewChanges(String url, LocalDateTime since) {
         String questionId = extractQuestionId(url);
         List<StackOverflowChange> changes = new ArrayList<>();
