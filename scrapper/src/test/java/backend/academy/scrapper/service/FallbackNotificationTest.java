@@ -1,10 +1,14 @@
 package backend.academy.scrapper.service;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import backend.academy.scrapper.dto.LinkUpdate;
 import backend.academy.scrapper.service.impl.FallbackNotificationService;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,25 +21,21 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.kafka.ConfluentKafkaContainer;
 
-import java.util.List;
-
-import static com.github.tomakehurst.wiremock.client.WireMock.*;
-import static org.junit.jupiter.api.Assertions.*;
-
 @SpringBootTest
 @Testcontainers
-@TestPropertySource(properties = {
-    "spring.datasource.url=jdbc:tc:postgresql:17-alpine:///test_db?TC_TMPFS=/testtmpfs:rw",
-    "spring.jpa.hibernate.ddl-auto=create-drop",
-    "spring.liquibase.enabled=false",
-    "app.notification.fallback.enabled=true",
-    "app.bot.base-url=http://localhost:8087",
-    "resilience4j.retry.instances.botClient.max-attempts=2",
-    "resilience4j.retry.instances.botClient.wait-duration=100ms",
-    "resilience4j.circuitbreaker.instances.botClient.sliding-window-size=2",
-    "resilience4j.circuitbreaker.instances.botClient.minimum-number-of-calls=2",
-    "resilience4j.circuitbreaker.instances.botClient.failure-rate-threshold=100"
-})
+@TestPropertySource(
+        properties = {
+            "spring.datasource.url=jdbc:tc:postgresql:17-alpine:///test_db?TC_TMPFS=/testtmpfs:rw",
+            "spring.jpa.hibernate.ddl-auto=create-drop",
+            "spring.liquibase.enabled=false",
+            "app.notification.fallback.enabled=true",
+            "app.bot.base-url=http://localhost:8087",
+            "resilience4j.retry.instances.botClient.max-attempts=2",
+            "resilience4j.retry.instances.botClient.wait-duration=100ms",
+            "resilience4j.circuitbreaker.instances.botClient.sliding-window-size=2",
+            "resilience4j.circuitbreaker.instances.botClient.minimum-number-of-calls=2",
+            "resilience4j.circuitbreaker.instances.botClient.failure-rate-threshold=100"
+        })
 public class FallbackNotificationTest {
 
     @Container
@@ -66,17 +66,10 @@ public class FallbackNotificationTest {
     @Test
     void testSuccessfulHttpNotification() {
         stubFor(post(urlEqualTo("/updates"))
-                .willReturn(aResponse()
-                        .withStatus(200)
-                        .withBody("OK")));
+                .willReturn(aResponse().withStatus(200).withBody("OK")));
 
-        LinkUpdate update = new LinkUpdate(
-                1L,
-                "https://github.com/test/repo",
-                "Test update",
-                "testuser",
-                List.of(12345L)
-        );
+        LinkUpdate update =
+                new LinkUpdate(1L, "https://github.com/test/repo", "Test update", "testuser", List.of(12345L));
 
         assertDoesNotThrow(() -> {
             fallbackNotificationService.sendNotification(update);
@@ -88,17 +81,10 @@ public class FallbackNotificationTest {
     @Test
     void testHttpFailureFallbackToKafka() throws Exception {
         stubFor(post(urlEqualTo("/updates"))
-                .willReturn(aResponse()
-                        .withStatus(500)
-                        .withBody("Internal Server Error")));
+                .willReturn(aResponse().withStatus(500).withBody("Internal Server Error")));
 
-        LinkUpdate update = new LinkUpdate(
-                1L,
-                "https://github.com/test/repo",
-                "Test update",
-                "testuser",
-                List.of(12345L)
-        );
+        LinkUpdate update =
+                new LinkUpdate(1L, "https://github.com/test/repo", "Test update", "testuser", List.of(12345L));
 
         assertDoesNotThrow(() -> {
             fallbackNotificationService.sendNotification(update);
@@ -110,18 +96,10 @@ public class FallbackNotificationTest {
     @Test
     void testHttpTimeoutFallbackToKafka() throws Exception {
         stubFor(post(urlEqualTo("/updates"))
-                .willReturn(aResponse()
-                        .withStatus(200)
-                        .withFixedDelay(15000)
-                        .withBody("OK")));
+                .willReturn(aResponse().withStatus(200).withFixedDelay(15000).withBody("OK")));
 
-        LinkUpdate update = new LinkUpdate(
-                1L,
-                "https://github.com/test/repo",
-                "Test update",
-                "testuser",
-                List.of(12345L)
-        );
+        LinkUpdate update =
+                new LinkUpdate(1L, "https://github.com/test/repo", "Test update", "testuser", List.of(12345L));
 
         assertDoesNotThrow(() -> {
             fallbackNotificationService.sendNotification(update);

@@ -16,15 +16,14 @@ import reactor.netty.http.client.HttpClient;
 @Slf4j
 @Configuration
 public class WebClientConfig {
-    
+
     private HttpClient createHttpClientWithTimeouts() {
         return HttpClient.create()
                 .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 30000)
-                .doOnConnected(conn -> conn
-                        .addHandlerLast(new ReadTimeoutHandler(30, TimeUnit.SECONDS))
+                .doOnConnected(conn -> conn.addHandlerLast(new ReadTimeoutHandler(30, TimeUnit.SECONDS))
                         .addHandlerLast(new WriteTimeoutHandler(30, TimeUnit.SECONDS)));
     }
-    
+
     @Bean
     public WebClient stackOverflowWebClient(ScrapperConfig scrapperConfig) {
         String accessToken = scrapperConfig.stackOverflow().accessToken();
@@ -58,12 +57,10 @@ public class WebClientConfig {
                 .defaultHeader(HttpHeaders.AUTHORIZATION, token.isEmpty() ? "" : "Bearer " + token)
                 .build();
     }
-    
+
     @Bean
     public WebClient botWebClient(ScrapperConfig scrapperConfig) {
-        log.atDebug()
-                .setMessage("BotClient initialized with baseUrl")
-                .log();
+        log.atDebug().setMessage("BotClient initialized with baseUrl").log();
 
         return WebClient.builder()
                 .baseUrl(scrapperConfig.bot().baseUrl())

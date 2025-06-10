@@ -30,13 +30,13 @@ public class FallbackNotificationService implements NotificationService {
 
         try {
             botWebClient
-                .post()
-                .uri("/updates")
-                .bodyValue(update)
-                .retrieve()
-                .bodyToMono(Void.class)
-                .timeout(java.time.Duration.ofSeconds(10))
-                .block();
+                    .post()
+                    .uri("/updates")
+                    .bodyValue(update)
+                    .retrieve()
+                    .bodyToMono(Void.class)
+                    .timeout(java.time.Duration.ofSeconds(10))
+                    .block();
 
             log.info("HTTP уведомление успешно отправлено");
         } catch (Exception e) {
@@ -63,7 +63,9 @@ public class FallbackNotificationService implements NotificationService {
                             result.getRecordMetadata().partition(),
                             result.getRecordMetadata().offset());
                 } else {
-                    log.error("Критическая ошибка: не удалось отправить уведомление ни через HTTP, ни через Kafka", throwable);
+                    log.error(
+                            "Критическая ошибка: не удалось отправить уведомление ни через HTTP, ни через Kafka",
+                            throwable);
                 }
             });
         } catch (Exception e) {

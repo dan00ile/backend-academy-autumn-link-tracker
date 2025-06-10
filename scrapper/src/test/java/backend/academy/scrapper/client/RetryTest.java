@@ -1,5 +1,8 @@
 package backend.academy.scrapper.client;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
@@ -11,26 +14,25 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.TestPropertySource;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import static com.github.tomakehurst.wiremock.client.WireMock.*;
-import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @Testcontainers
-@TestPropertySource(properties = {
-    "spring.datasource.url=jdbc:tc:postgresql:17-alpine:///test_db?TC_TMPFS=/testtmpfs:rw",
-    "spring.datasource.driver-class-name=org.testcontainers.jdbc.ContainerDatabaseDriver",
-    "spring.jpa.hibernate.ddl-auto=create-drop",
-    "spring.liquibase.enabled=false",
-    "app.github.base-url=http://localhost:8089",
-    "app.github.token=test-token",
-    "resilience4j.retry.instances.gitHubClient.max-attempts=3",
-    "resilience4j.retry.instances.gitHubClient.wait-duration=100ms",
-    "resilience4j.retry.instances.gitHubClient.retry-exceptions[0]=org.springframework.web.reactive.function.client.WebClientResponseException.InternalServerError",
-    "resilience4j.retry.instances.gitHubClient.retry-exceptions[1]=org.springframework.web.reactive.function.client.WebClientResponseException.BadGateway",
-    "resilience4j.retry.instances.gitHubClient.retry-exceptions[2]=org.springframework.web.reactive.function.client.WebClientResponseException.ServiceUnavailable",
-    "resilience4j.retry.instances.gitHubClient.retry-exceptions[3]=org.springframework.web.reactive.function.client.WebClientResponseException.GatewayTimeout",
-    "resilience4j.retry.instances.gitHubClient.retry-exceptions[4]=backend.academy.scrapper.exception.NoResponceException"
-})
+@TestPropertySource(
+        properties = {
+            "spring.datasource.url=jdbc:tc:postgresql:17-alpine:///test_db?TC_TMPFS=/testtmpfs:rw",
+            "spring.datasource.driver-class-name=org.testcontainers.jdbc.ContainerDatabaseDriver",
+            "spring.jpa.hibernate.ddl-auto=create-drop",
+            "spring.liquibase.enabled=false",
+            "app.github.base-url=http://localhost:8089",
+            "app.github.token=test-token",
+            "resilience4j.retry.instances.gitHubClient.max-attempts=3",
+            "resilience4j.retry.instances.gitHubClient.wait-duration=100ms",
+            "resilience4j.retry.instances.gitHubClient.retry-exceptions[0]=org.springframework.web.reactive.function.client.WebClientResponseException.InternalServerError",
+            "resilience4j.retry.instances.gitHubClient.retry-exceptions[1]=org.springframework.web.reactive.function.client.WebClientResponseException.BadGateway",
+            "resilience4j.retry.instances.gitHubClient.retry-exceptions[2]=org.springframework.web.reactive.function.client.WebClientResponseException.ServiceUnavailable",
+            "resilience4j.retry.instances.gitHubClient.retry-exceptions[3]=org.springframework.web.reactive.function.client.WebClientResponseException.GatewayTimeout",
+            "resilience4j.retry.instances.gitHubClient.retry-exceptions[4]=backend.academy.scrapper.exception.NoResponceException"
+        })
 public class RetryTest {
 
     private WireMockServer wireMockServer;
@@ -60,9 +62,7 @@ public class RetryTest {
             stubFor(get(urlPathMatching("/test-" + code))
                     .inScenario(scenarioName)
                     .whenScenarioStateIs(Scenario.STARTED)
-                    .willReturn(aResponse()
-                            .withStatus(code)
-                            .withBody("Error"))
+                    .willReturn(aResponse().withStatus(code).withBody("Error"))
                     .willSetStateTo("Success"));
 
             stubFor(get(urlPathMatching("/test-" + code))
@@ -78,9 +78,7 @@ public class RetryTest {
     @Test
     void testRetryFailsAfterMaxAttempts() {
         stubFor(get(urlPathMatching("/repos/.*/issues.*"))
-                .willReturn(aResponse()
-                        .withStatus(500)
-                        .withBody("Internal Server Error")));
+                .willReturn(aResponse().withStatus(500).withBody("Internal Server Error")));
 
         assertThrows(backend.academy.scrapper.exception.NoResponceException.class, () -> {
             gitHubClient.getLastUpdated("https://github.com/test/repo");
