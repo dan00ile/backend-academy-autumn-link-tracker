@@ -42,7 +42,7 @@ public class RedisConfig {
     @Bean
     public RedisCacheManager cacheManager(RedisConnectionFactory connectionFactory) {
         RedisCacheConfiguration defaultCacheConfig = RedisCacheConfiguration.defaultCacheConfig()
-                .entryTtl(Duration.ofMinutes(10)) // TTL по умолчанию
+                .entryTtl(Duration.ofMinutes(10))
                 .serializeKeysWith(
                         org.springframework.data.redis.serializer.RedisSerializationContext.SerializationPair
                                 .fromSerializer(new StringRedisSerializer()))
@@ -50,9 +50,8 @@ public class RedisConfig {
                         org.springframework.data.redis.serializer.RedisSerializationContext.SerializationPair
                                 .fromSerializer(new GenericJackson2JsonRedisSerializer()));
 
-        // Специальная конфигурация для Bucket4j rate limiting кэша
         RedisCacheConfiguration rateLimitCacheConfig = RedisCacheConfiguration.defaultCacheConfig()
-                .entryTtl(Duration.ofMinutes(5)) // TTL для rate limit кэша
+                .entryTtl(Duration.ofMinutes(5))
                 .serializeKeysWith(
                         org.springframework.data.redis.serializer.RedisSerializationContext.SerializationPair
                                 .fromSerializer(new StringRedisSerializer()))
