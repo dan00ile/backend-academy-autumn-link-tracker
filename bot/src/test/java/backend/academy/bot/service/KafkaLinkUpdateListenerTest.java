@@ -61,7 +61,7 @@ class KafkaLinkUpdateListenerTest {
     @Test
     void shouldProcessValidMessage() {
         String topicName = "link-updates";
-        LinkUpdate linkUpdate = new LinkUpdate(1L, "https://github.com/test/repo", "Test update", List.of(123L));
+        LinkUpdate linkUpdate = new LinkUpdate(1L, "https://github.com/test/repo", "Test update", "testuser", List.of(123L));
 
         var producerProps = kafka.getBootstrapServers();
         var producer = new KafkaProducer<String, LinkUpdate>(

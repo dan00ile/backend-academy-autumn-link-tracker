@@ -250,10 +250,14 @@ public class CommandHandler {
         try {
             NotificationSettings settings = notificationClient.getNotificationSettings(chatId);
             StringBuilder response = new StringBuilder("📋 Ваши настройки уведомлений:\n\n");
-            response.append("🔔 Режим: ").append(settings.notificationMode().equals("immediate") ?
+            String mode = settings.notificationMode();
+            if (mode == null) {
+                mode = "immediate";
+            }
+            response.append("🔔 Режим: ").append("immediate".equals(mode) ?
                     "Немедленные уведомления" : "Дайджест раз в день").append("\n");
 
-            if ("batch".equals(settings.notificationMode())) {
+            if ("batch".equals(mode)) {
                 response.append("⏰ Время дайджеста: ").append(settings.batchTime()).append("\n");
                 response.append("🌍 Временная зона: ").append(settings.timezone()).append("\n");
             }

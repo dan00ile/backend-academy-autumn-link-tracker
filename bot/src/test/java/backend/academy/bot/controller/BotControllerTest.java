@@ -27,7 +27,7 @@ class BotControllerTest {
 
     @Test
     void receiveUpdate_ValidRequest_SendsMessages() {
-        LinkUpdate update = new LinkUpdate(1L, "http://example.com", "Описание обновления", List.of(123L));
+        LinkUpdate update = new LinkUpdate(1L, "http://example.com", "Описание обновления", "testuser", List.of(123L));
 
         ResponseEntity<?> response = controller.receiveUpdate(update);
 
@@ -47,7 +47,7 @@ class BotControllerTest {
     @Test
     void receiveUpdate_MultipleChatIds_SendsToAllChats() {
         List<Long> chatIds = List.of(123L, 456L, 789L);
-        LinkUpdate update = new LinkUpdate(2L, "https://github.com/user/repo", "Новый коммит", chatIds);
+        LinkUpdate update = new LinkUpdate(2L, "https://github.com/user/repo", "Новый коммит", "testuser", chatIds);
 
         ResponseEntity<?> response = controller.receiveUpdate(update);
 
@@ -58,7 +58,7 @@ class BotControllerTest {
 
     @Test
     void receiveUpdate_EmptyChatIdsList_SendsMessages() {
-        LinkUpdate update = new LinkUpdate(3L, "http://test.com", "Тест", Collections.emptyList());
+        LinkUpdate update = new LinkUpdate(3L, "http://test.com", "Тест", "testuser", Collections.emptyList());
 
         ResponseEntity<?> response = controller.receiveUpdate(update);
 
@@ -69,7 +69,7 @@ class BotControllerTest {
 
     @Test
     void receiveUpdate_NullDescription_HandlesGracefully() {
-        LinkUpdate update = new LinkUpdate(4L, "http://example.com", null, List.of(123L));
+        LinkUpdate update = new LinkUpdate(4L, "http://example.com", null, "testuser", List.of(123L));
 
         ResponseEntity<?> response = controller.receiveUpdate(update);
 
@@ -79,7 +79,7 @@ class BotControllerTest {
 
     @Test
     void receiveUpdate_EmptyDescription_HandlesGracefully() {
-        LinkUpdate update = new LinkUpdate(5L, "http://example.com", "", List.of(456L));
+        LinkUpdate update = new LinkUpdate(5L, "http://example.com", "", "testuser", List.of(456L));
 
         ResponseEntity<?> response = controller.receiveUpdate(update);
 
@@ -91,7 +91,7 @@ class BotControllerTest {
     void receiveUpdate_LongUrl_HandlesCorrectly() {
         String longUrl =
                 "https://very-long-domain-name.com/path/to/resource/with/many/segments/and/parameters?param1=value1&param2=value2";
-        LinkUpdate update = new LinkUpdate(6L, longUrl, "Длинная ссылка", List.of(789L));
+        LinkUpdate update = new LinkUpdate(6L, longUrl, "Длинная ссылка", "testuser", List.of(789L));
 
         ResponseEntity<?> response = controller.receiveUpdate(update);
 
@@ -103,7 +103,7 @@ class BotControllerTest {
     @Test
     void receiveUpdate_SpecialCharactersInDescription_HandlesCorrectly() {
         LinkUpdate update =
-                new LinkUpdate(7L, "http://example.com", "Описание с эмодзи 🚀 и спец. символами @#$%", List.of(111L));
+                new LinkUpdate(7L, "http://example.com", "Описание с эмодзи 🚀 и спец. символами @#$%", "testuser", List.of(111L));
 
         ResponseEntity<?> response = controller.receiveUpdate(update);
 
@@ -116,7 +116,7 @@ class BotControllerTest {
 
     @Test
     void receiveUpdate_SingleChatId_Works() {
-        LinkUpdate update = new LinkUpdate(8L, "http://single.com", "Одиночный чат", List.of(999L));
+        LinkUpdate update = new LinkUpdate(8L, "http://single.com", "Одиночный чат", "testuser", List.of(999L));
 
         ResponseEntity<?> response = controller.receiveUpdate(update);
 
