@@ -28,8 +28,12 @@ public class KafkaLinkUpdateListener {
             Acknowledgment acknowledgment) {
 
         try {
-            log.info("Получено Kafka уведомление: topic={}, partition={}, offset={}, update={}",
-                    topic, partition, offset, update);
+            log.info(
+                    "Получено Kafka уведомление: topic={}, partition={}, offset={}, update={}",
+                    topic,
+                    partition,
+                    offset,
+                    update);
 
             if (update == null) {
                 log.warn("Получено null уведомление, пропускаем обработку");
@@ -53,7 +57,7 @@ public class KafkaLinkUpdateListener {
             log.info("Kafka уведомление успешно обработано");
 
         } catch (Exception e) {
-            log.error("Ошибка при обработке Kafka уведомления: {}", e.getMessage(), e);
+            log.error("Ошибка при обработке Kafka уведомления", e);
             throw e;
         }
     }

@@ -303,8 +303,7 @@ public class DialogHandler {
             notificationClient.setNotificationMode(chatId, normalizedMode);
             dialogRepository.removeDialog(chatId);
 
-            String modeText = normalizedMode.equals("immediate") ?
-                    "немедленные уведомления" : "дайджест раз в день";
+            String modeText = normalizedMode.equals("immediate") ? "немедленные уведомления" : "дайджест раз в день";
             messageSender.sendMessage(chatId, "✅ Режим уведомлений изменен на: " + modeText);
 
             if (normalizedMode.equals("batch")) {

@@ -33,28 +33,27 @@ public class MultiThreadLinkProcessingService {
 
         int chunkSize = Math.max(1, batchSize / threadCount);
 
-        log.info("Начинаем обработку батча из {} ссылок в {} потоках, размер чанка: {}",
-                batchSize, threadCount, chunkSize);
+        log.info(
+                "Начинаем обработку батча из {} ссылок в {} потоках, размер чанка: {}",
+                batchSize,
+                threadCount,
+                chunkSize);
 
         CompletableFuture<Void>[] futures = IntStream.range(0, threadCount)
-            .mapToObj(threadIndex -> {
-                int startIndex = threadIndex * chunkSize;
-                int endIndex = threadIndex == threadCount - 1
-                    ? batchSize
-                    : Math.min(startIndex + chunkSize, batchSize);
+                .mapToObj(threadIndex -> {
+                    int startIndex = threadIndex * chunkSize;
+                    int endIndex =
+                            threadIndex == threadCount - 1 ? batchSize : Math.min(startIndex + chunkSize, batchSize);
 
-                if (startIndex >= batchSize) {
-                    return CompletableFuture.completedFuture(null);
-                }
+                    if (startIndex >= batchSize) {
+                        return CompletableFuture.completedFuture(null);
+                    }
 
-                List<Link> chunk = linksBatch.subList(startIndex, endIndex);
+                    List<Link> chunk = linksBatch.subList(startIndex, endIndex);
 
-                return CompletableFuture.runAsync(
-                    () -> processChunk(chunk, threadIndex),
-                    linkProcessingExecutor
-                );
-            })
-            .toArray(CompletableFuture[]::new);
+                    return CompletableFuture.runAsync(() -> processChunk(chunk, threadIndex), linkProcessingExecutor);
+                })
+                .toArray(CompletableFuture[]::new);
 
         CompletableFuture.allOf(futures).join();
 
@@ -63,8 +62,7 @@ public class MultiThreadLinkProcessingService {
 
     private void processChunk(List<Link> linksChunk, int threadIndex) {
         String threadName = Thread.currentThread().getName();
-        log.debug("Поток {} (индекс {}) начинает обработку {} ссылок",
-                threadName, threadIndex, linksChunk.size());
+        log.debug("Поток {} (индекс {}) начинает обработку {} ссылок", threadName, threadIndex, linksChunk.size());
 
         int processedCount = 0;
         for (Link link : linksChunk) {
@@ -72,13 +70,16 @@ public class MultiThreadLinkProcessingService {
                 processLinkWithSchedulers(link);
                 processedCount++;
             } catch (Exception e) {
-                log.error("Ошибка при обработке ссылки {} в потоке {}: {}",
-                        link.url(), threadName, e.getMessage(), e);
+                log.error("Ошибка при обработке ссылки {} в потоке {}", link.url(), threadName, e);
             }
         }
 
-        log.debug("Поток {} (индекс {}) завершил обработку {}/{} ссылок",
-                threadName, threadIndex, processedCount, linksChunk.size());
+        log.debug(
+                "Поток {} (индекс {}) завершил обработку {}/{} ссылок",
+                threadName,
+                threadIndex,
+                processedCount,
+                linksChunk.size());
     }
 
     private void processLinkWithSchedulers(Link link) {

@@ -22,7 +22,8 @@ public class NotificationClient {
 
     public void addUsernameFilter(Long chatId, String username) {
         try {
-            webClient.post()
+            webClient
+                    .post()
                     .uri(scrapperBaseUrl + "/user-filters/{chatId}/username?username={username}", chatId, username)
                     .retrieve()
                     .bodyToMono(Void.class)
@@ -36,7 +37,8 @@ public class NotificationClient {
 
     public void removeUsernameFilter(Long chatId, String username) {
         try {
-            webClient.delete()
+            webClient
+                    .delete()
                     .uri(scrapperBaseUrl + "/user-filters/{chatId}/username?username={username}", chatId, username)
                     .retrieve()
                     .bodyToMono(Void.class)
@@ -50,7 +52,8 @@ public class NotificationClient {
 
     public List<String> getUsernameFilters(Long chatId) {
         try {
-            return webClient.get()
+            return webClient
+                    .get()
                     .uri(scrapperBaseUrl + "/user-filters/{chatId}/username", chatId)
                     .retrieve()
                     .bodyToMono(new ParameterizedTypeReference<List<String>>() {})
@@ -60,9 +63,11 @@ public class NotificationClient {
             throw new RuntimeException("Не удалось получить фильтры", e);
         }
     }
+
     public NotificationSettings getNotificationSettings(Long chatId) {
         try {
-            return webClient.get()
+            return webClient
+                    .get()
                     .uri(scrapperBaseUrl + "/notification-settings/{chatId}", chatId)
                     .retrieve()
                     .bodyToMono(NotificationSettings.class)
@@ -75,7 +80,8 @@ public class NotificationClient {
 
     public void setNotificationMode(Long chatId, String mode) {
         try {
-            webClient.put()
+            webClient
+                    .put()
                     .uri(scrapperBaseUrl + "/notification-settings/{chatId}/mode?mode={mode}", chatId, mode)
                     .retrieve()
                     .bodyToMono(Void.class)
@@ -89,8 +95,12 @@ public class NotificationClient {
 
     public void setBatchTime(Long chatId, LocalTime time) {
         try {
-            webClient.put()
-                    .uri(scrapperBaseUrl + "/notification-settings/{chatId}/batch-time?time={time}", chatId, time.toString())
+            webClient
+                    .put()
+                    .uri(
+                            scrapperBaseUrl + "/notification-settings/{chatId}/batch-time?time={time}",
+                            chatId,
+                            time.toString())
                     .retrieve()
                     .bodyToMono(Void.class)
                     .block();

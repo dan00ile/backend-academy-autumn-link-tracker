@@ -14,11 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class UserFilterServiceImpl implements UserFilterService {
-    
+
     private static final String USERNAME_FILTER_TYPE = "username";
-    
+
     private final UserFilterRepository userFilterRepository;
-    
+
     @Override
     @Transactional
     public void addUsernameFilter(Long chatId, String username) {
@@ -26,39 +26,39 @@ public class UserFilterServiceImpl implements UserFilterService {
             log.info("Фильтр для пользователя {} уже существует для чата {}", username, chatId);
             return;
         }
-        
+
         UserFilter filter = UserFilter.builder()
                 .chatId(chatId)
                 .filterType(USERNAME_FILTER_TYPE)
                 .filterValue(username)
                 .createdAt(LocalDateTime.now())
                 .build();
-                
+
         userFilterRepository.save(filter);
         log.info("Добавлен фильтр для пользователя {} в чат {}", username, chatId);
     }
-    
+
     @Override
     @Transactional
     public void removeUsernameFilter(Long chatId, String username) {
         userFilterRepository.deleteByChatIdAndFilterTypeAndFilterValue(chatId, USERNAME_FILTER_TYPE, username);
         log.info("Удален фильтр для пользователя {} из чата {}", username, chatId);
     }
-    
+
     @Override
     public List<String> getUsernameFilters(Long chatId) {
         return userFilterRepository.findUsernameFiltersByChatId(chatId);
     }
-    
+
     @Override
     public boolean isUsernameFiltered(Long chatId, String username) {
         return userFilterRepository.existsByChatIdAndFilterTypeAndFilterValue(chatId, USERNAME_FILTER_TYPE, username);
     }
-    
+
     @Override
     @Transactional
     public void clearAllFilters(Long chatId) {
         userFilterRepository.deleteByChatId(chatId);
         log.info("Очищены все фильтры для чата {}", chatId);
     }
-} 
+}

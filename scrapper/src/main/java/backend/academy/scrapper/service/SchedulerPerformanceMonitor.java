@@ -21,6 +21,7 @@ public class SchedulerPerformanceMonitor {
         log.debug("Начата обработка батча размером {}. Активных батчей: {}", batchSize, activeBatches);
         return LocalDateTime.now();
     }
+
     public void endBatchProcessing(LocalDateTime startTime, int batchSize) {
         LocalDateTime endTime = LocalDateTime.now();
         Duration processingDuration = Duration.between(startTime, endTime);
@@ -34,12 +35,12 @@ public class SchedulerPerformanceMonitor {
         double avgTimePerBatch = totalBatches > 0 ? (double) totalTime / totalBatches : 0;
         double avgLinksPerSecond = processingTimeMs > 0 ? (double) batchSize / processingTimeMs * 1000 : 0;
 
-        log.info("Завершена обработка батча: размер={}, время={}мс, скорость={} ссылок/сек, активных батчей={}",
-            batchSize,
-            processingTimeMs,
-            String.format("%.2f", avgLinksPerSecond),
-            activeBatches
-        );
+        log.info(
+                "Завершена обработка батча: размер={}, время={}мс, скорость={} ссылок/сек, активных батчей={}",
+                batchSize,
+                processingTimeMs,
+                String.format("%.2f", avgLinksPerSecond),
+                activeBatches);
 
         if (totalBatches % 10 == 0) {
             logOverallStatistics(totalBatches, totalLinks, avgTimePerBatch);
@@ -67,7 +68,7 @@ public class SchedulerPerformanceMonitor {
             double avgLinksPerBatch = (double) totalLinks / totalBatches;
             log.info("Среднее количество ссылок в батче: {}", String.format("%.1f", avgLinksPerBatch));
         }
-        log.info("============================================");
+        log.info("--- Конец статистики производительности ---");
     }
 
     public void resetStatistics() {

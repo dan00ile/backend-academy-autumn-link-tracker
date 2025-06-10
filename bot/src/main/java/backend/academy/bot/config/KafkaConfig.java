@@ -33,9 +33,12 @@ public class KafkaConfig {
     @Bean
     public ConsumerFactory<String, LinkUpdate> consumerFactory() {
         Map<String, Object> configProps = new HashMap<>();
-        configProps.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, botConfig.kafka().bootstrapServers());
-        configProps.put(ConsumerConfig.GROUP_ID_CONFIG, botConfig.kafka().consumer().groupId());
-        configProps.put(ConsumerConfig.CLIENT_ID_CONFIG, botConfig.kafka().consumer().clientId());
+        configProps.put(
+                ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, botConfig.kafka().bootstrapServers());
+        configProps.put(
+                ConsumerConfig.GROUP_ID_CONFIG, botConfig.kafka().consumer().groupId());
+        configProps.put(
+                ConsumerConfig.CLIENT_ID_CONFIG, botConfig.kafka().consumer().clientId());
         configProps.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         configProps.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class);
         configProps.put(ErrorHandlingDeserializer.VALUE_DESERIALIZER_CLASS, JsonDeserializer.class.getName());
@@ -48,20 +51,21 @@ public class KafkaConfig {
 
     @Bean
     public ConcurrentKafkaListenerContainerFactory<String, LinkUpdate> kafkaListenerContainerFactory(
-            ConsumerFactory<String, LinkUpdate> consumerFactory,
-            CommonErrorHandler errorHandler) {
-        ConcurrentKafkaListenerContainerFactory<String, LinkUpdate> factory = 
+            ConsumerFactory<String, LinkUpdate> consumerFactory, CommonErrorHandler errorHandler) {
+        ConcurrentKafkaListenerContainerFactory<String, LinkUpdate> factory =
                 new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(consumerFactory);
         factory.setCommonErrorHandler(errorHandler);
-        factory.getContainerProperties().setAckMode(org.springframework.kafka.listener.ContainerProperties.AckMode.RECORD);
+        factory.getContainerProperties()
+                .setAckMode(org.springframework.kafka.listener.ContainerProperties.AckMode.RECORD);
         return factory;
     }
 
     @Bean
     public ProducerFactory<String, Object> dlqProducerFactory() {
         Map<String, Object> configProps = new HashMap<>();
-        configProps.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, botConfig.kafka().bootstrapServers());
+        configProps.put(
+                ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, botConfig.kafka().bootstrapServers());
         configProps.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
         configProps.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
         return new DefaultKafkaProducerFactory<>(configProps);
@@ -80,8 +84,7 @@ public class KafkaConfig {
         errorHandler.addNotRetryableExceptions(
                 org.springframework.kafka.support.serializer.DeserializationException.class,
                 org.springframework.messaging.converter.MessageConversionException.class,
-                com.fasterxml.jackson.core.JsonProcessingException.class
-        );
+                com.fasterxml.jackson.core.JsonProcessingException.class);
         return errorHandler;
     }
-} 
+}

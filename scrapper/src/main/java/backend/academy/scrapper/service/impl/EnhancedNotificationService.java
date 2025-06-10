@@ -41,30 +41,22 @@ public class EnhancedNotificationService implements NotificationService {
 
         if (!immediateChatIds.isEmpty()) {
             LinkUpdate immediateUpdate = new LinkUpdate(
-                    update.id(),
-                    update.url(),
-                    update.description(),
-                    update.authorUsername(),
-                    immediateChatIds
-            );
+                    update.id(), update.url(), update.description(), update.authorUsername(), immediateChatIds);
 
             sendImmediateNotification(immediateUpdate);
         }
 
         if (!batchChatIds.isEmpty()) {
             LinkUpdate batchUpdate = new LinkUpdate(
-                    update.id(),
-                    update.url(),
-                    update.description(),
-                    update.authorUsername(),
-                    batchChatIds
-            );
+                    update.id(), update.url(), update.description(), update.authorUsername(), batchChatIds);
 
             batchNotificationService.addToBatch(batchUpdate);
         }
 
-        log.info("Обработано уведомление: {} immediate, {} batch, {} отфильтровано",
-                immediateChatIds.size(), batchChatIds.size(),
+        log.info(
+                "Обработано уведомление: {} immediate, {} batch, {} отфильтровано",
+                immediateChatIds.size(),
+                batchChatIds.size(),
                 update.tgChatIds().size() - filteredChatIds.size());
     }
 
@@ -79,8 +71,7 @@ public class EnhancedNotificationService implements NotificationService {
 
                     boolean isFiltered = userFilterService.isUsernameFiltered(chatId, authorUsername);
                     if (isFiltered) {
-                        log.debug("Уведомление от пользователя {} отфильтровано для чата {}",
-                                authorUsername, chatId);
+                        log.debug("Уведомление от пользователя {} отфильтровано для чата {}", authorUsername, chatId);
                     }
                     return !isFiltered;
                 })

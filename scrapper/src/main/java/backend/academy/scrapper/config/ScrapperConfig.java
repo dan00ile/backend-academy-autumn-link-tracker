@@ -11,7 +11,6 @@ public record ScrapperConfig(
         StackOverflowCredentials stackOverflow,
         BotCredentials bot,
         DataBaseCredentials database,
-
         SchedulerCredentials scheduler,
         String accessType,
         @NotEmpty String messageTransport,
@@ -25,18 +24,11 @@ public record ScrapperConfig(
 
     public record DataBaseCredentials(@NotEmpty int batchSize) {}
 
-    public record KafkaConfig(
-            @NotEmpty String bootstrapServers,
-            TopicConfig topic,
-            ProducerConfig producer) {}
+    public record KafkaConfig(@NotEmpty String bootstrapServers, TopicConfig topic, ProducerConfig producer) {}
 
-    public record TopicConfig(
-            @NotEmpty String linkUpdates,
-            @NotEmpty String deadLetterQueue) {}
+    public record TopicConfig(@NotEmpty String linkUpdates, @NotEmpty String deadLetterQueue) {}
 
-    public record ProducerConfig(
-            @NotEmpty String clientId) {}
-
+    public record ProducerConfig(@NotEmpty String clientId) {}
 
     public record SchedulerCredentials(int threadCount, int queueCapacity) {}
 }

@@ -9,5 +9,4 @@ public record NotificationSettings(
         LocalTime batchTime,
         String timezone,
         LocalDateTime createdAt,
-        LocalDateTime updatedAt
-) {} 
+        LocalDateTime updatedAt) {}

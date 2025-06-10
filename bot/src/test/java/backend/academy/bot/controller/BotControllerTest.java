@@ -32,7 +32,9 @@ class BotControllerTest {
         ResponseEntity<?> response = controller.receiveUpdate(update);
 
         verify(botService, times(1))
-                .sendMessages(List.of(123L), "Обновление по ссылке: http://example.com\n\nОписание обновления");
+                .sendMessages(
+                        List.of(123L),
+                        "Обновление по ссылке: http://example.com\n\nОписание обновления\n\nАвтор: testuser");
         assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
@@ -52,7 +54,9 @@ class BotControllerTest {
         ResponseEntity<?> response = controller.receiveUpdate(update);
 
         verify(botService, times(1))
-                .sendMessages(chatIds, "Обновление по ссылке: https://github.com/user/repo\n\nНовый коммит");
+                .sendMessages(
+                        chatIds,
+                        "Обновление по ссылке: https://github.com/user/repo\n\nНовый коммит\n\nАвтор: testuser");
         assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
@@ -63,7 +67,8 @@ class BotControllerTest {
         ResponseEntity<?> response = controller.receiveUpdate(update);
 
         verify(botService, times(1))
-                .sendMessages(Collections.emptyList(), "Обновление по ссылке: http://test.com\n\nТест");
+                .sendMessages(
+                        Collections.emptyList(), "Обновление по ссылке: http://test.com\n\nТест\n\nАвтор: testuser");
         assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
@@ -73,7 +78,8 @@ class BotControllerTest {
 
         ResponseEntity<?> response = controller.receiveUpdate(update);
 
-        verify(botService, times(1)).sendMessages(List.of(123L), "Обновление по ссылке: http://example.com\n\nnull");
+        verify(botService, times(1))
+                .sendMessages(List.of(123L), "Обновление по ссылке: http://example.com\n\nnull\n\nАвтор: testuser");
         assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
@@ -83,7 +89,8 @@ class BotControllerTest {
 
         ResponseEntity<?> response = controller.receiveUpdate(update);
 
-        verify(botService, times(1)).sendMessages(List.of(456L), "Обновление по ссылке: http://example.com\n\n");
+        verify(botService, times(1))
+                .sendMessages(List.of(456L), "Обновление по ссылке: http://example.com\n\n\n\nАвтор: testuser");
         assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
@@ -96,21 +103,22 @@ class BotControllerTest {
         ResponseEntity<?> response = controller.receiveUpdate(update);
 
         verify(botService, times(1))
-                .sendMessages(List.of(789L), "Обновление по ссылке: " + longUrl + "\n\nДлинная ссылка");
+                .sendMessages(
+                        List.of(789L), "Обновление по ссылке: " + longUrl + "\n\nДлинная ссылка\n\nАвтор: testuser");
         assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
     @Test
     void receiveUpdate_SpecialCharactersInDescription_HandlesCorrectly() {
-        LinkUpdate update =
-                new LinkUpdate(7L, "http://example.com", "Описание с эмодзи 🚀 и спец. символами @#$%", "testuser", List.of(111L));
+        LinkUpdate update = new LinkUpdate(
+                7L, "http://example.com", "Описание с эмодзи 🚀 и спец. символами @#$%", "testuser", List.of(111L));
 
         ResponseEntity<?> response = controller.receiveUpdate(update);
 
         verify(botService, times(1))
                 .sendMessages(
                         List.of(111L),
-                        "Обновление по ссылке: http://example.com\n\nОписание с эмодзи 🚀 и спец. символами @#$%");
+                        "Обновление по ссылке: http://example.com\n\nОписание с эмодзи 🚀 и спец. символами @#$%\n\nАвтор: testuser");
         assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
@@ -121,7 +129,30 @@ class BotControllerTest {
         ResponseEntity<?> response = controller.receiveUpdate(update);
 
         verify(botService, times(1))
-                .sendMessages(List.of(999L), "Обновление по ссылке: http://single.com\n\nОдиночный чат");
+                .sendMessages(
+                        List.of(999L), "Обновление по ссылке: http://single.com\n\nОдиночный чат\n\nАвтор: testuser");
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void receiveUpdate_NullAuthor_DoesNotIncludeAuthor() {
+        LinkUpdate update = new LinkUpdate(9L, "http://example.com", "Тест без автора", null, List.of(123L));
+
+        ResponseEntity<?> response = controller.receiveUpdate(update);
+
+        verify(botService, times(1))
+                .sendMessages(List.of(123L), "Обновление по ссылке: http://example.com\n\nТест без автора");
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    void receiveUpdate_EmptyAuthor_DoesNotIncludeAuthor() {
+        LinkUpdate update = new LinkUpdate(10L, "http://example.com", "Тест с пустым автором", "", List.of(123L));
+
+        ResponseEntity<?> response = controller.receiveUpdate(update);
+
+        verify(botService, times(1))
+                .sendMessages(List.of(123L), "Обновление по ссылке: http://example.com\n\nТест с пустым автором");
         assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 }

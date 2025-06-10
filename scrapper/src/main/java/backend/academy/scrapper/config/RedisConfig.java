@@ -1,6 +1,5 @@
 package backend.academy.scrapper.config;
 
-import java.time.Duration;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -34,4 +33,4 @@ public class RedisConfig {
         template.afterPropertiesSet();
         return template;
     }
-} 
+}

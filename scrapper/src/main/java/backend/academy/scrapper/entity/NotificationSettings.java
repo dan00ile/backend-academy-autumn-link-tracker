@@ -44,4 +44,4 @@ public class NotificationSettings {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
-} 
+}

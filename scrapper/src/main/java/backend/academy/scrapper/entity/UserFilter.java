@@ -16,9 +16,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "user_filters", uniqueConstraints = {
-    @UniqueConstraint(columnNames = {"chat_id", "filter_type", "filter_value"})
-})
+@Table(
+        name = "user_filters",
+        uniqueConstraints = {@UniqueConstraint(columnNames = {"chat_id", "filter_type", "filter_value"})})
 @Getter
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
@@ -42,4 +42,4 @@ public class UserFilter {
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
-} 
+}

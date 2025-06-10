@@ -16,9 +16,11 @@ public class NotificationConfig {
     @Bean
     @Qualifier("delegateNotificationService")
     public NotificationService delegateNotificationService(
-            @Autowired(required = false) @Qualifier("httpNotificationService") HttpNotificationService httpNotificationService,
-            @Autowired(required = false) @Qualifier("kafkaNotificationService") KafkaNotificationService kafkaNotificationService) {
-        
+            @Autowired(required = false) @Qualifier("httpNotificationService")
+                    HttpNotificationService httpNotificationService,
+            @Autowired(required = false) @Qualifier("kafkaNotificationService")
+                    KafkaNotificationService kafkaNotificationService) {
+
         if (kafkaNotificationService != null) {
             log.info("Настроен делегат Kafka для уведомлений");
             return kafkaNotificationService;
@@ -29,4 +31,4 @@ public class NotificationConfig {
             throw new IllegalStateException("Не найден ни один сервис уведомлений для делегата!");
         }
     }
-} 
+}

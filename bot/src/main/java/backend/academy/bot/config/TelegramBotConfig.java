@@ -10,9 +10,7 @@ public class TelegramBotConfig {
     public TelegramBot telegramBot(BotConfig botConfig) {
         String token = botConfig.telegramToken();
         if (token == null || token.trim().isEmpty() || token.equals("MISSING_TOKEN")) {
-            throw new IllegalArgumentException("TELEGRAM_TOKEN не установлен или пуст. "
-                    + "Установите переменную окружения TELEGRAM_TOKEN с валидным токеном Telegram бота. "
-                    + "См. TELEGRAM_BOT_SETUP.md для инструкций.");
+            throw new IllegalArgumentException("TELEGRAM_TOKEN не установлен или пуст.");
         }
         return new TelegramBot(token);
     }

@@ -24,8 +24,11 @@ public class KafkaConfig {
     @Bean
     public ProducerFactory<String, LinkUpdate> producerFactory() {
         Map<String, Object> configProps = new HashMap<>();
-        configProps.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, scrapperConfig.kafka().bootstrapServers());
-        configProps.put(ProducerConfig.CLIENT_ID_CONFIG, scrapperConfig.kafka().producer().clientId());
+        configProps.put(
+                ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, scrapperConfig.kafka().bootstrapServers());
+        configProps.put(
+                ProducerConfig.CLIENT_ID_CONFIG,
+                scrapperConfig.kafka().producer().clientId());
         configProps.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
         configProps.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
         configProps.put(ProducerConfig.ACKS_CONFIG, "all");
@@ -54,4 +57,4 @@ public class KafkaConfig {
                 .replicas(1)
                 .build();
     }
-} 
+}

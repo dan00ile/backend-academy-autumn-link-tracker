@@ -233,10 +233,11 @@ public class CommandHandler {
         DialogData dialogData = new DialogData();
         dialogData.state(DialogState.WAITING_FOR_NOTIFICATION_MODE);
         dialogRepository.addDialog(chatId, dialogData);
-        messageSender.sendMessage(chatId, "Выберите режим уведомлений:\n" +
-                "• immediate - уведомления сразу\n" +
-                "• batch - дайджест раз в день\n\n" +
-                "Введите: immediate или batch");
+        messageSender.sendMessage(
+                chatId,
+                "Выберите режим уведомлений:\n" + "• immediate - уведомления сразу\n"
+                        + "• batch - дайджест раз в день\n\n"
+                        + "Введите: immediate или batch");
     }
 
     private void handleBatchTime(long chatId) {
@@ -254,12 +255,17 @@ public class CommandHandler {
             if (mode == null) {
                 mode = "immediate";
             }
-            response.append("🔔 Режим: ").append("immediate".equals(mode) ?
-                    "Немедленные уведомления" : "Дайджест раз в день").append("\n");
+            response.append("🔔 Режим: ")
+                    .append("immediate".equals(mode) ? "Немедленные уведомления" : "Дайджест раз в день")
+                    .append("\n");
 
             if ("batch".equals(mode)) {
-                response.append("⏰ Время дайджеста: ").append(settings.batchTime()).append("\n");
-                response.append("🌍 Временная зона: ").append(settings.timezone()).append("\n");
+                response.append("⏰ Время дайджеста: ")
+                        .append(settings.batchTime())
+                        .append("\n");
+                response.append("🌍 Временная зона: ")
+                        .append(settings.timezone())
+                        .append("\n");
             }
 
             messageSender.sendMessage(chatId, response.toString());

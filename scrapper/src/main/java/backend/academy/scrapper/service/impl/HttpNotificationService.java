@@ -26,8 +26,8 @@ public class HttpNotificationService implements NotificationService {
             restTemplate.postForEntity(botUrl, update, Void.class);
             log.info("HTTP уведомление успешно отправлено");
         } catch (Exception e) {
-            log.error("Ошибка при отправке HTTP уведомления: {}", e.getMessage(), e);
+            log.error("Ошибка при отправке HTTP уведомления", e);
             throw new RuntimeException("Не удалось отправить HTTP уведомление", e);
         }
     }
-} 
+}

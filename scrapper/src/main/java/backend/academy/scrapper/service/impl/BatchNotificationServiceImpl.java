@@ -14,11 +14,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.beans.factory.annotation.Qualifier;
 
 @Slf4j
 @Service
@@ -82,13 +81,8 @@ public class BatchNotificationServiceImpl implements BatchNotificationService {
             if (!updates.isEmpty()) {
                 String digestMessage = createDigestMessage(updates);
 
-                LinkUpdate digestUpdate = new LinkUpdate(
-                        null,
-                        "Сводка обновлений",
-                        digestMessage,
-                        null,
-                        List.of(chatId)
-                );
+                LinkUpdate digestUpdate =
+                        new LinkUpdate(null, "Сводка обновлений", digestMessage, null, List.of(chatId));
 
                 notificationService.sendNotification(digestUpdate);
 
@@ -153,28 +147,27 @@ public class BatchNotificationServiceImpl implements BatchNotificationService {
     private String createDigestMessage(List<LinkUpdate> updates) {
         StringBuilder digest = new StringBuilder("📊 Дайджест обновлений за период:\n\n");
 
-        Map<String, List<LinkUpdate>> byUrl = updates.stream()
-                .collect(Collectors.groupingBy(LinkUpdate::url));
+        Map<String, List<LinkUpdate>> byUrl = updates.stream().collect(Collectors.groupingBy(LinkUpdate::url));
 
         int updateNumber = 1;
         for (Map.Entry<String, List<LinkUpdate>> entry : byUrl.entrySet()) {
             String url = entry.getKey();
             List<LinkUpdate> urlUpdates = entry.getValue();
 
-            digest.append(String.format("%d. %s (%d обновлений)\n", updateNumber++, url, urlUpdates.size()));
+            digest.append(String.format("%d. %s (%d обновлений)%n", updateNumber++, url, urlUpdates.size()));
 
             Map<String, List<LinkUpdate>> byAuthor = urlUpdates.stream()
-                    .collect(Collectors.groupingBy(update ->
-                            update.authorUsername() != null ? update.authorUsername() : "Неизвестный автор"));
+                    .collect(Collectors.groupingBy(
+                            update -> update.authorUsername() != null ? update.authorUsername() : "Неизвестный автор"));
 
             for (Map.Entry<String, List<LinkUpdate>> authorEntry : byAuthor.entrySet()) {
                 String author = authorEntry.getKey();
                 List<LinkUpdate> authorUpdates = authorEntry.getValue();
 
                 if (authorUpdates.size() > 1) {
-                    digest.append(String.format("   👤 %s (%d обновлений):\n", author, authorUpdates.size()));
+                    digest.append(String.format("   👤 %s (%d обновлений):%n", author, authorUpdates.size()));
                 } else {
-                    digest.append(String.format("   👤 %s:\n", author));
+                    digest.append(String.format("   👤 %s:%n", author));
                 }
 
                 for (LinkUpdate update : authorUpdates) {
@@ -182,7 +175,7 @@ public class BatchNotificationServiceImpl implements BatchNotificationService {
                         String shortDescription = update.description().length() > 100
                                 ? update.description().substring(0, 100) + "..."
                                 : update.description();
-                        digest.append("      • ").append(shortDescription).append("\n");
+                        digest.append("      • ").append(shortDescription).append("%n");
                     }
                 }
             }

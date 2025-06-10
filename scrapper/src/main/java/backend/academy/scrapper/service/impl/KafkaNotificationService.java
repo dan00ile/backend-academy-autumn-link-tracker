@@ -7,7 +7,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Service;
 
 @Slf4j
@@ -25,19 +24,19 @@ public class KafkaNotificationService implements NotificationService {
             String topicName = scrapperConfig.kafka().topic().linkUpdates();
             log.info("Отправка Kafka уведомления в топик {}: {}", topicName, update);
 
-            kafkaTemplate.send(topicName, update.url(), update)
-                    .whenComplete((result, throwable) -> {
-                        if (throwable == null) {
-                            log.info("Kafka уведомление успешно отправлено: topic={}, partition={}, offset={}",
-                                    result.getRecordMetadata().topic(),
-                                    result.getRecordMetadata().partition(),
-                                    result.getRecordMetadata().offset());
-                        } else {
-                            log.error("Ошибка при отправке Kafka уведомления: {}", throwable.getMessage(), throwable);
-                        }
-                    });
+            kafkaTemplate.send(topicName, update.url(), update).whenComplete((result, throwable) -> {
+                if (throwable == null) {
+                    log.info(
+                            "Kafka уведомление успешно отправлено: topic={}, partition={}, offset={}",
+                            result.getRecordMetadata().topic(),
+                            result.getRecordMetadata().partition(),
+                            result.getRecordMetadata().offset());
+                } else {
+                    log.error("Ошибка при отправке Kafka уведомления", throwable);
+                }
+            });
         } catch (Exception e) {
-            log.error("Ошибка при отправке Kafka уведомления: {}", e.getMessage(), e);
+            log.error("Ошибка при отправке Kafka уведомления", e);
             throw new RuntimeException("Не удалось отправить Kafka уведомление", e);
         }
     }

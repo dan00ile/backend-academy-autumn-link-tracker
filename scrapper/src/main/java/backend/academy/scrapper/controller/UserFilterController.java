@@ -18,34 +18,30 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/scrapper/api/v1/user-filters")
 @RequiredArgsConstructor
 public class UserFilterController {
-    
+
     private final UserFilterService userFilterService;
-    
+
     @PostMapping("/{chatId}/username")
-    public ResponseEntity<Void> addUsernameFilter(
-            @PathVariable Long chatId,
-            @RequestParam String username) {
+    public ResponseEntity<Void> addUsernameFilter(@PathVariable Long chatId, @RequestParam String username) {
         userFilterService.addUsernameFilter(chatId, username);
         return ResponseEntity.ok().build();
     }
-    
+
     @DeleteMapping("/{chatId}/username")
-    public ResponseEntity<Void> removeUsernameFilter(
-            @PathVariable Long chatId,
-            @RequestParam String username) {
+    public ResponseEntity<Void> removeUsernameFilter(@PathVariable Long chatId, @RequestParam String username) {
         userFilterService.removeUsernameFilter(chatId, username);
         return ResponseEntity.ok().build();
     }
-    
+
     @GetMapping("/{chatId}/username")
     public ResponseEntity<List<String>> getUsernameFilters(@PathVariable Long chatId) {
         List<String> filters = userFilterService.getUsernameFilters(chatId);
         return ResponseEntity.ok(filters);
     }
-    
+
     @DeleteMapping("/{chatId}")
     public ResponseEntity<Void> clearAllFilters(@PathVariable Long chatId) {
         userFilterService.clearAllFilters(chatId);
         return ResponseEntity.ok().build();
     }
-} 
+}

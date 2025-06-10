@@ -20,8 +20,7 @@ public class NotificationSettingsServiceImpl implements NotificationSettingsServ
 
     @Override
     public NotificationSettings getNotificationSettings(Long chatId) {
-        return notificationSettingsRepository.findByChatId(chatId)
-                .orElse(createDefaultSettings(chatId));
+        return notificationSettingsRepository.findByChatId(chatId).orElse(createDefaultSettings(chatId));
     }
 
     @Override

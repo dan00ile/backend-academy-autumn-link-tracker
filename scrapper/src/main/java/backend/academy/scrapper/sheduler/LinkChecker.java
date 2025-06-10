@@ -39,20 +39,21 @@ public class LinkChecker {
             List<Link> linksBatch = linkService.getAllLinks(offset, batchSize);
 
             if (linksBatch.isEmpty()) {
-                log.atInfo().setMessage("Завершена проверка всех ссылок. Всего обработано: {} ссылок")
+                log.atInfo()
+                        .setMessage("Завершена проверка всех ссылок. Всего обработано: {} ссылок")
                         .addKeyValue("totalProcessed", totalProcessed)
                         .log();
-                
+
                 // Логируем общую статистику производительности
                 performanceMonitor.logOverallStatistics();
                 return;
             }
 
             log.info("Обрабатываю батч {} ссылок (смещение: {})", linksBatch.size(), offset);
-            
+
             // Используем многопоточную обработку батча
             multiThreadLinkProcessingService.processBatchInParallel(linksBatch);
-            
+
             totalProcessed += linksBatch.size();
             offset += batchSize;
         }
@@ -60,6 +61,7 @@ public class LinkChecker {
 
     /**
      * Проверяет одну ссылку с помощью подходящего шедулера
+     *
      * @deprecated Используйте MultiThreadLinkProcessingService для многопоточной обработки
      */
     @Deprecated
