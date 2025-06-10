@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Slf4j
 @RestController
-@RequestMapping("/notification-settings")
+@RequestMapping("/scrapper/api/v1/notification-settings")
 @RequiredArgsConstructor
 public class NotificationSettingsController {
     

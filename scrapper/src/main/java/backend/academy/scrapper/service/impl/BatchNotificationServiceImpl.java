@@ -18,10 +18,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Qualifier;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class BatchNotificationServiceImpl implements BatchNotificationService {
 
     private static final String BATCH_NOTIFICATIONS_KEY = "batch_notifications:";
@@ -30,6 +30,17 @@ public class BatchNotificationServiceImpl implements BatchNotificationService {
     private final ObjectMapper objectMapper;
     private final NotificationSettingsService notificationSettingsService;
     private final NotificationService notificationService;
+
+    public BatchNotificationServiceImpl(
+            RedisTemplate<String, Object> redisTemplate,
+            ObjectMapper objectMapper,
+            NotificationSettingsService notificationSettingsService,
+            @Qualifier("delegateNotificationService") NotificationService notificationService) {
+        this.redisTemplate = redisTemplate;
+        this.objectMapper = objectMapper;
+        this.notificationSettingsService = notificationSettingsService;
+        this.notificationService = notificationService;
+    }
 
     @Override
     public void addToBatch(LinkUpdate update) {
@@ -97,10 +108,10 @@ public class BatchNotificationServiceImpl implements BatchNotificationService {
         for (NotificationSettings settings : batchSettings) {
             try {
                 if (shouldSendBatchNow(settings)) {
-                    sendBatchForChat(settings.getChatId());
+                    sendBatchForChat(settings.chatId());
                 }
             } catch (Exception e) {
-                log.error("Ошибка при отправке запланированного батча для чата {}", settings.getChatId(), e);
+                log.error("Ошибка при отправке запланированного батча для чата {}", settings.chatId(), e);
             }
         }
     }

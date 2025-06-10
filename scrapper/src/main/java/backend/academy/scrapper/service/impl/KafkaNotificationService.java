@@ -11,7 +11,7 @@ import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Service;
 
 @Slf4j
-@Service
+@Service("kafkaNotificationService")
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = "app.message-transport", havingValue = "Kafka")
 public class KafkaNotificationService implements NotificationService {
@@ -24,15 +24,14 @@ public class KafkaNotificationService implements NotificationService {
         try {
             String topicName = scrapperConfig.kafka().topic().linkUpdates();
             log.info("Отправка Kafka уведомления в топик {}: {}", topicName, update);
-            
+
             kafkaTemplate.send(topicName, update.url(), update)
                     .whenComplete((result, throwable) -> {
                         if (throwable == null) {
-                            SendResult<String, LinkUpdate> sendResult = result;
                             log.info("Kafka уведомление успешно отправлено: topic={}, partition={}, offset={}",
-                                    sendResult.getRecordMetadata().topic(),
-                                    sendResult.getRecordMetadata().partition(),
-                                    sendResult.getRecordMetadata().offset());
+                                    result.getRecordMetadata().topic(),
+                                    result.getRecordMetadata().partition(),
+                                    result.getRecordMetadata().offset());
                         } else {
                             log.error("Ошибка при отправке Kafka уведомления: {}", throwable.getMessage(), throwable);
                         }
@@ -42,4 +41,4 @@ public class KafkaNotificationService implements NotificationService {
             throw new RuntimeException("Не удалось отправить Kafka уведомление", e);
         }
     }
-} 
+}

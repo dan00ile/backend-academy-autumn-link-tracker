@@ -17,12 +17,10 @@ import org.springframework.stereotype.Service;
 @Primary
 @RequiredArgsConstructor
 public class EnhancedNotificationService implements NotificationService {
-
-    private final HttpNotificationService httpNotificationService;
-    private final KafkaNotificationService kafkaNotificationService;
     private final UserFilterService userFilterService;
     private final NotificationSettingsService notificationSettingsService;
     private final BatchNotificationService batchNotificationService;
+    private final NotificationService delegateNotificationService;
 
     @Override
     public void sendNotification(LinkUpdate update) {
@@ -91,22 +89,11 @@ public class EnhancedNotificationService implements NotificationService {
 
     private void sendImmediateNotification(LinkUpdate update) {
         try {
-            if (isKafkaTransport()) {
-                kafkaNotificationService.sendNotification(update);
-            } else {
-                httpNotificationService.sendNotification(update);
-            }
+            delegateNotificationService.sendNotification(update);
+            log.debug("Немедленное уведомление отправлено");
         } catch (Exception e) {
             log.error("Ошибка при отправке немедленного уведомления", e);
             throw e;
-        }
-    }
-
-    private boolean isKafkaTransport() {
-        try {
-            return kafkaNotificationService != null;
-        } catch (Exception e) {
-            return false;
         }
     }
 }

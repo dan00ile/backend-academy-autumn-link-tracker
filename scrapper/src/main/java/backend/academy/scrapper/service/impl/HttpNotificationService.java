@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 @Slf4j
-@Service
+@Service("httpNotificationService")
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = "app.message-transport", havingValue = "HTTP")
 public class HttpNotificationService implements NotificationService {
